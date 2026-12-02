@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17112e">
+<meta name="description" content="新宿二丁目が舞台のブラウザゲームが集まる横丁。登録なし・無料ですぐ遊べます。">
+<meta property="og:title" content="二丁目ファイト横丁">
+<meta property="og:description" content="新宿二丁目が舞台のブラウザゲームが集まる横丁。登録なし・無料ですぐ遊べます。">
+<title>二丁目ファイト横丁</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='14' y='6' width='36' height='52' rx='16' fill='%23e8433a'/%3E%3Crect x='14' y='26' width='36' height='4' fill='%23ffb347'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+/* VOICE occasion:夜の横丁の入口。にぎやかだけど読みやすく
+   IDEA 二丁目の横丁。ゲーム1本=のれんを掲げた1軒の店。新作は「近日開店」の店
+   PICTURE 横丁を正面から見た夜景。提灯が連なり、店の看板にゲーム名
+   COLOUR 夜の藍 #17112e/提灯の赤 #e8433a/灯りの琥珀 #ffb347/ネオンのピンク #ff4fa3
+   TYPE Dela Gothic One(看板の文字)+ Zen Kaku Gothic New(本文)
+   LAYOUT 上に名前と横丁の絵。その下に店(ゲーム)を2列、スマホは1列。更新情報、店主から */
+:root{color-scheme:dark;--bg:#17112e;--bg2:#211845;--ink:#f6efe4;--mute:#c3b8da;--red:#e8433a;--amber:#ffb347;--pink:#ff4fa3;--line:#3a2e6a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{padding-top:max(18px,env(safe-area-inset-top));padding-bottom:0}
+.brand{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px}
+h1{margin:0;word-break:keep-all;font:400 clamp(30px,10vw,76px)/1.05 "Dela Gothic One",sans-serif;letter-spacing:-.01em;color:var(--ink);text-shadow:0 4px 0 #7a1f2a}
+h1 span{display:block;font-size:.5em;color:var(--amber);text-shadow:none;margin-bottom:6px}
+.lead{margin:0;max-width:30em;color:var(--mute);font-weight:700}
+.fig{position:relative;height:clamp(230px,38vw,420px);margin-top:18px;border-radius:22px;overflow:hidden;background:#0d0a1f}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.sw{animation:sw 3.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+@keyframes sw{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.sw{animation:none}}
+h2{margin:0 0 14px;font:400 clamp(26px,4vw,36px)/1.15 "Dela Gothic One",sans-serif}
+.shops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:700px){.shops{grid-template-columns:minmax(0,1fr)}}
+.shop{display:flex;flex-direction:column;background:var(--bg2);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.noren{display:flex;gap:4px;padding:0 14px;height:64px;background:var(--c)}
+.noren i{flex:1;border-radius:0 0 8px 8px;background:color-mix(in srgb,var(--c),#000 18%);display:flex;align-items:center;justify-content:center;font:400 26px/1 "Dela Gothic One",sans-serif;color:#fff}
+.shop .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.shop h3{margin:0;font:400 26px/1.2 "Dela Gothic One",sans-serif}
+.shop p{margin:0;color:var(--mute)}
+.spec{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.spec li{padding:3px 10px;border-radius:20px;background:#120d27;border:1px solid var(--line);font-size:13px;font-weight:700;white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:14px;font-weight:900;text-decoration:none;font-size:16px}
+.play{background:var(--amber);color:#2a1606;box-shadow:0 4px 0 #b06a14}
+.play:active{transform:translateY(2px);box-shadow:0 2px 0 #b06a14}
+.rule{border:2px solid var(--line);color:var(--ink)}
+.btn:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.soon .noren{background:#2b2550}.soon .noren i{background:#3a3368;color:#8f86b8}
+.soon .btn{opacity:.55;pointer-events:none}
+.upd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:0}
+.upd dt{font-weight:900;color:var(--amber);white-space:nowrap}
+.upd dd{margin:0;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.note{background:var(--bg2);border-radius:18px;padding:18px;border:1px solid var(--line);color:var(--mute)}
+.note b{color:var(--ink)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div class="brand">
+      <h1><span>新宿二丁目のゲーム横丁</span>二丁目ファイト横丁</h1>
+      <p class="lead">二丁目が舞台のブラウザゲームが並ぶ横丁です。登録なし・無料で、スマホでもPCでもすぐ遊べます。</p>
+    </div>
+    <div class="fig" aria-hidden="true">
+      <svg id="alley" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice"></svg>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band" id="shops" aria-labelledby="shops-h">
+    <div class="wrap">
+      <h2 id="shops-h">営業中のお店</h2>
+      <div class="shops" id="shopList"></div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="news-h" style="padding-top:0">
+    <div class="wrap two">
+      <div>
+        <h2 id="news-h">横丁のお知らせ</h2>
+        <dl class="upd" id="news"></dl>
+      </div>
+      <div class="note">
+        <h2 style="font-size:24px">遊ぶ前に</h2>
+        <p><b>お酒は出てきますが、ぜんぶゲームの中の話です。</b>飲みすぎ・お店の呼び込みには、現実ではご注意ください。</p>
+        <p>登場するお店の名前はすべて架空です。音が出るので、電車の中では音量にお気をつけて。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="wrap">二丁目ファイト横丁 — 新宿二丁目が舞台の非公式ファンゲーム集です。ゲームは更新されることがあります。</div>
+</footer>
+
+<script>
+{
+  // お店(ゲーム)の一覧。新しいゲームはここに1行足すだけで横丁に並ぶ
+  const GAMES = [
+    { id: 'nomase', title: '二丁目 呑ませバトル', sign: ['呑', 'ま', 'せ'], color: '#e8433a', pitch: 'お酒を投げ合い、最後まで酔い潰れなかった人の勝ち。仲通りから新宿御苑まで、8人入り乱れて戦う3Dバトル。', spec: ['最大8人(人は4人まで)', 'ルームコードで通信対戦', '1試合 約3〜6分', '3D・スマホ/PC'], play: 'games/nomase/index.html', rules: 'rules/nomase.html' },
+    { id: 'shuuden', title: '二丁目終電ダッシュ', sign: ['終', '電'], color: '#6a3ad8', pitch: '1軒目を出たら終電まであと少し。声をかけてくる人たちをかわして、新宿駅まで走り抜けるランゲーム。', spec: ['1人用', '1プレイ 約2分', 'タップかドラッグで操作', 'スマホ/PC'], play: 'games/shuuden/index.html', rules: 'rules/shuuden.html' },
+    { id: 'soon', title: '新しいお店、準備中', sign: ['近', '日'], color: '#3a3368', pitch: '二丁目が舞台の次のゲームを仕込み中です。開店したらここに並びます。', spec: ['近日開店'], soon: true },
+  ];
+  const NEWS = [
+    ['2026.12.02', '呑ませバトルを更新。中央に「二丁目大通り」、入れる角ビルと連絡橋、キャラ選択(5種)、必中のチャミスル、ダッシュ、BGMを追加しました。'],
+    ['2026.12.02', '呑ませバトルに新宿御苑エリア、ロケットランチャー、昼夜の移り変わり、最大8人対戦を追加しました。'],
+    ['2026.12.02', '二丁目ファイト横丁を開店しました。'],
+    ['2026.12.01', '二丁目終電ダッシュ、呑ませバトルを公開しました。'],
+  ];
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  document.getElementById('shopList').innerHTML = GAMES.map((g) => `
+    <article class="shop${g.soon ? ' soon' : ''}" style="--c:${g.color}">
+      <div class="noren">${g.sign.map((c) => `<i>${esc(c)}</i>`).join('')}</div>
+      <div class="body">
+        <h3>${esc(g.title)}</h3>
+        <p>${esc(g.pitch)}</p>
+        <ul class="spec">${g.spec.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
+        <div class="acts">
+          ${g.soon ? '<span class="btn rule">準備中</span>' : `<a class="btn play" href="${g.play}">遊ぶ</a><a class="btn rule" href="${g.rules}">ルールを見る</a>`}
+        </div>
+      </div>
+    </article>`).join('');
+  document.getElementById('news').innerHTML = NEWS.map(([d, t]) => `<dt>${esc(d)}</dt><dd>${esc(t)}</dd>`).join('');
+
+  // 横丁の夜景(看板にゲーム名)
+  const svg = document.getElementById('alley');
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const W = 1200, H = 420, VX = 600, VY = 150;
+  let out = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0820"/><stop offset="1" stop-color="#2a1a4a"/></linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2040"/><stop offset="1" stop-color="#120d22"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#sky)"/><circle cx="960" cy="60" r="26" fill="#fff4d8" opacity=".9"/>`;
+  // 奥のビル
+  for (let i = 0; i < 14; i++) { const x = 380 + i * 32, h = 40 + rnd() * 70; out += `<rect x="${x}" y="${VY - h}" width="30" height="${h + 10}" fill="#241a44"/>`; for (let k = 0; k < 4; k++) if (rnd() < .5) out += `<rect x="${x + 6 + (k % 2) * 12}" y="${VY - h + 10 + (k >> 1) * 16}" width="6" height="8" fill="#ffd890" opacity=".7"/>`; }
+  out += `<polygon points="0,${H} ${W},${H} ${VX + 70},${VY + 8} ${VX - 70},${VY + 8}" fill="url(#road)"/>`;
+  // 両側の店(手前ほど大きい)
+  const SIGNS = [['呑ませ', '#e8433a'], ['終電', '#6a3ad8'], ['BAR 灯', '#ff4fa3'], ['スナック', '#2fb5a8'], ['近日開店', '#5a5280'], ['居酒屋', '#c8762a']];
+  for (const side of [-1, 1]) {
+    for (let k = 5; k >= 0; k--) {
+      const t0 = k / 6, t1 = (k + 1) / 6, f = (t) => 0.18 + t * t * 0.82;
+      const xa = VX + side * (80 + f(t0) * 520), xb = VX + side * (80 + f(t1) * 520);
+      const top = (t) => VY - 20 - f(t) * 260, bot = (t) => VY + 8 + f(t) * 262;
+      const tint = ['#3a2a5e', '#33275a', '#2e2252'][k % 3];
+      out += `<polygon points="${xa},${top(t0)} ${xb},${top(t1)} ${xb},${bot(t1)} ${xa},${bot(t0)}" fill="${tint}" stroke="#120d22" stroke-width="2"/>`;
+      // 店の明かり
+      const m = (t0 + t1) / 2, wx = (xa + xb) / 2, ww = Math.abs(xb - xa) * .6;
+      out += `<rect x="${wx - ww / 2}" y="${bot(m) - f(m) * 110}" width="${ww}" height="${f(m) * 96}" fill="#ffcf8a" opacity=".75"/><rect x="${wx - ww / 2}" y="${bot(m) - f(m) * 110}" width="${ww}" height="${f(m) * 34}" fill="${k % 2 ? '#2a3a8a' : '#7a1f2a'}"/><line x1="${wx}" y1="${bot(m) - f(m) * 76}" x2="${wx}" y2="${bot(m) - f(m) * 14}" stroke="#7a5a30" stroke-width="${1 + f(m) * 3}"/>`;
+      // 看板(縦)
+      const [txt, col] = SIGNS[(k + (side > 0 ? 3 : 0)) % SIGNS.length], sh = f(m) * 150, sw = f(m) * 38;
+      out += `<g><rect x="${wx - sw / 2}" y="${(VY + 14 - f(m) * 150)}" width="${sw}" height="${sh}" rx="${sw * .12}" fill="${col}" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>`;
+      [...txt].forEach((ch, j) => { out += `<text x="${wx}" y="${(VY + 14 - f(m) * 150) + (j + .9) * sh / (txt.length + .4)}" fill="#fff" font-family="Dela Gothic One, sans-serif" font-size="${Math.min(sw * .72, sh / (txt.length + .5))}" text-anchor="middle">${ch}</text>`; });
+      out += `</g>`;
+    }
+  }
+  // 提灯の列
+  for (const row of [0, 1]) {
+    const y0 = row ? 96 : 60, n = row ? 9 : 7;
+    out += `<path d="M 40 ${y0 - 10} Q 600 ${y0 + 40} 1160 ${y0 - 10}" stroke="#120d22" stroke-width="3" fill="none"/>`;
+    for (let i = 0; i < n; i++) {
+      const t = (i + .5) / n, x = 40 + t * 1120, y = y0 - 10 + 4 * t * (1 - t) * 50 + 6, r = row ? 15 : 19;
+      out += `<circle cx="${x}" cy="${y + r}" r="${r * 2.4}" fill="url(#glow)"/><g class="sw"><line x1="${x}" y1="${y}" x2="${x}" y2="${y + 6}" stroke="#120d22" stroke-width="3"/><ellipse cx="${x}" cy="${y + r + 4}" rx="${r * .8}" ry="${r}" fill="${i % 3 === 1 ? '#ff4fa3' : '#e8433a'}"/><rect x="${x - r * .55}" y="${y + 3}" width="${r * 1.1}" height="5" fill="#1a1020"/><rect x="${x - r * .55}" y="${y + r * 2 + 3}" width="${r * 1.1}" height="5" fill="#1a1020"/><ellipse cx="${x - r * .25}" cy="${y + r}" rx="${r * .18}" ry="${r * .6}" fill="#fff" opacity=".25"/></g>`;
+    }
+  }
+  // 横丁の入口のアーチ
+  out += `<rect x="330" y="2" width="540" height="44" rx="10" fill="#120d22" stroke="#ffb347" stroke-width="3"/><text x="600" y="34" fill="#ffb347" font-family="Dela Gothic One, sans-serif" font-size="26" text-anchor="middle">二丁目ファイト横丁</text>`;
+  svg.innerHTML = out;
+}
+</script>
+</body>
+</html>

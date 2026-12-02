@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17112e">
+<title>二丁目終電ダッシュのルール</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#17112e;--bg2:#211845;--ink:#f6efe4;--mute:#c3b8da;--amber:#ffb347;--line:#3a2e6a;--c:#5a32b8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+a{color:var(--amber)}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:900px;margin:0 auto}
+.hero{background:var(--c);padding-top:max(16px,env(safe-area-inset-top))}
+.crumb{font-weight:900;font-size:14px}.crumb a{color:#fff}
+h1{margin:10px 0 6px;font:400 clamp(32px,6vw,52px)/1.1 "Dela Gothic One",sans-serif;color:#fff}
+.hero p{margin:0;color:#fff;opacity:.92;font-weight:700;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:14px;font-weight:900;text-decoration:none}
+.play{background:var(--amber);color:#2a1606;box-shadow:0 4px 0 #b06a14}
+.back{border:2px solid rgba(255,255,255,.6);color:#fff}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.toc a{display:inline-block;padding:6px 12px;border-radius:20px;background:var(--bg2);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+h2{margin:34px 0 10px;font:400 clamp(22px,3.4vw,30px)/1.2 "Dela Gothic One",sans-serif;color:var(--ink)}
+h2::before{content:"";display:inline-block;width:12px;height:22px;border-radius:6px;background:var(--c);margin-right:10px;vertical-align:-2px}
+p,li{color:var(--mute)}
+b{color:var(--ink)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--amber);font-weight:900;white-space:nowrap}
+td:first-child{color:var(--ink);font-weight:900;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.card b{display:block;font-size:17px}.card span{color:var(--mute);font-size:15px}
+ol{padding-left:1.3em}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <div class="crumb"><a href="../index.html">← 二丁目ファイト横丁</a></div>
+  <h1>二丁目終電ダッシュ</h1>
+  <p>1軒目のバーを出たら、終電0:12まであと少し。声をかけてくる人たちをかわして、新宿駅まで走り抜けよう。捕まると横のお店に連れて行かれて時間ロス。</p>
+  <div class="cta"><a class="btn play" href="../games/shuuden/index.html">このゲームで遊ぶ</a><a class="btn back" href="../index.html">横丁にもどる</a></div>
+</div></header>
+<main class="band"><div class="wrap">
+<ul class="toc"><li><a href="#goal">目的</a></li><li><a href="#ctrl">操作</a></li><li><a href="#rule">ルール</a></li><li><a href="#level">難易度</a></li><li><a href="#people">登場人物</a></li></ul>
+<h2 id="goal">目的</h2>
+<p><b>終電が出るまでに新宿駅の改札へ。</b>間に合えばクリアで、残り時間と避けた数でスコアとランク(S 終電マスター/A 帰宅の達人/B ギリギリセーフ/C ほろ酔い帰宅)が決まります。</p>
+<h2 id="ctrl">操作</h2>
+<div class="scroll"><table><thead><tr><th></th><th>スマホ</th><th>PC</th></tr></thead><tbody><tr><td>移動</td><td>タップした方向へ/ドラッグで指についてくる</td><td>← → か A D</td></tr><tr><td>一時停止</td><td>画面のボタン</td><td>P</td></tr><tr><td>音</td><td>画面のボタン</td><td>M</td></tr></tbody></table></div>
+<h2 id="rule">ルール</h2>
+<div class="grid"><div class="card"><b>捕まると連行</b><span>ぶつかると横のお店へ連れて行かれ、時間を失って理性ハートが減る。ゼロになったら終電をあきらめて朝まで…</span></div><div class="card"><b>ギリギリ回避</b><span>すれすれで避けるとボーナス</span></div><div class="card"><b>💧 水とエナドリ</b><span>水で理性が回復、エナドリでダッシュ</span></div><div class="card"><b>ケンカには近づかない</b><span>仲裁に入ると逆にブチギレられる。見て見ぬふりが正解</span></div></div>
+<h2 id="level">難易度</h2>
+<div class="scroll"><table><thead><tr><th>難易度</th><th>終電まで</th><th>理性ハート</th></tr></thead><tbody><tr><td>やさしい</td><td>36分</td><td>5個</td></tr><tr><td>ふつう</td><td>34分</td><td>4個</td></tr><tr><td>終電ギリギリ</td><td>32分</td><td>3個</td></tr></tbody></table></div>
+<h2 id="people">登場人物</h2>
+<div class="grid"><div class="card"><b>バーの店子</b><span>進路をふさぐように寄ってくる客引き</span></div><div class="card"><b>バーのママ</b><span>ゆっくりだけど押しが強い</span></div><div class="card"><b>二軒目に行きたい友達</b><span>3人組でふらふら横切る。横幅が広い</span></div><div class="card"><b>フロアボーイ</b><span>足が速い。光る棒が目印</span></div><div class="card"><b>夜の誘惑</b><span>頭上に「!」が出たら反対へ。理性が2つ減る</span></div><div class="card"><b>ドラァグクイーン</b><span>ドレスの幅の分だけ余裕をもって避けて</span></div><div class="card"><b>立ち話の二人</b><span>動かない壁。巻き込まれると話が止まらない</span></div><div class="card"><b>ケンカ中の二人</b><span>無視して通り抜けるのが正解</span></div><div class="card"><b>通りすがりの人</b><span>誘ってはこないけど、ぶつかると足が止まる</span></div></div>
+</div></main>
+<footer class="band"><div class="wrap">二丁目ファイト横丁 — 登場するお店の名前はすべて架空です。ルールは更新に合わせて変わることがあります。</div></footer>
+</body>
+</html>

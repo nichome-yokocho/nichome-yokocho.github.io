@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17112e">
+<title>二丁目 呑ませバトルのルール</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#17112e;--bg2:#211845;--ink:#f6efe4;--mute:#c3b8da;--amber:#ffb347;--line:#3a2e6a;--c:#b8323a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+a{color:var(--amber)}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:900px;margin:0 auto}
+.hero{background:var(--c);padding-top:max(16px,env(safe-area-inset-top))}
+.crumb{font-weight:900;font-size:14px}.crumb a{color:#fff}
+h1{margin:10px 0 6px;font:400 clamp(32px,6vw,52px)/1.1 "Dela Gothic One",sans-serif;color:#fff}
+.hero p{margin:0;color:#fff;opacity:.92;font-weight:700;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:14px;font-weight:900;text-decoration:none}
+.play{background:var(--amber);color:#2a1606;box-shadow:0 4px 0 #b06a14}
+.back{border:2px solid rgba(255,255,255,.6);color:#fff}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.toc a{display:inline-block;padding:6px 12px;border-radius:20px;background:var(--bg2);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+h2{margin:34px 0 10px;font:400 clamp(22px,3.4vw,30px)/1.2 "Dela Gothic One",sans-serif;color:var(--ink)}
+h2::before{content:"";display:inline-block;width:12px;height:22px;border-radius:6px;background:var(--c);margin-right:10px;vertical-align:-2px}
+p,li{color:var(--mute)}
+b{color:var(--ink)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--amber);font-weight:900;white-space:nowrap}
+td:first-child{color:var(--ink);font-weight:900;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.card b{display:block;font-size:17px}.card span{color:var(--mute);font-size:15px}
+ol{padding-left:1.3em}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <div class="crumb"><a href="../index.html">← 二丁目ファイト横丁</a></div>
+  <h1>二丁目 呑ませバトル</h1>
+  <p>お酒を投げ合い、酔い度が100%になった人から脱落。最後まで立っていた1人が優勝です。人は最大4人、残りはCPUで、いつも8人で戦います。</p>
+  <div class="cta"><a class="btn play" href="../games/nomase/index.html">このゲームで遊ぶ</a><a class="btn back" href="../index.html">横丁にもどる</a></div>
+</div></header>
+<main class="band"><div class="wrap">
+<ul class="toc"><li><a href="#win">勝ち方</a></li><li><a href="#ctrl">操作</a></li><li><a href="#drink">お酒と武器</a></li><li><a href="#item">アイテム</a></li><li><a href="#place">場所</a></li><li><a href="#event">イベント</a></li><li><a href="#online">みんなで対戦</a></li></ul>
+<h2 id="win">勝ち方</h2>
+<p><b>お酒を浴びると「酔い度」が上がり、100%で酔い潰れて脱落</b>します。最後まで残った人の勝ちです。3秒お酒を浴びなければ、酔いは少しずつさめていきます。</p>
+<p>試合開始から3分で<b>ラストオーダー</b>。そこからは酔いがさめなくなり、全員がじわじわ酔っていき、浴びる酔いも1.35倍に。ホテルと休憩所も閉店します。</p>
+<p>相手の位置は、画面右上のレーダーの内側の円(約19m)に入ったときだけ分かります。壁ごしには名前も出ません。時間は自動で進み、夕方→夜→明け方→昼と変わります。</p>
+<h2 id="ctrl">操作</h2>
+<div class="scroll"><table><thead><tr><th></th><th>スマホ</th><th>PC</th></tr></thead><tbody><tr><td>移動</td><td>画面の左側をドラッグ</td><td>W A S D</td></tr><tr><td>ダッシュ</td><td>🏃ボタンを押している間(スタミナ制)</td><td>Shift</td></tr><tr><td>視点</td><td>画面の右側をなぞる</td><td>マウス(画面をクリックで開始)</td></tr><tr><td>投げる</td><td>🍺ボタン(押しっぱなしで連続)。照準は画面の真ん中</td><td>左クリック</td></tr><tr><td>ロケラン</td><td>🚀ボタン</td><td>右クリック か R</td></tr><tr><td>チャミスル</td><td>🍶ボタン(相手がすぐ近くの時だけ)</td><td>C</td></tr><tr><td>視点切替</td><td>👁 3人称/遠め/1人称</td><td>V</td></tr><tr><td>音</td><td>🔊すべての音/🎵BGM</td><td>画面下のボタン</td></tr></tbody></table></div>
+<h2 id="drink">お酒と武器</h2>
+<p>手で投げるお酒は<b>近〜中距離向け</b>で、遠くなるほど威力が落ちます。遠くの相手にはロケットランチャー、すぐ近くならチャミスルと使い分けましょう。</p>
+<div class="scroll"><table><thead><tr><th>お酒</th><th>度数</th><th>向いている距離</th><th>特徴</th></tr></thead><tbody><tr><td>ビール</td><td>5%</td><td>近〜中</td><td>最初から持っている。弾は無限</td></tr><tr><td>ハイボール</td><td>9%</td><td>中</td><td>投げる間隔が短い。16杯</td></tr><tr><td>シャンパン</td><td>12%</td><td>近距離</td><td>5方向に散らばる。8回</td></tr><tr><td>テキーラ</td><td>40%</td><td>中</td><td>1杯が強い。6杯</td></tr><tr><td>🚀 ロケットランチャー</td><td>持っているお酒</td><td>遠距離</td><td>今のお酒を弾にして遠くまで飛ばし、爆発させる。1個で4発。近すぎると不発、爆風は自分にも当たる</td></tr><tr><td>🍶 チャミスル</td><td>20%</td><td>すぐ近くだけ</td><td>レア。約3.5m以内の相手に必ず当たる。離れていると使えない</td></tr></tbody></table></div>
+<h2 id="item">アイテム</h2>
+<div class="grid"><div class="card"><b>💛 ウコン</b><span>22秒間、酔いにくくなる</span></div><div class="card"><b>💧 お水</b><span>酔い度が32%下がる</span></div><div class="card"><b>🎁 プレゼント</b><span>サンタのイベントで落ちてくる。中身はロケランやテキーラなどランダム</span></div></div>
+<h2 id="place">場所</h2>
+<div class="grid"><div class="card"><b>🏨 ホテル(5軒)と御苑の休憩所・茶室</b><span>ピンクの円に入ると3秒休憩して酔いが0%に。使うと35秒満室</span></div><div class="card"><b>🛣 二丁目大通り</b><span>街の真ん中を通る大通り。仲通りとの交差点の角ビル4棟は1階に入れて、階段で2階へ</span></div><div class="card"><b>🌉 二丁目スカイウォーク</b><span>角ビルの2階どうしを結ぶ連絡橋。交差点の上を渡りながら撃ち合える</span></div><div class="card"><b>🌁 歩道橋</b><span>靖国通りをまたぐ歩道橋。上と下で撃ち合える</span></div><div class="card"><b>⛲ ひだまり広場</b><span>仲通り沿いの段の上の広場</span></div><div class="card"><b>🌳 新宿御苑</b><span>新宿通りの南の2つの門から入る。見通しの良い大芝生、近距離戦の竹林の小径、池と中島の茶室、築山、プラタナス並木</span></div></div>
+<h2 id="event">イベント(約1分ごと)</h2>
+<div class="grid"><div class="card"><b>🍻 ハッピーアワー</b><span>お酒が街中に追加、投げる速さもアップ</span></div><div class="card"><b>🍾 シャンパンコール</b><span>全員シャンパン飲み放題</span></div><div class="card"><b>👑 王様ゲーム</b><span>一番しらふの人が王様。王様は1.6倍酔い、逃げ切れば酔い0%+テキーラ</span></div><div class="card"><b>🌵 テキーラ投下</b><span>仲通りの交差点にテキーラ</span></div><div class="card"><b>🏨 ホテル全館満室</b><span>しばらく休憩できない</span></div><div class="card"><b>☔ ゲリラ豪雨</b><span>視界が悪くなり、酔いが早くさめる</span></div><div class="card"><b>🎅 サンタのプレゼント</b><span>新宿御苑の大芝生にプレゼント</span></div></div>
+<h2 id="online">みんなで対戦</h2>
+<ol>
+<li>タイトルで「みんなで対戦」を押す</li>
+<li>ホストは「部屋を作る」、参加する人は4けたの部屋番号を入れて「部屋に入る」</li>
+<li>部屋に入ったら、名前を入れてキャラを選ぶ(普通の人/ガチムチお兄さん/細マッチョ大学生/スーツリーマン/ドラァグクイーン)</li>
+<li>ホストが「対戦スタート」。空いた枠はCPUが入ります</li>
+</ol>
+<p>回線の組み合わせによっては、つながらないことがあります。その場合はWi-Fiとモバイル回線を切り替えて試してください。</p>
+
+</div></main>
+<footer class="band"><div class="wrap">二丁目ファイト横丁 — 登場するお店の名前はすべて架空です。ルールは更新に合わせて変わることがあります。</div></footer>
+</body>
+</html>
