@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a1033">
+<title>二丁目 呑ませバトル</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a1033;color:#fff;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","M PLUS Rounded 1c","Noto Sans JP","Yu Gothic",system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;transform:translate(-50%,-100%);text-align:center;white-space:nowrap;font-size:11px;font-weight:800;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none}
+.tag i{display:block;width:46px;height:6px;margin:2px auto 0;background:rgba(0,0,0,.55);border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,.5)}
+.tag s{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd24d,#ff5d8f)}
+.tag.ko{font-size:14px}
+#vig{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,80,160,0) 45%,rgba(255,60,150,.55) 100%);transition:opacity .3s}
+#flash{position:fixed;inset:0;pointer-events:none;background:rgba(255,220,90,.35);opacity:0}
+#touch{position:fixed;inset:0;z-index:2}
+.stick{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);z-index:3;pointer-events:none;opacity:.55;transition:opacity .15s}
+.stick.on{opacity:1}
+.stick .knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.stick.atk{border-color:rgba(255,120,180,.6)}
+.stick.atk .knob{background:#ff6fa8}
+.stick .lbl{position:absolute;top:-22px;left:0;right:0;text-align:center;font-size:11px;font-weight:800;color:rgba(255,255,255,.8);text-shadow:0 1px 2px #000}
+#hud{position:fixed;inset:0;z-index:4;pointer-events:none}
+#topL{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));font-weight:900;text-shadow:0 2px 3px #000;max-width:30vw}
+#alive{font-size:16px}#clock{font-size:13px;color:#ffe9a8}#timer{font-size:13px;opacity:.9}
+#lo{font-size:12px;color:#ffd24d;display:none}
+#evline{margin-top:2px;font-size:12px;font-weight:800;color:#7ff6ff;text-shadow:0 1px 2px #000;min-height:14px}
+#radar{position:absolute;right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:118px;height:118px;border-radius:50%}
+#cross{position:fixed;left:50%;top:44%;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:3;pointer-events:none;display:none}
+#cross i,#cross b{position:absolute;background:rgba(255,255,255,.9);box-shadow:0 0 3px #000}
+#cross i{left:16px;top:0;width:2px;height:34px;clip-path:polygon(0 0,100% 0,100% 38%,0 38%,0 62%,100% 62%,100% 100%,0 100%)}
+#cross b{top:16px;left:0;height:2px;width:34px;clip-path:polygon(0 0,38% 0,38% 100%,0 100%,0 0,62% 0,100% 0,100% 100%,62% 100%)}
+#cross.lock i,#cross.lock b{background:#ff4f7a}
+#cross.on{display:block}
+#dmg{position:fixed;left:50%;top:44%;width:180px;height:180px;margin:-90px 0 0 -90px;z-index:3;pointer-events:none;opacity:0;transition:opacity .5s;border-radius:50%;border-top:10px solid rgba(255,40,80,.85);filter:drop-shadow(0 0 6px rgba(255,0,60,.8))}
+#fireBtn{position:fixed;right:calc(22px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#ff9ac4,#e0306e);border:3px solid rgba(255,255,255,.8);box-shadow:0 4px 14px rgba(0,0,0,.5);touch-action:none}
+#rocketBtn{position:fixed;right:calc(124px + env(safe-area-inset-right));bottom:calc(150px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#ffb070,#d8502a);border:3px solid rgba(255,255,255,.8);box-shadow:0 4px 12px rgba(0,0,0,.5);touch-action:none}
+#chamiBtn{position:fixed;right:calc(118px + env(safe-area-inset-right));bottom:calc(236px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#9af0b8,#2a9a5a);border:3px solid rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(0,0,0,.5);touch-action:none}
+#chamiBtn span{font-size:24px;line-height:1}#chamiBtn small{font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}
+#chamiBtn.empty{opacity:.4;filter:grayscale(.7)}#chamiBtn.ready{animation:pulse .6s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12);box-shadow:0 0 18px #5fff9a}}
+#runBtn{position:fixed;left:calc(28px + env(safe-area-inset-left));bottom:calc(214px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#ffe08a,#e0a020);border:3px solid rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(0,0,0,.5);touch-action:none}
+#runBtn span{font-size:24px;line-height:1}#runBtn small{font-size:10px;font-weight:900;color:#3a2400}
+#runBtn i{position:absolute;bottom:-9px;left:6px;right:6px;height:5px;border-radius:3px;background:rgba(0,0,0,.5);overflow:hidden}#runBtn s{display:block;height:100%;width:100%;background:#7ff6ff}
+#runBtn.on{transform:scale(.92);filter:brightness(1.15)}
+.chars{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+.chars button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;font:inherit;cursor:pointer;min-height:86px}
+.chars button b{font-size:30px;line-height:1.1}.chars button span{font-size:13px;font-weight:900}.chars button small{font-size:11px;opacity:.8}
+.chars button.on{border-color:#ffd24d;background:rgba(255,210,77,.2);box-shadow:0 0 0 2px #ffd24d inset}
+.chars button:last-child:nth-child(odd){grid-column:1/-1}
+#rocketBtn span{font-size:26px;line-height:1}#rocketBtn small{font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000}
+#rocketBtn.empty{opacity:.35;filter:grayscale(1)}#rocketBtn.on{transform:scale(.92)}
+#fireBtn span{font-size:34px;line-height:1}#fireBtn small{font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000}
+#fireBtn.on{transform:scale(.92);filter:brightness(1.15)}
+#lookHint{position:fixed;right:20px;bottom:calc(310px + env(safe-area-inset-bottom));z-index:4;font-size:12px;font-weight:800;padding:6px 10px;border-radius:12px;background:rgba(0,0,0,.55);pointer-events:none}
+#me{position:absolute;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);width:min(44vw,300px);text-align:center}
+#gauge{position:relative;height:22px;border-radius:12px;background:rgba(0,0,0,.55);border:2px solid #fff;overflow:hidden}
+#gFill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ffe066,#ff9a3f,#ff3d7f);transition:width .15s}
+#gText{position:relative;font-size:12px;font-weight:900;line-height:18px;text-shadow:0 1px 2px #000}
+#weapon{margin-top:5px;display:inline-flex;gap:5px;align-items:center;padding:3px 9px;border-radius:20px;background:rgba(0,0,0,.5);font-size:11px;font-weight:800;white-space:nowrap}
+#wAbv{color:#ffd24d}#wAmmo{opacity:.85}
+#buff{margin-top:4px;font-size:11px;font-weight:800;color:#9dffb0;text-shadow:0 1px 2px #000;min-height:14px}
+#feed{position:absolute;left:50%;top:calc(118px + env(safe-area-inset-top));transform:translateX(-50%);width:92vw;max-width:420px;text-align:center}
+#feed div{font-size:12px;font-weight:800;margin:3px auto;padding:3px 10px;border-radius:12px;background:rgba(0,0,0,.55);display:table;animation:fin .25s}
+@keyframes fin{from{opacity:0;transform:translateY(-6px)}to{opacity:1}}
+#banner{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:44px;font-weight:900;color:#ffd24d;text-shadow:0 4px 0 #b0306a,0 6px 12px rgba(0,0,0,.6);opacity:0;transform:scale(.8);transition:opacity .2s,transform .2s}
+#banner.on{opacity:1;transform:scale(1)}
+#banner small{display:block;font-size:16px;color:#fff;text-shadow:0 2px 3px #000}
+#hbtns{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px}
+.hb.wide{width:auto;padding:0 12px;border-radius:22px;font-size:13px}
+.hb{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(20,10,40,.6);color:#fff;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.hidden{display:none!important}
+.screen{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,rgba(26,16,51,.55),rgba(26,16,51,.92))}
+.card{width:min(92vw,420px);max-height:92vh;overflow:auto;text-align:center;padding:22px 18px;border-radius:24px;background:rgba(40,22,78,.92);border:3px solid #ff6fa8;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.logo{font-size:15px;font-weight:900;color:#7ff6ff;letter-spacing:.2em}
+h1{margin:4px 0 2px;font-size:38px;line-height:1.1;font-weight:900;color:#ffd24d;text-shadow:0 4px 0 #b0306a}
+.sub{font-size:13px;opacity:.9;margin-bottom:14px}
+.btn{display:block;width:100%;margin:8px 0;padding:14px;border:none;border-radius:16px;font:inherit;font-size:18px;font-weight:900;color:#2a1450;background:#ffd24d;box-shadow:0 4px 0 #c79a1a;cursor:pointer}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #c79a1a}
+.btn.pink{background:#ff6fa8;color:#fff;box-shadow:0 4px 0 #b0306a}
+.btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5);box-shadow:none;font-size:15px;padding:10px}
+.seg{display:flex;gap:6px;margin:6px 0 12px}
+.seg button{flex:1;padding:10px 0;border-radius:12px;border:2px solid rgba(255,255,255,.4);background:transparent;color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.seg button.on{background:#7ff6ff;color:#2a1450;border-color:#7ff6ff}
+.howto{text-align:left;font-size:12.5px;line-height:1.7;background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;margin-top:10px}
+.howto b{color:#ffd24d}
+.rank{font-size:64px;font-weight:900;color:#ffd24d;text-shadow:0 4px 0 #b0306a;line-height:1}
+.rank small{font-size:22px}
+.comment{margin:14px 0;font-size:16px;font-weight:800;line-height:1.6;padding:12px;border-radius:14px;background:rgba(0,0,0,.3)}
+.stats{display:flex;justify-content:center;gap:16px;font-size:13px;opacity:.95}
+.stats b{display:block;font-size:22px;color:#7ff6ff}
+.lh{margin:4px 0 12px;font-size:28px;color:#ffd24d;text-shadow:0 3px 0 #b0306a}
+.fl{display:block;text-align:left;font-size:13px;font-weight:800;margin:8px 0}
+.fl input{display:block;width:100%;margin-top:4px;padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.3);color:#fff;font:inherit;font-size:18px;font-weight:800;-webkit-user-select:text;user-select:text}
+.fl input:focus{outline:none;border-color:#7ff6ff}
+.or{margin:10px 0 0;font-size:12px;opacity:.7}
+.code{font-size:52px;font-weight:900;letter-spacing:.15em;color:#7ff6ff;text-shadow:0 3px 0 #2a6b8a;margin:4px 0 10px}
+.members{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.members div{padding:9px 6px;border-radius:12px;background:rgba(0,0,0,.3);font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.members div.cpu{opacity:.5}
+.status{min-height:18px;margin-top:8px;font-size:13px;font-weight:800;color:#ffb3d1;line-height:1.5}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:20;padding:8px 16px;border-radius:20px;background:rgba(0,0,0,.8);font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="tags"></div>
+<div id="vig"></div>
+<div id="flash"></div>
+<div id="touch"></div>
+<div id="stickL" class="stick hidden"><div class="lbl">移動</div><div class="knob"></div></div>
+<div id="cross"><i></i><b></b></div>
+<div id="dmg"></div>
+<div id="fireBtn" class="hidden"><span>🍺</span><small>投げる</small></div>
+<div id="chamiBtn" class="hidden empty"><span>🍶</span><small id="chamiTxt">近づいて</small></div>
+<div id="runBtn" class="hidden"><span>🏃</span><small>ダッシュ</small><i><s id="stamBar"></s></i></div>
+<div id="rocketBtn" class="hidden empty"><span>🚀</span><small><b id="rocketN">0</b></small></div>
+<div id="lookHint" class="hidden">右側をなぞると視点が動く</div>
+<div id="hud" class="hidden">
+  <div id="topL"><div id="clock"></div><div id="alive">残り 8人</div><div id="timer">0:00</div><div id="lo">🍸 ラストオーダー中</div></div>
+  <canvas id="radar" width="300" height="300"></canvas>
+  <div id="me">
+    <div id="gauge"><div id="gFill"></div><div id="gText">酔い度 0%</div></div>
+    <div id="weapon"><span id="wName">ビール</span><span id="wAbv">5%</span><span id="wAmmo">∞</span></div>
+    <div id="buff"></div>
+    <div id="evline"></div>
+  </div>
+  <div id="feed"></div>
+  <div id="banner"></div>
+  <div id="hbtns">
+    <button class="hb" id="mute" aria-label="すべての音のオンオフ">🔊</button>
+    <button class="hb" id="bgmBtn" aria-label="BGMのオンオフ">🎵</button>
+    <button class="hb wide" id="viewBtn" aria-label="視点の切り替え">👁 3人称</button>
+  </div>
+</div>
+
+<div id="title" class="screen">
+  <div class="card">
+    <div class="logo">SHINJUKU 2-CHOME</div>
+    <h1>二丁目<br>呑ませバトル</h1>
+    <div class="sub">お酒を投げ合い、最後まで立っていた人の勝ち!</div>
+    <div style="font-size:13px;font-weight:800;text-align:left">CPUの強さ</div>
+    <div class="seg diffseg">
+      <button data-d="easy">やさしい</button>
+      <button data-d="normal" class="on">ふつう</button>
+      <button data-d="hard">つよい</button>
+    </div>
+    <button class="btn" id="start">ひとりで対戦(CPU×7)</button>
+    <button class="btn ghost" id="titleBgm">🎵 BGM:オン</button>
+    <a class="btn ghost hidden" id="toYoko" href="../../" style="text-decoration:none">🏮 二丁目ファイト横丁へ戻る</a>
+    <button class="btn pink" id="online">みんなで対戦(最大4人+CPU)</button>
+    <div class="howto">
+      <b>操作(スマホ)</b><br>左側をドラッグ:移動/🏃ボタン:押している間ダッシュ/右側をなぞる:視点を回す/🍺ボタン:真ん中の照準へ投げる(押しっぱなしで連続)/🚀ボタン:ロケットランチャー/🍶ボタン:チャミスル/👁:視点切り替え/🎵:BGM<br>
+      <b>操作(PC)</b><br>画面をクリックで操作開始。WASD:移動/Shift:ダッシュ/マウス:視点/左クリック:投げる/右クリックかR:ロケット/C:チャミスル/V:視点/Esc:マウスを戻す<br>
+      <b>🍶チャミスル(レア)</b><br>すぐ近く(約3.5m)に相手がいるときだけ使える必中の一杯。離れていると使えない。<br>
+      <b>武器の使い分け</b><br>手で投げるお酒は近〜中距離向けで、遠いほど弱くなる。シャンパンは近距離の散弾。🚀ロケットランチャーは持っているお酒を遠くまで飛ばして爆発させる(近すぎると不発、爆風は自分にも当たる)<br>
+      <b>レーダー</b><br>相手の位置は、自分のまわりの円(レーダーの内側の輪)に入ったときだけ分かる。歩道橋や広場の上からも投げられる。<br>
+      <b>ルール</b><br>お酒を浴びると酔い度が上がり、100%で酔い潰れて負け。しばらく浴びなければ少しずつ酔いがさめる。
+      <b>道に落ちているもの</b><br>🥃ハイボール9%/🍾シャンパン12%(3方向)/🌵テキーラ40%(強力・弾数少)/🚀ロケラン(4発)/💛ウコン(しばらく酔いに強くなる)/💧お水(酔いがさめる)<br>
+      <b>🏨 ホテル・休憩所</b><br>ピンクの円に入ると3秒休憩して酔いが0%に(街のホテル5軒+新宿御苑の休憩所と茶室)。使うとしばらく満室になる。<br>
+      <b>新宿御苑</b><br>新宿通りの南、2つの門から入れる。大芝生(遠距離戦)・竹林の小径(近距離戦)・池と中島の茶室・築山・プラタナス並木。<br>
+      <b>昼と夜</b><br>時間は自動で進み、夕方→夜→明け方→昼と変わる。<br>
+      <b>イベント</b><br>約1分ごとに発生:🍻ハッピーアワー/🍾シャンパンコール/👑王様ゲーム/🌵テキーラ投下/🏨ホテル全館満室/☔ゲリラ豪雨/🎅サンタのプレゼント<br>
+      <b>ラストオーダー</b><br>3分で開始。ホテルは閉店し、全員がどんどん酔っていく。
+    </div>
+  </div>
+</div>
+
+<div id="lobby" class="screen hidden">
+  <div class="card">
+    <div class="logo">ONLINE</div>
+    <h2 class="lh">みんなで対戦</h2>
+    <div id="lbStart">
+      <button class="btn pink" id="mkRoom">部屋を作る</button>
+      <div class="or">または</div>
+      <label class="fl">部屋の番号(4けた)<input id="codeIn" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off"></label>
+      <button class="btn" id="joinRoom">部屋に入る</button>
+    </div>
+    <div id="lbRoom" class="hidden">
+      <div class="sub">この番号を友達に伝えてね</div>
+      <div class="code" id="roomCode">----</div>
+      <div class="members" id="members"></div>
+      <button class="btn ghost" id="editProf">名前・キャラを変える</button>
+      <div id="hostOnly">
+        <div style="font-size:13px;font-weight:800;text-align:left">人は最大4人。空いた枠(8人まで)はCPU。CPUの強さ</div>
+        <div class="seg diffseg">
+          <button data-d="easy">やさしい</button>
+          <button data-d="normal" class="on">ふつう</button>
+          <button data-d="hard">つよい</button>
+        </div>
+        <button class="btn pink" id="hostStart">対戦スタート</button>
+      </div>
+      <div id="guestWait" class="sub">ホストがスタートするのを待っています…</div>
+    </div>
+    <div class="status" id="lbStatus"></div>
+    <button class="btn ghost" id="lbBack">もどる</button>
+  </div>
+</div>
+
+<div id="profile" class="screen hidden">
+  <div class="card">
+    <div class="logo" id="pfHead">PROFILE</div>
+    <div id="pfStep1">
+      <h2 class="lh">名前を入れてね</h2>
+      <label class="fl">なまえ(8文字まで)<input id="nick" maxlength="8" placeholder="なまえ" autocomplete="off"></label>
+      <button class="btn pink" id="pfNext">次へ:キャラを選ぶ</button>
+    </div>
+    <div id="pfStep2" class="hidden">
+      <h2 class="lh">キャラを選んでね</h2>
+      <div class="chars" id="charList"></div>
+      <button class="btn pink" id="pfDone">これで決定</button>
+      <button class="btn ghost" id="pfBack">名前にもどる</button>
+    </div>
+    <div class="status" id="pfStatus"></div>
+  </div>
+</div>
+
+<div id="result" class="screen hidden">
+  <div class="card">
+    <div class="logo" id="rHead">RESULT</div>
+    <div class="rank" id="rRank">1<small>位</small></div>
+    <div class="comment" id="rComment"></div>
+    <div class="stats">
+      <div><b id="rKills">0</b>酔い潰した数</div>
+      <div><b id="rTime">0:00</b>生き残った時間</div>
+      <div><b id="rHits">0</b>当てた杯数</div>
+    </div>
+    <button class="btn pink" id="share" style="margin-top:16px">結果をシェア</button>
+    <button class="btn" id="spectate">観戦する</button>
+    <button class="btn" id="retry">もう一杯(再戦)</button>
+    <div class="sub" id="waitHost">ホストの再戦を待っています…</div>
+    <button class="btn ghost" id="toTitle">タイトルへ</button>
+  </div>
+</div>
+<div id="toast"></div>
+<script>if(/\/games\//.test(location.pathname))document.getElementById('toYoko').classList.remove('hidden');</script>
+<script>/*BUNDLE*/</script>
+</body>
+</html>

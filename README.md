@@ -15,5 +15,5 @@
 ## 収録ゲーム
 | ゲーム | フォルダ | 元データ |
 |---|---|---|
-| 二丁目 呑ませバトル | games/nomase | three.js製。ソースは別管理(ビルドして1ファイルにしたもの) |
+| 二丁目 呑ませバトル | games/nomase | three.js製。ソースは dev/nomase(build.mjs で1ファイルに書き出し) |
 | 二丁目終電ダッシュ | games/shuuden | React(CDN)製の1ファイル |
