@@ -1,5 +1,5 @@
 // ============================================================
-//  新宿ゲイライフ双六(ドット絵3D版)
+//  大迷宮！新宿レインボーすごろく(ドット絵3D版)
 // ============================================================
 import * as THREE from 'three';
 import { J, ROADS, PARK, SHINJUKU3, STATIONS, DRAGS, SHOPS, SCALE as S, areaOf, LIFE, BLUE, RED, STAR, SKULL, CARDS, CARD_POOL, PCOL, CPU_NAMES } from './data.js';
@@ -1062,8 +1062,8 @@ async function finish() {
   const html = `<ol class="rank">${rank.map((p, i) => `<li><i style="background:${p.color}"></i><span>${i + 1}位 ${esc(p.name)}</span><em>💖${p.hearts}・${yen(p.money)}</em></li>`).join('')}</ol>`;
   const v = await modal(Object.assign({ title: w ? `${w.name}の優勝!` : '時間切れ!', text: w ? `レインボーマインドのメインステージに一番乗りしたのは${w.name}!\n今夜の新宿の主役はあなたよ♡` : 'ハートの数とお金で順位を決めたわ。', html, btns: [{ t: 'もう一度遊ぶ', v: 1, pri: 1 }, { t: '結果をシェア', v: 2 }, { t: 'タイトルへ', v: 3 }] }, NEON));
   if (v === 2) {
-    const text = `新宿ゲイライフ双六で${w ? w.name + 'がレインボーマインドのメインステージに一番乗り!' : '遊んだ!'}(${G.round}ターン)🌈`;
-    try { if (navigator.share) await navigator.share({ title: '新宿ゲイライフ双六', text, url: location.href.split('#')[0] }); else { await navigator.clipboard.writeText(text + ' ' + location.href.split('#')[0]); toast('コピーしました'); } } catch (e) {}
+    const text = `大迷宮！新宿レインボーすごろくで${w ? w.name + 'がレインボーマインドのメインステージに一番乗り!' : '遊んだ!'}(${G.round}ターン)🌈`;
+    try { if (navigator.share) await navigator.share({ title: '大迷宮！新宿レインボーすごろく', text, url: location.href.split('#')[0] }); else { await navigator.clipboard.writeText(text + ' ' + location.href.split('#')[0]); toast('コピーしました'); } } catch (e) {}
     return finish();
   }
   location.reload();

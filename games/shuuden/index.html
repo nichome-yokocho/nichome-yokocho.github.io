@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta charset="utf-8">
-<title>二丁目終電ダッシュ</title>
+<title>間に合え！終電ダッシュ</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap">
 <style>
@@ -1397,10 +1397,10 @@ function Hud(p){
 }
 
 function shareTextOf(r,url){
-  const tag=' #二丁目終電ダッシュ';
+  const tag=' #間に合え！終電ダッシュ';
   let t;
-  if(r.kind==='clear') t='【二丁目終電ダッシュ】終電に間に合った! スコア'+r.score+' ランク'+r.rank+'「'+r.rankTitle+'」('+r.modeName+') 残り'+r.remMin+'分・誘い乗り'+r.hits+'回';
-  else t='【二丁目終電ダッシュ】'+r.comment+'(駅まであと'+r.remainM+'m・'+r.modeName+')';
+  if(r.kind==='clear') t='【間に合え！終電ダッシュ】終電に間に合った! スコア'+r.score+' ランク'+r.rank+'「'+r.rankTitle+'」('+r.modeName+') 残り'+r.remMin+'分・誘い乗り'+r.hits+'回';
+  else t='【間に合え！終電ダッシュ】'+r.comment+'(駅まであと'+r.remainM+'m・'+r.modeName+')';
   return t+tag+(url?' '+url:'');
 }
 function pageUrl(){ try{ const u=String(window.location.href||''); return /^https?:/.test(u)?u.split('#')[0]:''; }catch(e){ return ''; } }
@@ -1550,7 +1550,7 @@ function App(){
   }
 
   const titleView=h('div',{className:'ov'},h('div',{className:'ovin'},
-    h('h1',{className:'logo'},'二丁目',h('br'),'終電ダッシュ',h('small',null,'NICHOME LAST TRAIN')),
+    h('h1',{className:'logo'},h('span',{style:{display:'block',fontSize:'.5em'}},'間に合え！'),'終電ダッシュ',h('small',null,'NICHOME LAST TRAIN')),
     h('p',{className:'lead'},'1軒目のバーを出たら、終電まであと少し。声をかけてくる人たちをかわして、新宿駅まで走りなさい! 捕まったら横のお店に連れて行かれて時間ロスよ。'),
     h('div',{className:'seg',role:'radiogroup','aria-label':'むずかしさ'},
       ['easy','normal','hard'].map(function(k){

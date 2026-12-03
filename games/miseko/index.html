@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#17112e">
 <meta name="description" content="二丁目のゲイバーの店子になって、常連さんの好みを覚えて素早くお酒を作る。怒らせたら閉店。">
-<meta property="og:title" content="二丁目 店子ラッシュ">
+<meta property="og:title" content="てんてこ舞い！店子ラッシュ">
 <meta property="og:description" content="常連さんの「いつもの」を覚えて、素早くお酒を作るドット絵のバー経営ゲーム。">
-<title>二丁目 店子ラッシュ</title>
+<title>てんてこ舞い！店子ラッシュ</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M14 10h36L34 34v18h10v4H20v-4h10V34z' fill='%232fb5a8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
@@ -120,7 +120,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 <body>
 
 <section id="title" class="screen on">
-  <div class="logo"><small>二丁目 BAR 灯</small><h1>店子<br>ラッシュ</h1></div>
+  <div class="logo"><small>二丁目 BAR 灯</small><h1><span style="display:block;font-size:.5em">てんてこ舞い！</span>店子<br>ラッシュ</h1></div>
   <canvas id="titleCv" width="192" height="100"></canvas>
   <p class="lead">今夜からあなたはゲイバーの店子。<br>常連さんの「いつもの」を覚えて、素早くお酒を作ろう。<br>怒らせすぎたら、お店は閉店。</p>
   <div class="card">
@@ -971,9 +971,9 @@ $('#mQuit').addEventListener('click', toTitle);
 $('#mMute').addEventListener('click', () => { initAudio(); setMute(!muted); });
 $('#muteT').addEventListener('click', () => { initAudio(); setMute(!muted); });
 $('#oShare').addEventListener('click', async () => {
-  const text = `二丁目 店子ラッシュで${G.night}日目まで働いて、売上¥${G.yen.toLocaleString()}!「いつもの」正解${G.stats.usual}回🍸`;
+  const text = `てんてこ舞い！店子ラッシュで${G.night}日目まで働いて、売上¥${G.yen.toLocaleString()}!「いつもの」正解${G.stats.usual}回🍸`;
   const url = location.href.split('#')[0];
-  try { if (navigator.share) { await navigator.share({ title: '二丁目 店子ラッシュ', text, url }); return; } await navigator.clipboard.writeText(text + ' ' + url); toast('コピーしました'); }
+  try { if (navigator.share) { await navigator.share({ title: 'てんてこ舞い！店子ラッシュ', text, url }); return; } await navigator.clipboard.writeText(text + ' ' + url); toast('コピーしました'); }
   catch (e) { if (e && e.name !== 'AbortError') toast('シェアできませんでした'); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.running && !G.paused) { G.paused = true; showOv('#menuOv'); } });

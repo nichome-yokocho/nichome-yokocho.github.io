@@ -319,7 +319,7 @@ function showResult() {
   $('rKills').textContent = p.kills; $('rHits').textContent = p.hits;
   $('rTime').textContent = fmtTime(p.alive ? G.t : p.diedAt);
   const humans = G.fighters.filter((f) => f.human).length;
-  G.shareText = `【二丁目 呑ませバトル】${r}位/${n}人(${humans > 1 ? `${humans}人で通信対戦` : `CPU:${{ easy: 'やさしい', normal: 'ふつう', hard: 'つよい' }[G.diff]}`})\n酔い潰した数 ${p.kills}人/当てた杯数 ${p.hits}杯\n「${c}」`;
+  G.shareText = `【呑ませろ！二丁目アルコール大乱闘】${r}位/${n}人(${humans > 1 ? `${humans}人で通信対戦` : `CPU:${{ easy: 'やさしい', normal: 'ふつう', hard: 'つよい' }[G.diff]}`})\n酔い潰した数 ${p.kills}人/当てた杯数 ${p.hits}杯\n「${c}」`;
   refreshResultButtons();
   $('hud').classList.add('hidden'); $('result').classList.remove('hidden');
 }

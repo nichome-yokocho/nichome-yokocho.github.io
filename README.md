@@ -15,8 +15,8 @@
 ## 収録ゲーム
 | ゲーム | フォルダ | 元データ |
 |---|---|---|
-| 二丁目 呑ませバトル | games/nomase | three.js製。ソースは dev/nomase(build.mjs で1ファイルに書き出し) |
-| 二丁目終電ダッシュ | games/shuuden | React(CDN)製の1ファイル |
-| 二丁目ギリギリ瓶ビール | games/bin | 素のJavaScript+canvasの1ファイル(ライブラリなし) |
-| 二丁目 店子ラッシュ | games/miseko | 素のJavaScript+canvas(ドット絵)の1ファイル(ライブラリなし) |
-| 新宿ゲイライフ双六 | games/sugoroku | three.js製。ソースは dev/sugoroku(build.mjs で1ファイルに書き出し) |
+| 呑ませろ！二丁目アルコール大乱闘 | games/nomase | three.js製。ソースは dev/nomase(build.mjs で1ファイルに書き出し) |
+| 間に合え！終電ダッシュ | games/shuuden | React(CDN)製の1ファイル |
+| あふれたら負け！ギリギリ瓶ビール | games/bin | 素のJavaScript+canvasの1ファイル(ライブラリなし) |
+| てんてこ舞い！店子ラッシュ | games/miseko | 素のJavaScript+canvas(ドット絵)の1ファイル(ライブラリなし) |
+| 大迷宮！新宿レインボーすごろく | games/sugoroku | three.js製。ソースは dev/sugoroku(build.mjs で1ファイルに書き出し) |

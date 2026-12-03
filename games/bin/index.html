@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#17112e">
 <meta name="description" content="瓶ビールを順番にグラスへ注いで、あふれさせた人の負け。1台のスマホで最大4人まで遊べるパーティーゲーム。">
-<meta property="og:title" content="二丁目ギリギリ瓶ビール">
+<meta property="og:title" content="あふれたら負け！ギリギリ瓶ビール">
 <meta property="og:description" content="瓶ビールを順番にグラスへ注いで、あふれさせた人の負け。1台のスマホで最大4人。">
-<title>二丁目ギリギリ瓶ビール</title>
+<title>あふれたら負け！ギリギリ瓶ビール</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M16 14h32l-4 44H20z' fill='%23ffb347'/%3E%3Cpath d='M15 8h34v12H15z' fill='%23fff7e6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
@@ -116,7 +116,7 @@ input{font:inherit}
 <!-- タイトル・名前登録 -->
 <section id="setup" class="screen on">
   <div class="sw">
-    <div class="logo"><small>二丁目 BAR あふれ</small><h1>ギリギリ<br>瓶ビール</h1></div>
+    <div class="logo"><small>二丁目 BAR あふれ</small><h1><span style="display:block;font-size:.5em">あふれたら負け！</span>ギリギリ<br>瓶ビール</h1></div>
     <p class="lead">瓶ビールを順番に同じグラスへ注いで、<br>あふれさせた人の負け。<br>スマホ1台をみんなで回して遊ぼう。</p>
 
     <div class="card">
@@ -764,9 +764,9 @@ $('#muteT').addEventListener('click', () => { initAudio(); setMute(!muted); });
 $('#share').addEventListener('click', async () => {
   const lo = S.players[S.loser];
   const url = location.href.split('#')[0];
-  const text = `二丁目ギリギリ瓶ビールで ${lo.name} がビールをあふれさせました🍺(${S.round}杯目・空き瓶${S.bottles - 1}本)`;
+  const text = `あふれたら負け！ギリギリ瓶ビールで ${lo.name} がビールをあふれさせました🍺(${S.round}杯目・空き瓶${S.bottles - 1}本)`;
   try {
-    if (navigator.share) { await navigator.share({ title: '二丁目ギリギリ瓶ビール', text, url }); return; }
+    if (navigator.share) { await navigator.share({ title: 'あふれたら負け！ギリギリ瓶ビール', text, url }); return; }
     await navigator.clipboard.writeText(text + ' ' + url); toast('コピーしました');
   } catch (e) { if (e && e.name !== 'AbortError') toast('シェアできませんでした'); }
 });

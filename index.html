@@ -44,6 +44,8 @@ h2{margin:0 0 14px;font:400 clamp(26px,4vw,36px)/1.15 "Dela Gothic One",sans-ser
 .shop .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
 .shop h3{margin:0;font:400 26px/1.2 "Dela Gothic One",sans-serif}
 .shop p{margin:0;color:var(--mute)}
+.shop .kv{display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.shop .kv img{display:block;width:100%;height:auto;aspect-ratio:16/9}
 .spec{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .spec li{padding:3px 10px;border-radius:20px;background:#120d27;border:1px solid var(--line);font-size:13px;font-weight:700;white-space:nowrap}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:4px}
@@ -108,14 +110,15 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 {
   // お店(ゲーム)の一覧。新しいゲームはここに1行足すだけで横丁に並ぶ
   const GAMES = [
-    { id: 'nomase', title: '二丁目 呑ませバトル', sign: ['呑', 'ま', 'せ'], color: '#e8433a', pitch: 'お酒を投げ合い、最後まで酔い潰れなかった人の勝ち。仲通りから新宿御苑まで、8人入り乱れて戦う3Dバトル。', spec: ['最大8人(人は4人まで)', 'ルームコードで通信対戦', '1試合 約3〜6分', '3D・スマホ/PC'], play: 'games/nomase/index.html', rules: 'rules/nomase.html' },
-    { id: 'shuuden', title: '二丁目終電ダッシュ', sign: ['終', '電'], color: '#6a3ad8', pitch: '1軒目を出たら終電まであと少し。声をかけてくる人たちをかわして、新宿駅まで走り抜けるランゲーム。', spec: ['1人用', '1プレイ 約2分', 'タップかドラッグで操作', 'スマホ/PC'], play: 'games/shuuden/index.html', rules: 'rules/shuuden.html' },
-    { id: 'bin', title: '二丁目ギリギリ瓶ビール', sign: ['瓶', 'ビ', 'ー', 'ル'], color: '#c9791a', pitch: '瓶ビールを順番に同じグラスへ注いで、あふれさせた人の負け。スマホ1台をみんなで回す、飲み会向けパーティーゲーム。', spec: ['2〜4人', 'スマホ1台で回して遊ぶ', '1杯 約1〜3分', 'スマホ/PC'], play: 'games/bin/index.html', rules: 'rules/bin.html' },
-    { id: 'miseko', title: '二丁目 店子ラッシュ', sign: ['店', '子'], color: '#1f8a80', pitch: 'ドット絵のゲイバーで店子になって、常連さんの「いつもの」を覚えてお酒を作る。ママの頼みごともこなして、朝まで店を回せ。', spec: ['1人用', '1晩 約80秒', 'ドット絵', 'スマホ/PC'], play: 'games/miseko/index.html', rules: 'rules/miseko.html' },
-    { id: 'sugoroku', title: '新宿ゲイライフ双六', sign: ['双', '六'], color: '#7a3ab8', pitch: 'ドット絵の3D新宿を歩き回るすごろく。レインボーハートを集めたら電車で原宿へ。代々木公園のレインボーマインドのメインステージへ一番乗りを目指す。ポーズ対決のバトル、ワープ、妨害カード、おせっかいおばさんも。', spec: ['最大4人(CPUあり)', '1台のスマホで遊ぶ', '1回 約15〜35分', 'スマホ/PC'], play: 'games/sugoroku/index.html', rules: 'rules/sugoroku.html' },
+    { id: 'nomase', title: '呑ませろ！二丁目アルコール大乱闘', sign: ['呑', 'ま', 'せ'], color: '#e8433a', pitch: 'お酒を投げ合い、最後まで酔い潰れなかった人の勝ち。仲通りから新宿御苑まで、8人入り乱れて戦う3Dバトル。', spec: ['最大8人(人は4人まで)', 'ルームコードで通信対戦', '1試合 約3〜6分', '3D・スマホ/PC'], play: 'games/nomase/index.html', rules: 'rules/nomase.html' },
+    { id: 'shuuden', title: '間に合え！終電ダッシュ', sign: ['終', '電'], color: '#6a3ad8', pitch: '1軒目を出たら終電まであと少し。声をかけてくる人たちをかわして、新宿駅まで走り抜けるランゲーム。', spec: ['1人用', '1プレイ 約2分', 'タップかドラッグで操作', 'スマホ/PC'], play: 'games/shuuden/index.html', rules: 'rules/shuuden.html' },
+    { id: 'bin', title: 'あふれたら負け！ギリギリ瓶ビール', sign: ['瓶', 'ビ', 'ー', 'ル'], color: '#c9791a', pitch: '瓶ビールを順番に同じグラスへ注いで、あふれさせた人の負け。スマホ1台をみんなで回す、飲み会向けパーティーゲーム。', spec: ['2〜4人', 'スマホ1台で回して遊ぶ', '1杯 約1〜3分', 'スマホ/PC'], play: 'games/bin/index.html', rules: 'rules/bin.html' },
+    { id: 'miseko', title: 'てんてこ舞い！店子ラッシュ', sign: ['店', '子'], color: '#1f8a80', pitch: 'ドット絵のゲイバーで店子になって、常連さんの「いつもの」を覚えてお酒を作る。ママの頼みごともこなして、朝まで店を回せ。', spec: ['1人用', '1晩 約80秒', 'ドット絵', 'スマホ/PC'], play: 'games/miseko/index.html', rules: 'rules/miseko.html' },
+    { id: 'sugoroku', title: '大迷宮！新宿レインボーすごろく', sign: ['す', 'ご', 'ろ', 'く'], color: '#7a3ab8', pitch: 'ドット絵の3D新宿を歩き回るすごろく。レインボーハートを集めたら電車で原宿へ。代々木公園のレインボーマインドのメインステージへ一番乗りを目指す。ポーズ対決のバトル、ワープ、妨害カード、おせっかいおばさんも。', spec: ['最大4人(CPUあり)', '1台のスマホで遊ぶ', '1回 約15〜35分', 'スマホ/PC'], play: 'games/sugoroku/index.html', rules: 'rules/sugoroku.html' },
     { id: 'soon', title: '新しいお店、準備中', sign: ['近', '日'], color: '#3a3368', pitch: '二丁目が舞台の次のゲームを仕込み中です。開店したらここに並びます。', spec: ['近日開店'], soon: true },
   ];
   const NEWS = [
+    ['2026.12.03', 'ゲームのタイトルを変更し、お店ごとにタイトル画像を付けました。呑ませろ！二丁目アルコール大乱闘/間に合え！終電ダッシュ/あふれたら負け！ギリギリ瓶ビール/てんてこ舞い！店子ラッシュ/大迷宮！新宿レインボーすごろく'],
     ['2026.12.03', '新宿ゲイライフ双六のカードを二丁目らしい名前に変えました(はしご酒・ゲイダー・略奪愛・強制アフター・飲ませコール・花園神社のおまもり など)。'],
     ['2026.12.03', '新宿ゲイライフ双六に意地悪カードを6種類追加(バナナの皮・ふきとばし・迷子・千鳥足・カード泥棒・たかり)。カードマスも増やしました。'],
     ['2026.12.03', '新宿ゲイライフ双六を更新。建物を低くして、もじった店名の看板や店先を追加。ゴールは代々木公園の「レインボーマインド」に。オープニングムービー、マスのタップ表示、着地の光を追加しました。'],
@@ -135,6 +138,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
       <div class="noren">${g.sign.map((c) => `<i>${esc(c)}</i>`).join('')}</div>
       <div class="body">
         <h3>${esc(g.title)}</h3>
+        ${g.soon ? '' : `<a class="kv" href="${g.play}"><img src="images/keyart/${g.id}.png" alt="${esc(g.title)}のタイトル画像" width="960" height="540" loading="lazy"></a>`}
         <p>${esc(g.pitch)}</p>
         <ul class="spec">${g.spec.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
         <div class="acts">

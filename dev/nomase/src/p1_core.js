@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { Peer } from 'peerjs';
 
 // =====================================================================
-//  二丁目 呑ませバトル  v3 — 人の目線の3人称視点・リアルな夜の二丁目
+//  呑ませろ！二丁目アルコール大乱闘  v3 — 人の目線の3人称視点・リアルな夜の二丁目
 // =====================================================================
 const $ = (id) => document.getElementById(id);
 let SEED = 20261201;
