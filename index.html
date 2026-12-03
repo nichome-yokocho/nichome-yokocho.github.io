@@ -110,9 +110,11 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
   const GAMES = [
     { id: 'nomase', title: '二丁目 呑ませバトル', sign: ['呑', 'ま', 'せ'], color: '#e8433a', pitch: 'お酒を投げ合い、最後まで酔い潰れなかった人の勝ち。仲通りから新宿御苑まで、8人入り乱れて戦う3Dバトル。', spec: ['最大8人(人は4人まで)', 'ルームコードで通信対戦', '1試合 約3〜6分', '3D・スマホ/PC'], play: 'games/nomase/index.html', rules: 'rules/nomase.html' },
     { id: 'shuuden', title: '二丁目終電ダッシュ', sign: ['終', '電'], color: '#6a3ad8', pitch: '1軒目を出たら終電まであと少し。声をかけてくる人たちをかわして、新宿駅まで走り抜けるランゲーム。', spec: ['1人用', '1プレイ 約2分', 'タップかドラッグで操作', 'スマホ/PC'], play: 'games/shuuden/index.html', rules: 'rules/shuuden.html' },
+    { id: 'bin', title: '二丁目ギリギリ瓶ビール', sign: ['瓶', 'ビ', 'ー', 'ル'], color: '#c9791a', pitch: '瓶ビールを順番に同じグラスへ注いで、あふれさせた人の負け。スマホ1台をみんなで回す、飲み会向けパーティーゲーム。', spec: ['2〜4人', 'スマホ1台で回して遊ぶ', '1杯 約1〜3分', 'スマホ/PC'], play: 'games/bin/index.html', rules: 'rules/bin.html' },
     { id: 'soon', title: '新しいお店、準備中', sign: ['近', '日'], color: '#3a3368', pitch: '二丁目が舞台の次のゲームを仕込み中です。開店したらここに並びます。', spec: ['近日開店'], soon: true },
   ];
   const NEWS = [
+    ['2026.12.03', '新しいお店「二丁目ギリギリ瓶ビール」が開店。瓶ビールを順番に注いで、あふれさせた人の負け。スマホ1台で4人まで遊べます。'],
     ['2026.12.02', '呑ませバトルを更新。中央に「二丁目大通り」、入れる角ビルと連絡橋、キャラ選択(5種)、必中のチャミスル、ダッシュ、BGMを追加しました。'],
     ['2026.12.02', '呑ませバトルに新宿御苑エリア、ロケットランチャー、昼夜の移り変わり、最大8人対戦を追加しました。'],
     ['2026.12.02', '二丁目ファイト横丁を開店しました。'],
@@ -145,7 +147,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
   for (let i = 0; i < 14; i++) { const x = 380 + i * 32, h = 40 + rnd() * 70; out += `<rect x="${x}" y="${VY - h}" width="30" height="${h + 10}" fill="#241a44"/>`; for (let k = 0; k < 4; k++) if (rnd() < .5) out += `<rect x="${x + 6 + (k % 2) * 12}" y="${VY - h + 10 + (k >> 1) * 16}" width="6" height="8" fill="#ffd890" opacity=".7"/>`; }
   out += `<polygon points="0,${H} ${W},${H} ${VX + 70},${VY + 8} ${VX - 70},${VY + 8}" fill="url(#road)"/>`;
   // 両側の店(手前ほど大きい)
-  const SIGNS = [['呑ませ', '#e8433a'], ['終電', '#6a3ad8'], ['BAR 灯', '#ff4fa3'], ['スナック', '#2fb5a8'], ['近日開店', '#5a5280'], ['居酒屋', '#c8762a']];
+  const SIGNS = [['呑ませ', '#e8433a'], ['終電', '#6a3ad8'], ['瓶ビール', '#c9791a'], ['スナック', '#2fb5a8'], ['近日開店', '#5a5280'], ['居酒屋', '#c8762a']];
   for (const side of [-1, 1]) {
     for (let k = 5; k >= 0; k--) {
       const t0 = k / 6, t1 = (k + 1) / 6, f = (t) => 0.18 + t * t * 0.82;

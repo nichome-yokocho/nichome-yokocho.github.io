@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#17112e">
+<meta name="description" content="瓶ビールを順番にグラスへ注いで、あふれさせた人の負け。1台のスマホで最大4人まで遊べるパーティーゲーム。">
+<meta property="og:title" content="二丁目ギリギリ瓶ビール">
+<meta property="og:description" content="瓶ビールを順番にグラスへ注いで、あふれさせた人の負け。1台のスマホで最大4人。">
+<title>二丁目ギリギリ瓶ビール</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M16 14h32l-4 44H20z' fill='%23ffb347'/%3E%3Cpath d='M15 8h34v12H15z' fill='%23fff7e6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#17112e;--bg2:#211845;--ink:#f6efe4;--mute:#c3b8da;--red:#e8433a;--amber:#ffb347;--pink:#ff4fa3;--line:#3a2e6a;--pc:#ffb347}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit}
+.screen{position:fixed;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.dela{font-family:"Dela Gothic One",sans-serif;font-weight:400}
+
+/* ---------- タイトル(名前登録) ---------- */
+#setup{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:radial-gradient(120% 60% at 50% 0%,#3a1f5c 0%,var(--bg) 70%)}
+.sw{max-width:480px;width:100%;margin:0 auto}
+.logo{text-align:center;margin:26px 0 6px}
+.logo small{display:block;color:var(--amber);font:400 15px/1 "Dela Gothic One",sans-serif;letter-spacing:.2em;margin-bottom:8px}
+.logo h1{margin:0;font:400 clamp(34px,11vw,52px)/1.08 "Dela Gothic One",sans-serif;color:#fff;text-shadow:0 0 14px rgba(255,79,163,.85),0 0 2px #fff,0 4px 0 #7a1f2a}
+.lead{color:var(--mute);font-weight:700;text-align:center;margin:12px 0 18px;font-size:15px}
+.card{background:rgba(33,24,69,.92);border:1px solid var(--line);border-radius:18px;padding:14px 14px 16px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font:400 18px/1.2 "Dela Gothic One",sans-serif}
+.card h2 span{font:700 12px/1 "Zen Kaku Gothic New",sans-serif;color:var(--mute);margin-left:6px}
+.prow{display:flex;align-items:center;gap:10px;margin-top:8px}
+.dot{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:400 15px/1 "Dela Gothic One",sans-serif;color:#1a1030}
+.prow input{flex:1;height:48px;border-radius:12px;border:2px solid var(--line);background:#120d27;color:var(--ink);padding:0 12px;font-size:17px;font-weight:700;-webkit-user-select:text;user-select:text}
+.prow input:focus{outline:none;border-color:var(--amber)}
+.prow input::placeholder{color:#6f6595;font-weight:500}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:#120d27;font-weight:900;font-size:15px;line-height:1.2;padding:4px}
+.seg button small{display:block;font-weight:700;font-size:11px;color:var(--mute)}
+.seg button[aria-pressed="true"]{border-color:var(--amber);background:#3a2610;color:#fff}
+.opt+.opt{margin-top:12px}
+.opt>b{display:block;font-size:14px;margin-bottom:6px}
+.start{display:block;width:100%;min-height:62px;border:0;border-radius:18px;background:var(--amber);color:#2a1606;font:400 22px/1 "Dela Gothic One",sans-serif;box-shadow:0 5px 0 #b06a14;margin-top:6px}
+.start:active{transform:translateY(3px);box-shadow:0 2px 0 #b06a14}
+.links{display:flex;justify-content:center;gap:16px;margin-top:16px;font-weight:700;font-size:14px}
+.links a,.links button{color:var(--mute);background:none;border:0;text-decoration:underline;padding:6px}
+.err{color:#ff8a8a;font-weight:700;font-size:14px;min-height:1.4em;text-align:center;margin:6px 0 0}
+
+/* ---------- ゲーム画面 ---------- */
+#game{background:#120d22;margin:0 auto;max-width:560px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:6px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));background:#17112e;border-bottom:1px solid var(--line)}
+#chips{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
+.chip{border-radius:12px;padding:5px 6px 4px;background:#211845;border:2px solid transparent;text-align:center;line-height:1.15;transition:transform .2s}
+.chip b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip span{font-size:11px;color:var(--mute);font-weight:700}
+.chip.cur{border-color:var(--c);background:color-mix(in srgb,var(--c) 26%,#211845);transform:translateY(1px) scale(1.04)}
+.chip.cur span{color:#fff}
+.ib{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#211845;font-size:18px;display:grid;place-items:center}
+.stage{position:relative;flex:1;overflow:hidden;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#mama{position:absolute;left:10px;top:10px;right:30%;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+#mama .av{flex:none;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#ffd6e8 0 34%,#ff4fa3 35% 100%);border:2px solid #fff;position:relative}
+#mama .av::after{content:"ママ";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);background:#ff4fa3;color:#fff;font:900 10px/1 "Zen Kaku Gothic New",sans-serif;padding:2px 5px;border-radius:8px;white-space:nowrap}
+#mama p{margin:0;background:#fff;color:#2a1630;border-radius:4px 14px 14px 14px;padding:7px 10px;font-weight:900;font-size:14px;line-height:1.45;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+#mama.say p{animation:say .35s ease-out}
+@keyframes say{from{transform:scale(.85);opacity:.2}to{transform:none;opacity:1}}
+#pop{position:absolute;left:0;right:0;top:36%;text-align:center;pointer-events:none;font:400 clamp(40px,14vw,70px)/1 "Dela Gothic One",sans-serif;color:#fff;opacity:0;text-shadow:0 0 18px var(--pc),0 4px 0 rgba(0,0,0,.5)}
+#pop.show{animation:pop 1.2s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}15%{opacity:1;transform:scale(1.12)}30%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
+#vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 20px rgba(232,67,58,.9);opacity:0}
+.ctrl{padding:8px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#17112e;border-top:1px solid var(--line)}
+.info{display:flex;align-items:center;gap:12px;margin-bottom:8px;font-size:12px;font-weight:700;color:var(--mute)}
+.meter{flex:1}
+.mbar{position:relative;height:12px;border-radius:6px;background:#0d0a1f;border:1px solid var(--line);overflow:hidden;margin-top:3px}
+.mbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:#6f6595;border-radius:6px}
+.mbar i.ok{background:var(--pc)}
+.mbar em{position:absolute;left:20%;top:-2px;bottom:-2px;width:2px;background:#fff}
+.bottle{text-align:right;white-space:nowrap}
+.bottle b{color:var(--ink);letter-spacing:1px}
+#pour{display:block;width:100%;min-height:76px;border:0;border-radius:20px;background:var(--pc);color:#1a1030;font:400 21px/1.15 "Dela Gothic One",sans-serif;box-shadow:0 5px 0 color-mix(in srgb,var(--pc),#000 45%);touch-action:none;transition:filter .15s}
+#pour small{display:block;font:900 13px/1.3 "Zen Kaku Gothic New",sans-serif;opacity:.85;margin-top:3px}
+#pour.hold{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--pc),#000 45%);filter:brightness(1.12)}
+#pour.wait{filter:grayscale(.6) brightness(.7)}
+
+/* ---------- 結果・メニュー ---------- */
+.ov{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(8,5,18,.72);padding:max(12px,env(safe-area-inset-top)) 10px 0}
+.ov.on{display:flex}
+.sheet{width:100%;max-width:480px;max-height:100%;overflow-y:auto;background:#211845;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom));animation:up .35s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.kicker{margin:0;text-align:center;color:var(--amber);font:400 18px/1.2 "Dela Gothic One",sans-serif}
+.loser{margin:4px 0 12px;text-align:center;font:400 clamp(30px,9vw,42px)/1.15 "Dela Gothic One",sans-serif;word-break:break-all}
+.odai{background:#fff7e6;color:#2a1606;border-radius:16px;padding:12px 14px;margin-bottom:12px;text-align:center}
+.odai small{display:block;font-weight:900;color:#b0561a;font-size:12px}
+.odai b{display:block;font-size:19px;line-height:1.45;margin:4px 0 8px}
+.odai button{border:2px solid #e0b98a;background:none;border-radius:10px;padding:6px 14px;font-weight:900;font-size:13px;color:#7a4410}
+.tbl{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:5px}
+.tbl li{display:flex;align-items:center;gap:8px;background:#17112e;border-radius:12px;padding:7px 10px;font-weight:900}
+.tbl li i{width:12px;height:12px;border-radius:50%;flex:none}
+.tbl li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl li em{font-style:normal;color:var(--mute);font-size:13px}
+.tbl li.lose{outline:2px solid var(--red)}
+.stat{color:var(--mute);font-size:13px;text-align:center;margin:8px 0 12px;font-weight:700}
+.big{display:block;width:100%;min-height:58px;border:0;border-radius:16px;background:var(--amber);color:#2a1606;font:400 19px/1.2 "Dela Gothic One",sans-serif;box-shadow:0 4px 0 #b06a14}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sub{min-height:48px;border-radius:14px;border:2px solid var(--line);background:#17112e;font-weight:900;font-size:15px}
+.care{color:var(--mute);font-size:12px;text-align:center;margin:12px 0 0}
+#toast{position:fixed;left:50%;bottom:30%;transform:translateX(-50%);background:#fff;color:#1a1030;font-weight:900;padding:8px 16px;border-radius:20px;z-index:40;display:none}
+#yk-back{position:fixed;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));z-index:30;display:none;padding:6px 10px;border-radius:14px;background:rgba(10,8,24,.78);border:1px solid #352a66;color:#f4f1ea;font:700 12px/1 'Hiragino Sans',sans-serif;text-decoration:none}
+</style>
+</head>
+<body>
+
+<!-- タイトル・名前登録 -->
+<section id="setup" class="screen on">
+  <div class="sw">
+    <div class="logo"><small>二丁目 BAR あふれ</small><h1>ギリギリ<br>瓶ビール</h1></div>
+    <p class="lead">瓶ビールを順番に同じグラスへ注いで、<br>あふれさせた人の負け。<br>スマホ1台をみんなで回して遊ぼう。</p>
+
+    <div class="card">
+      <h2>参加する人<span>2〜4人・名前を入れた人が参加</span></h2>
+      <div id="prows"></div>
+      <p class="err" id="err"></p>
+    </div>
+
+    <div class="card">
+      <div class="opt"><b>グラス</b>
+        <div class="seg" data-k="glass">
+          <button data-v="small">小グラス<small>すぐ決着</small></button>
+          <button data-v="tumbler">タンブラー<small>ふつう</small></button>
+          <button data-v="jockey">大ジョッキ<small>長期戦</small></button>
+        </div>
+      </div>
+      <div class="opt"><b>1回に注ぐ最低ライン</b>
+        <div class="seg" data-k="min">
+          <button data-v="low">ちょびっと</button>
+          <button data-v="mid">ふつう</button>
+          <button data-v="high">たっぷり</button>
+        </div>
+      </div>
+      <div class="opt"><b>負けた人に罰ゲームのお題</b>
+        <div class="seg" data-k="odai">
+          <button data-v="on">出す</button>
+          <button data-v="off">出さない</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="start" id="startBtn">乾杯して始める</button>
+    <div class="links"><a id="ruleLink" href="../../rules/bin.html">ルールを見る</a><button id="muteT">音:オン</button></div>
+  </div>
+</section>
+
+<!-- ゲーム -->
+<section id="game" class="screen">
+  <div class="top">
+    <div id="chips"></div>
+    <button class="ib" id="menuBtn" aria-label="メニュー">≡</button>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div id="mama"><div class="av"></div><p id="mamaTxt">いらっしゃい</p></div>
+    <div id="vig"></div>
+    <div id="pop"></div>
+  </div>
+  <div class="ctrl">
+    <div class="info">
+      <div class="meter">今回の量(白い線が最低ライン)<div class="mbar"><i id="mfill"></i><em></em></div></div>
+      <div class="bottle">瓶の残り <b id="bgauge">■■■■</b><br><span id="bcount">1本目</span></div>
+    </div>
+    <button id="pour"><span id="pourMain">長押しで注ぐ</span><small id="pourSub">はなすと止まる</small></button>
+  </div>
+</section>
+
+<!-- 結果 -->
+<div class="ov" id="result"><div class="sheet">
+  <p class="kicker">あふれた〜!!</p>
+  <h2 class="loser" id="rLoser"></h2>
+  <div class="odai" id="odai"><small>罰ゲームのお題</small><b id="odaiTxt"></b><button id="odaiNext">別のお題にする</button></div>
+  <ol class="tbl" id="rTable"></ol>
+  <p class="stat" id="rStat"></p>
+  <button class="big" id="again">次のグラスへ</button>
+  <div class="row2"><button class="sub" id="share">結果をシェア</button><button class="sub" id="toSetup">メンバー変更</button></div>
+  <p class="care">飲めない人・飲みすぎた人はソフトドリンクで。一気飲みはやめようね。</p>
+</div></div>
+
+<!-- メニュー -->
+<div class="ov" id="menu"><div class="sheet">
+  <p class="kicker">メニュー</p>
+  <div style="display:grid;gap:8px;margin-top:12px">
+    <button class="big" id="mClose">ゲームにもどる</button>
+    <button class="sub" id="mMute">音:オン</button>
+    <button class="sub" id="mReset">このグラスをやり直す</button>
+    <button class="sub" id="mSetup">メンバー・設定を変える</button>
+  </div>
+</div></div>
+
+<div id="toast"></div>
+<a id="yk-back" href="../../index.html">← 横丁へ</a>
+
+<script>
+(() => {
+'use strict';
+const $ = (s) => document.querySelector(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('gbin_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('gbin_' + k, JSON.stringify(v)); } catch (e) {} },
+};
+const COLORS = ['#ff4fa3', '#ffb347', '#3fd0e0', '#9be15d'];
+const CAP = 100;          // グラスの容量(単位)
+const FOAMX = 3;          // 泡は液体の何倍にふくらむか
+const BOTTLE_ML = 633;    // 大瓶
+const GLASSES = {
+  small:   { ml: 200, hF: .74, top: .52, bot: .41, base: .07 },
+  tumbler: { ml: 350, hF: .92, top: .62, bot: .47, base: .06 },
+  jockey:  { ml: 500, hF: 1.0, top: .74, bot: .70, base: .11, handle: true },
+};
+const MINP = { low: .025, mid: .045, high: .075 };
+const ODAI = [
+  '好きなタイプを正直に発表',
+  '右どなりの人のいいところを3つほめる',
+  '初恋の話を30秒',
+  '最近キュンとした話をひとつ',
+  'ママにおかわりを注文(ソフトドリンクでもOK)',
+  '全員にお水を配る',
+  '得意なモノマネをひとつ',
+  'とっておきのキメ顔で写真を撮られる',
+  '10秒でセクシーに自己紹介',
+  '今夜の推しを発表',
+  '次の曲をリクエスト(歌ってもいい)',
+  '全員と乾杯して一言ずつほめる',
+  'あふれた分の責任をとって、自分のペースで一口',
+  '左どなりの人の第一印象を発表',
+  '自分のチャームポイントを3つ言う',
+  '一番好きな二丁目のお店(架空でもOK)を語る',
+];
+
+// ---------- 設定 ----------
+const cfg = Object.assign({ glass: 'tumbler', min: 'mid', odai: 'on' }, store.get('cfg', {}));
+let names = store.get('names', ['', '', '', '']);
+let muted = store.get('mute', false);
+
+const prows = $('#prows');
+prows.innerHTML = COLORS.map((c, i) => `<div class="prow"><span class="dot" style="background:${c}">${i + 1}</span><input id="pn${i}" maxlength="8" autocomplete="off" enterkeyhint="done" placeholder="${i < 2 ? 'プレイヤー' + (i + 1) : '名前を入れると参加'}"></div>`).join('');
+names.forEach((n, i) => { const el = $('#pn' + i); if (el) el.value = n || ''; });
+document.querySelectorAll('.seg').forEach((seg) => {
+  const k = seg.dataset.k;
+  const sync = () => seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === cfg[k])));
+  seg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; cfg[k] = b.dataset.v; store.set('cfg', cfg); sync(); });
+  sync();
+});
+if (/\/games\//.test(location.pathname)) $('#yk-back').style.display = 'block';
+else $('#ruleLink').style.display = 'none';
+
+// ---------- 音 ----------
+let AC = null, master, pourG, pourF, fizzG, noiseBuf;
+function initAudio() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; return; }
+  master = AC.createGain(); master.gain.value = muted ? 0 : 0.9; master.connect(AC.destination);
+  noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s1 = AC.createBufferSource(); s1.buffer = noiseBuf; s1.loop = true;
+  pourF = AC.createBiquadFilter(); pourF.type = 'bandpass'; pourF.frequency.value = 600; pourF.Q.value = 2.2;
+  pourG = AC.createGain(); pourG.gain.value = 0;
+  s1.connect(pourF).connect(pourG).connect(master); s1.start();
+  const s2 = AC.createBufferSource(); s2.buffer = noiseBuf; s2.loop = true; s2.playbackRate.value = 1.3;
+  const hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5200;
+  fizzG = AC.createGain(); fizzG.gain.value = 0;
+  s2.connect(hp).connect(fizzG).connect(master); s2.start();
+}
+function setMute(m) {
+  muted = m; store.set('mute', m);
+  if (master) master.gain.setTargetAtTime(m ? 0 : 0.9, AC.currentTime, 0.05);
+  $('#muteT').textContent = $('#mMute').textContent = '音:' + (m ? 'オフ' : 'オン');
+}
+setMute(muted);
+function env(node, t0, a, peak, dur) { node.gain.setValueAtTime(0.0001, t0); node.gain.exponentialRampToValueAtTime(peak, t0 + a); node.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); }
+function sfxPop() {
+  if (!AC) return; const t = AC.currentTime;
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine';
+  o.frequency.setValueAtTime(700, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.09);
+  env(g, t, 0.004, 0.7, 0.14); o.connect(g).connect(master); o.start(t); o.stop(t + 0.16);
+  const n = AC.createBufferSource(); n.buffer = noiseBuf; const ng = AC.createGain(); const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2500;
+  env(ng, t, 0.002, 0.5, 0.05); n.connect(f).connect(ng).connect(master); n.start(t); n.stop(t + 0.06);
+}
+function sfxSplash() {
+  if (!AC) return; const t = AC.currentTime;
+  const n = AC.createBufferSource(); n.buffer = noiseBuf; const f = AC.createBiquadFilter(); f.type = 'lowpass';
+  f.frequency.setValueAtTime(4000, t); f.frequency.exponentialRampToValueAtTime(300, t + 1.1);
+  const g = AC.createGain(); env(g, t, 0.01, 0.9, 1.2); n.connect(f).connect(g).connect(master); n.start(t); n.stop(t + 1.3);
+  const o = AC.createOscillator(), og = AC.createGain(); o.type = 'sawtooth';
+  o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.7);
+  env(og, t, 0.01, 0.18, 0.8); o.connect(og).connect(master); o.start(t); o.stop(t + 0.85);
+}
+function sfxChime() {
+  if (!AC) return; const t = AC.currentTime;
+  [784, 1175].forEach((fr, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = fr; env(g, t + i * 0.09, 0.01, 0.25, 0.35); o.connect(g).connect(master); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.4); });
+}
+function sfxBeat() {
+  if (!AC) return; const t = AC.currentTime;
+  [0, 0.16].forEach((dt, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(70, t + dt); o.frequency.exponentialRampToValueAtTime(40, t + dt + 0.12); env(g, t + dt, 0.005, i ? 0.35 : 0.5, 0.14); o.connect(g).connect(master); o.start(t + dt); o.stop(t + dt + 0.16); });
+}
+function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+
+// ---------- 状態 ----------
+const S = {
+  players: [], cur: 0, round: 0, phase: 'idle',
+  L: 0, F: 0, pend: 0, air: 0, poured: 0, landRate: 0, flow: 0,
+  tension: 2, heap: 5, foamy: 1, fresh: 0,
+  bottleCap: 180, bottleLeft: 180, bottles: 1, maxFlow: 22, minPour: 4.5,
+  ang: 50, grab: 0, ht: 0, holding: false, st: 0, t: 0, beatT: 0,
+  spill: 0, loser: -1, pours: 0, totalPours: 0,
+  bub: [], drops: [],
+};
+
+// ---------- 画面の寸法 ----------
+const cv = $('#cv'), ctx = cv.getContext('2d'), stage = $('#stage');
+let W = 0, H = 0, Gs = 0, cx = 0, counterY = 0, gh = 0, topW = 0, botW = 0, baseT = 0, yB = 0, rimY = 0, th = 0, BL = 0;
+let tab = [], tabN = 160, pxTop = 1, bg = null;
+function layout() {
+  const r = stage.getBoundingClientRect();
+  W = Math.max(1, r.width); H = Math.max(1, r.height);
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const g = GLASSES[cfg.glass];
+  Gs = Math.min(H * 0.40, W * 0.56);
+  cx = W * 0.42; counterY = H * 0.86;
+  gh = g.hF * Gs; topW = g.top * Gs; botW = g.bot * Gs; baseT = g.base * Gs;
+  yB = counterY - baseT; rimY = yB - gh; th = Math.max(2, Gs * 0.018); BL = Gs * 0.86;
+  // 高さ→容量の表(上が広いグラスほど上のほうは水位が上がりにくい)
+  tab = [0]; let acc = 0;
+  for (let i = 0; i < tabN; i++) { const y = (i + .5) / tabN * gh; const w = botW + (topW - botW) * y / gh; acc += w * w; tab.push(acc); }
+  for (let i = 0; i <= tabN; i++) tab[i] = tab[i] / acc * CAP;
+  pxTop = (gh / tabN) / (tab[tabN] - tab[tabN - 1]);
+  drawBG();
+}
+function hOf(v) {
+  if (v <= 0) return 0; if (v >= CAP) return gh;
+  let lo = 0, hi = tabN; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (tab[m] < v) lo = m; else hi = m; }
+  return (lo + (v - tab[lo]) / (tab[hi] - tab[lo])) / tabN * gh;
+}
+const wAt = (h) => botW + (topW - botW) * h / gh;
+const domeOf = (v, k) => Math.max(0, v - CAP) * pxTop * k;
+function topYOf(v, k) { return v <= CAP ? yB - hOf(v) : rimY - domeOf(v, k); }
+
+// 背景(バーの壁とカウンター)を一度だけ描く
+function drawBG() {
+  bg = document.createElement('canvas');
+  const dpr = cv.width / W; bg.width = cv.width; bg.height = cv.height;
+  const b = bg.getContext('2d'); b.setTransform(dpr, 0, 0, dpr, 0, 0);
+  let gr = b.createLinearGradient(0, 0, 0, counterY);
+  gr.addColorStop(0, '#0f0a1e'); gr.addColorStop(1, '#2a1a48'); b.fillStyle = gr; b.fillRect(0, 0, W, counterY);
+  // 棚とボトル
+  const shelfY = [counterY * 0.42, counterY * 0.66];
+  let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const bc = ['#2fb5a8', '#e8433a', '#ffb347', '#ff4fa3', '#8a6be0', '#9be15d'];
+  shelfY.forEach((sy) => {
+    for (let x = 6; x < W - 10; x += 16 + rnd() * 14) {
+      const h = 26 + rnd() * 26, w = 9 + rnd() * 6, c = bc[Math.floor(rnd() * bc.length)];
+      b.globalAlpha = 0.55; b.fillStyle = c;
+      b.fillRect(x, sy - h * .62, w, h * .62); b.fillRect(x + w * .3, sy - h, w * .4, h * .4);
+      b.globalAlpha = 0.25; b.fillStyle = '#fff'; b.fillRect(x + 2, sy - h * .58, 2, h * .5);
+    }
+    b.globalAlpha = 1; b.fillStyle = '#3b2a1c'; b.fillRect(0, sy, W, 5);
+    b.fillStyle = 'rgba(255,179,71,.18)'; b.fillRect(0, sy + 5, W, 10);
+  });
+  // ネオン看板
+  b.save(); b.textAlign = 'center'; b.font = `400 ${Math.round(Math.min(W * 0.09, 34))}px "Dela Gothic One", sans-serif`;
+  b.shadowColor = '#ff4fa3'; b.shadowBlur = 18; b.fillStyle = '#ffd1ea';
+  b.fillText('BAR あふれ', W * 0.7, counterY * 0.34); b.restore();
+  // カウンター
+  gr = b.createLinearGradient(0, counterY, 0, H);
+  gr.addColorStop(0, '#7a4524'); gr.addColorStop(0.08, '#5a3218'); gr.addColorStop(1, '#24130a');
+  b.fillStyle = gr; b.fillRect(0, counterY, W, H - counterY);
+  b.fillStyle = 'rgba(255,220,170,.35)'; b.fillRect(0, counterY, W, 2);
+  for (let i = 0; i < 6; i++) { b.strokeStyle = 'rgba(0,0,0,.12)'; b.beginPath(); b.moveTo(0, counterY + 8 + i * 9); b.lineTo(W, counterY + 4 + i * 10); b.stroke(); }
+  // コースター
+  b.fillStyle = '#d9c7a1'; b.beginPath(); b.ellipse(cx, counterY + 2, topW * 0.72, Gs * 0.05, 0, 0, Math.PI * 2); b.fill();
+  b.fillStyle = 'rgba(122,31,42,.7)'; b.beginPath(); b.ellipse(cx, counterY + 2, topW * 0.58, Gs * 0.038, 0, 0, Math.PI * 2); b.fill();
+}
+
+// ---------- 描画 ----------
+function trap(h0, h1, pad) {
+  const w0 = wAt(h0) / 2 - pad, w1 = wAt(h1) / 2 - pad;
+  ctx.beginPath(); ctx.moveTo(cx - w0, yB - h0); ctx.lineTo(cx + w0, yB - h0); ctx.lineTo(cx + w1, yB - h1); ctx.lineTo(cx - w1, yB - h1); ctx.closePath();
+}
+function bumps(x0, x1, yfn, r, col) {
+  ctx.fillStyle = col; ctx.beginPath();
+  const step = r * 1.15;
+  for (let x = x0; x <= x1 + 0.1; x += step) {
+    const j = Math.sin(x * 0.37 + S.t * 1.7) * r * 0.18;
+    const rr = r * (0.82 + 0.25 * Math.sin(x * 1.31));
+    ctx.moveTo(x + rr, yfn(x) + j); ctx.arc(x, yfn(x) + j, rr, 0, Math.PI * 2);
+  }
+  ctx.fill();
+}
+function draw() {
+  if (!bg) return;
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(bg, 0, 0, W, H);
+  const g = GLASSES[cfg.glass];
+  // こぼれたビールの水たまり
+  if (S.spill > 0) {
+    const p = Math.min(1, S.spill / 1.4);
+    ctx.fillStyle = 'rgba(230,150,30,.75)';
+    ctx.beginPath(); ctx.ellipse(cx, counterY + 3, topW * (0.6 + 0.6 * p), Gs * (0.04 + 0.04 * p), 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,248,230,.7)';
+    ctx.beginPath(); ctx.ellipse(cx - topW * 0.2, counterY + 1, topW * 0.3 * p, Gs * 0.015 * p, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // 影
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(cx + 6, counterY + 4, botW * 0.62, Gs * 0.03, 0, 0, Math.PI * 2); ctx.fill();
+  // グラスの奥
+  ctx.fillStyle = 'rgba(200,220,255,.07)';
+  ctx.beginPath(); ctx.moveTo(cx - botW / 2 - th, counterY); ctx.lineTo(cx + botW / 2 + th, counterY); ctx.lineTo(cx + topW / 2 + th, rimY); ctx.lineTo(cx - topW / 2 - th, rimY); ctx.closePath(); ctx.fill();
+
+  const L = S.L, T = S.L + S.F;
+  const hL = hOf(L), hT = hOf(T);
+  // ビール本体
+  if (L > 0.05) {
+    const gr = ctx.createLinearGradient(0, rimY, 0, yB);
+    gr.addColorStop(0, '#ffd04a'); gr.addColorStop(1, '#d9800f');
+    ctx.fillStyle = gr; trap(0, hL, 0); ctx.fill();
+    if (L > CAP) { // 表面張力でもりあがる
+      const d = domeOf(L, 3.0);
+      ctx.beginPath(); ctx.moveTo(cx - topW / 2 - 1, rimY); ctx.quadraticCurveTo(cx, rimY - d * 2, cx + topW / 2 + 1, rimY); ctx.closePath(); ctx.fill();
+    }
+    // 泡粒
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    for (const b of S.bub) { if (b.h < hL - 2) { ctx.beginPath(); ctx.arc(cx + b.x * (wAt(b.h) / 2 - 3), yB - b.h, b.r, 0, Math.PI * 2); ctx.fill(); } }
+    if (S.F < 0.6) { // 泡がないときの水面
+      ctx.fillStyle = 'rgba(255,240,180,.6)';
+      const y = L > CAP ? rimY - domeOf(L, 3.0) : yB - hL;
+      ctx.fillRect(cx - (L > CAP ? topW * 0.15 : wAt(hL) / 2 - 2), y, L > CAP ? topW * 0.3 : wAt(hL) - 4, 2);
+    }
+  }
+  // 泡
+  if (S.F > 0.05) {
+    const r = Math.max(3, Gs * 0.022);
+    const fc = '#fff7e6';
+    const yl = L > CAP ? rimY - domeOf(L, 3.0) : yB - hL;
+    if (T <= CAP) {
+      ctx.fillStyle = fc; trap(Math.min(hL, hT), hT, 0); ctx.fill();
+      const yt = yB - hT, hw = wAt(hT) / 2 - r * 0.9;
+      bumps(cx - hw, cx + hw, () => yt, r, fc);
+      ctx.fillStyle = 'rgba(220,190,140,.35)'; trap(Math.max(0, hT - r * 0.2 - (hT - hL) * 0.25), hT - r * 0.2 - (hT - hL) * 0.2, 1); ctx.fill();
+    } else {
+      ctx.fillStyle = fc; if (hL < gh) { trap(hL, gh, 0); ctx.fill(); }
+      const d = domeOf(T, 2.2);
+      const yf = (x) => { const u = (x - (cx - topW / 2)) / topW; return rimY - 4 * d * u * (1 - u); };
+      ctx.beginPath(); ctx.moveTo(cx - topW / 2 - 1, rimY + 1); ctx.quadraticCurveTo(cx, rimY - d * 2, cx + topW / 2 + 1, rimY + 1); ctx.closePath(); ctx.fill();
+      bumps(cx - topW / 2 + r * 0.6, cx + topW / 2 - r * 0.6, yf, r, fc);
+    }
+    void yl;
+  }
+  // 注いでいるビールの流れ
+  const mouth = bottlePose();
+  const streamAmt = Math.min(1, (S.flow / S.maxFlow) * 1.1 + S.air * 0.25);
+  if (streamAmt > 0.02 && S.phase !== 'spill') {
+    const ty = topYOf(T, T > CAP ? 2.2 : 0) + 2;
+    const tx = mouth.x - 7;
+    ctx.strokeStyle = `rgba(255,200,70,${0.55 + 0.4 * streamAmt})`; ctx.lineCap = 'round';
+    ctx.lineWidth = 1.5 + 7 * streamAmt;
+    ctx.beginPath(); ctx.moveTo(mouth.x, mouth.y); ctx.quadraticCurveTo(mouth.x - 11, mouth.y + (ty - mouth.y) * 0.3, tx, ty); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(mouth.x - 1, mouth.y + 4); ctx.quadraticCurveTo(mouth.x - 12, mouth.y + (ty - mouth.y) * 0.3, tx - 1, ty); ctx.stroke();
+    // 着水しぶき
+    ctx.fillStyle = 'rgba(255,250,235,.85)';
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(tx + (Math.random() - 0.5) * 14 * streamAmt, ty - Math.random() * 5, 1.2 + Math.random() * 2.2 * streamAmt, 0, Math.PI * 2); ctx.fill(); }
+  }
+  // グラスの手前(ふち・ハイライト)
+  ctx.strokeStyle = 'rgba(230,240,255,.55)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx - topW / 2 - th, rimY); ctx.lineTo(cx - botW / 2 - th, counterY); ctx.lineTo(cx + botW / 2 + th, counterY); ctx.lineTo(cx + topW / 2 + th, rimY); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(cx - botW / 2 - th, yB, botW + th * 2, baseT);
+  ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(cx - topW / 2 - th, rimY); ctx.lineTo(cx + topW / 2 + th, rimY); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.16)';
+  ctx.beginPath(); ctx.moveTo(cx - topW / 2 + topW * 0.08, rimY + 6); ctx.lineTo(cx - topW / 2 + topW * 0.16, rimY + 6); ctx.lineTo(cx - botW / 2 + botW * 0.16, yB - 6); ctx.lineTo(cx - botW / 2 + botW * 0.08, yB - 6); ctx.fill();
+  if (g.handle) {
+    ctx.strokeStyle = 'rgba(220,235,255,.35)'; ctx.lineWidth = Gs * 0.05;
+    ctx.beginPath(); ctx.moveTo(cx - topW / 2 - th, rimY + gh * 0.18); ctx.bezierCurveTo(cx - topW / 2 - Gs * 0.3, rimY + gh * 0.15, cx - topW / 2 - Gs * 0.3, yB - gh * 0.2, cx - botW / 2 - th, yB - gh * 0.22); ctx.stroke();
+  }
+  // あふれて伝うビール
+  if (S.spill > 0) {
+    const p = Math.min(1, S.spill / 0.7);
+    ctx.strokeStyle = S.spillFoam ? 'rgba(255,246,225,.92)' : 'rgba(240,165,35,.9)'; ctx.lineCap = 'round';
+    for (const s of [-1, 1]) for (let k = 0; k < 2; k++) {
+      const off = k * topW * 0.12 * s;
+      ctx.lineWidth = 3 + 3 * p - k;
+      const x0 = cx + s * (topW / 2 + th) - off * 0.2, y0 = rimY, x1 = cx + s * (botW / 2 + th) - off * 0.2;
+      const y1 = rimY + (counterY - rimY) * Math.min(1, p * (1.2 - k * 0.3));
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + (x1 - x0) * (y1 - y0) / (counterY - rimY), y1); ctx.stroke();
+    }
+  }
+  drawBottle(mouth);
+  // しぶき
+  for (const d of S.drops) { ctx.fillStyle = d.c; ctx.globalAlpha = Math.max(0, d.life); ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill(); }
+  ctx.globalAlpha = 1;
+}
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = (t) => t * t * (3 - 2 * t);
+function bottlePose() {
+  const g = ease(S.grab);
+  const T = S.L + S.F;
+  const restX = Math.min(W - Gs * 0.16, cx + topW / 2 + Gs * 0.24), restY = counterY - BL;
+  const px = cx + topW * 0.16, py = rimY - Gs * 0.07 - Math.max(domeOf(T, 2.2), domeOf(S.L, 3));
+  return { x: lerp(restX, px, g), y: lerp(restY, py, g), a: -lerp(0, S.ang, g) * Math.PI / 180 };
+}
+function drawBottle(m) {
+  ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.a);
+  const s = Gs;
+  const lip = s * 0.042, neck = s * 0.034, body = s * 0.108;
+  const gr = ctx.createLinearGradient(-body, 0, body, 0);
+  gr.addColorStop(0, '#3a1a06'); gr.addColorStop(0.35, '#7a3d10'); gr.addColorStop(0.6, '#5a2a0a'); gr.addColorStop(1, '#2a1004');
+  ctx.fillStyle = gr;
+  ctx.beginPath();
+  ctx.moveTo(-lip, 0); ctx.lineTo(lip, 0); ctx.lineTo(lip, s * 0.035); ctx.lineTo(neck, s * 0.045);
+  ctx.lineTo(neck, s * 0.27); ctx.bezierCurveTo(neck, s * 0.36, body, s * 0.36, body, s * 0.45);
+  ctx.lineTo(body, BL - s * 0.03); ctx.quadraticCurveTo(body, BL, body - s * 0.03, BL); ctx.lineTo(-body + s * 0.03, BL); ctx.quadraticCurveTo(-body, BL, -body, BL - s * 0.03);
+  ctx.lineTo(-body, s * 0.45); ctx.bezierCurveTo(-body, s * 0.36, -neck, s * 0.36, -neck, s * 0.27);
+  ctx.lineTo(-neck, s * 0.045); ctx.lineTo(-lip, s * 0.035); ctx.closePath(); ctx.fill();
+  // 王冠のあと
+  ctx.fillStyle = '#c9a04a'; ctx.fillRect(-lip, -s * 0.008, lip * 2, s * 0.014);
+  // ラベル
+  ctx.fillStyle = '#f3e4c2'; ctx.fillRect(-body + 1, s * 0.5, body * 2 - 2, s * 0.2);
+  ctx.fillStyle = '#b0261c'; ctx.fillRect(-body + 1, s * 0.5, body * 2 - 2, s * 0.035); ctx.fillRect(-body + 1, s * 0.665, body * 2 - 2, s * 0.035);
+  ctx.fillStyle = '#2a1606'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `400 ${Math.round(s * 0.052)}px "Dela Gothic One", sans-serif`;
+  ctx.save(); ctx.translate(0, s * 0.6); ctx.rotate(Math.PI / 2); ctx.fillText('二丁目', 0, 0); ctx.restore();
+  ctx.fillStyle = '#fff'; ctx.font = `900 ${Math.round(s * 0.024)}px sans-serif`; ctx.fillText('LAGER', 0, s * 0.518);
+  // つや
+  ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(-body * 0.6, s * 0.46, body * 0.18, BL - s * 0.5); ctx.fillRect(-neck * 0.55, s * 0.05, neck * 0.3, s * 0.22);
+  ctx.restore();
+}
+
+// ---------- 進行 ----------
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function newRound() {
+  S.round++; S.L = 0; S.F = 0; S.pend = 0; S.air = 0; S.poured = 0; S.spill = 0; S.bub = []; S.drops = []; S.pours = 0;
+  S.tension = rnd(1.0, 2.8);        // 表面張力でどこまで耐えるか(毎回ちがう・見えない)
+  S.heap = rnd(4.5, 7.5);           // 泡がどこまで盛れるか
+  S.foamy = rnd(0.8, 1.3);          // 今日のビールの泡立ちやすさ
+  S.phase = 'turn'; S.grab = 0; S.ang = 50; S.holding = false; S.loser = -1;
+  if (S.bottleLeft < 0.5) openBottle(false);
+  updateHud(); hideOv('#result');
+}
+function openBottle(during) {
+  S.bottles++; S.bottleLeft = S.bottleCap; S.fresh = 6; sfxPop();
+  if (during) { S.ang = 50; S.ht = 0; }
+  mama('新しい瓶よ!冷えてて泡立つわよ〜');
+  updateHud();
+}
+function startGame() {
+  const list = [];
+  for (let i = 0; i < 4; i++) {
+    const v = $('#pn' + i).value.trim();
+    if (v) list.push({ name: v, color: COLORS[i], losses: 0 });
+    else if (i < 2) list.push({ name: 'プレイヤー' + (i + 1), color: COLORS[i], losses: 0, auto: true });
+  }
+  names = [0, 1, 2, 3].map((i) => $('#pn' + i).value.trim()); store.set('names', names);
+  if (list.length < 2) { $('#err').textContent = '2人以上で遊んでね'; return; }
+  initAudio(); sfxPop();
+  const g = GLASSES[cfg.glass];
+  S.players = list; S.round = 0; S.totalPours = 0;
+  S.bottleCap = BOTTLE_ML / g.ml * CAP; S.bottleLeft = S.bottleCap; S.bottles = 1;
+  S.maxFlow = 64 / g.ml * CAP;      // 1秒で最大約64ml
+  S.minPour = MINP[cfg.min] * CAP;
+  S.cur = Math.floor(Math.random() * list.length);
+  $('#setup').classList.remove('on'); $('#game').classList.add('on'); $('#yk-back').style.display = 'none';
+  layout(); newRound();
+  mama(`いらっしゃい。あふれさせたら負けよ。${nm(S.cur)}からどうぞ`);
+}
+function nm(i) { return S.players[i].name + (S.players[i].auto ? '' : 'ちゃん'); }
+function nextTurn() {
+  S.pours++; S.totalPours++;
+  const p = S.poured, fill = (S.L + S.F) / CAP;
+  let line;
+  if (S.L > CAP) line = '表面張力で耐えてる…!次の子かわいそう';
+  else if (fill > 0.97) line = 'ちょっと!ギリギリ攻めすぎよ';
+  else if (p > S.minPour * 4) line = 'あら大胆!度胸あるわね';
+  else if (p < S.minPour * 1.3) line = 'ずいぶん控えめね。ズルい子';
+  else line = ['いい注ぎっぷりね', 'その調子よ', 'まだまだ入るわよ〜', '泡のバランス上手ね'][Math.floor(Math.random() * 4)];
+  popText('セーフ!', S.players[S.cur].color); sfxChime();
+  S.cur = (S.cur + 1) % S.players.length; S.poured = 0; S.phase = 'turn'; S.holding = false; setHoldUI(false);
+  if (S.bottleLeft < 0.5) openBottle(false);
+  mama(line);
+  clearTimeout(mamaNext); mamaNext = setTimeout(() => { if (S.phase === 'turn') mama(`次は${nm(S.cur)}の番よ`); }, 1500);
+  updateHud();
+}
+let mamaNext = 0;
+function doSpill() {
+  S.phase = 'spill'; S.st = 0; S.holding = false; S.spillFoam = S.L <= CAP + S.tension; setHoldUI(false); S.loser = S.cur; S.players[S.cur].losses++;
+  S.totalPours++;
+  for (let i = 0; i < 46; i++) {
+    const s = Math.random() < .5 ? -1 : 1;
+    S.drops.push({ x: cx + s * topW * rnd(0.1, 0.5), y: rimY - rnd(0, 10), vx: s * rnd(20, 140), vy: -rnd(60, 260), r: rnd(1.5, 4.5), life: 1.4, c: Math.random() < .35 ? '#fff7e6' : '#f2a530' });
+  }
+  sfxSplash(); buzz([80, 60, 200]);
+  popText('あふれた〜!!', '#e8433a');
+  mama(`あふれた〜!${nm(S.cur)}の負け!`);
+  clearTimeout(mamaNext);
+  updateHud();
+  setTimeout(showResult, 1900);
+}
+function showResult() {
+  const lo = S.players[S.loser];
+  $('#rLoser').textContent = lo.name + ' の負け!';
+  $('#rLoser').style.color = lo.color;
+  $('#odai').style.display = cfg.odai === 'on' ? '' : 'none';
+  nextOdai();
+  $('#rTable').innerHTML = S.players.map((p, i) => `<li class="${i === S.loser ? 'lose' : ''}"><i style="background:${p.color}"></i><span>${esc(p.name)}</span><em>負け ${p.losses}回</em></li>`).join('');
+  $('#rStat').textContent = `${S.round}杯目・このグラスは${S.pours + 1}回目の注ぎであふれた・空き瓶 ${S.bottles - 1}本`;
+  $('#again').textContent = `次のグラスへ(${lo.name}から)`;
+  showOv('#result');
+}
+let lastOdai = -1;
+function nextOdai() { let i; do { i = Math.floor(Math.random() * ODAI.length); } while (i === lastOdai); lastOdai = i; $('#odaiTxt').textContent = ODAI[i]; }
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- 物理(液体・泡) ----------
+function step(dt) {
+  S.t += dt;
+  const live = S.phase === 'turn' || S.phase === 'settle';
+  // 瓶の持ち上げと傾き
+  if (S.phase === 'turn' && S.holding) {
+    S.grab = Math.min(1, S.grab + dt / 0.2);
+    if (S.grab >= 1) { S.ht += dt; S.ang = Math.min(150, S.ang + (40 + 75 * Math.min(S.ht, 1.2)) * dt); }
+  } else {
+    S.ht = 0;
+    if (S.ang > 50) S.ang = Math.max(50, S.ang - 230 * dt);
+    else if (S.phase !== 'turn' || !S.holding) S.grab = Math.max(0, S.grab - dt / 0.3);
+  }
+  // 瓶から出る量(瓶の中身が減るほど深く傾けないと出ない)
+  let flow = 0;
+  if (live && S.bottleLeft > 0) {
+    const low = 1 - S.bottleLeft / S.bottleCap;
+    const thr = 58 + low * 48;
+    const x = (S.ang - thr) / 34;
+    if (x > 0 && S.grab > 0.9) {
+      flow = S.maxFlow * Math.pow(Math.min(1, x), 1.4);
+      flow *= 1 + 0.25 * low * Math.sin(S.t * 15);   // トクトク
+      flow = Math.max(0, Math.min(flow, S.bottleLeft / dt));
+    }
+  }
+  S.flow = flow; S.bottleLeft -= flow * dt; S.air += flow * dt; S.poured += flow * dt;
+  if (S.phase === 'turn' && S.holding && S.bottleLeft <= 0.01) openBottle(true);
+  // グラスに着いた分
+  const land = S.air * (1 - Math.exp(-dt / 0.11)); S.air -= land;
+  S.landRate = lerp(S.landRate, land / Math.max(dt, 1e-4), 0.3);
+  if (land > 0 && S.phase !== 'spill') {
+    const drop = 0.55 + 0.9 * (1 - Math.min(1, S.L / CAP));    // 空のグラスほど高い所から落ちて泡立つ
+    const fn = 0.35 + 0.9 * Math.min(1, S.landRate / S.maxFlow); // 勢いよく注ぐほど泡立つ
+    let f = 0.16 * S.foamy * drop * fn;
+    if (S.fresh > 0) { f += 0.3; S.fresh -= land; }
+    f = Math.min(0.75, f);
+    S.pend += land * f; S.L += land * (1 - f);
+    const n = Math.random() < land * 3 ? 1 : 0;
+    for (let i = 0; i < n + 1; i++) S.bub.push({ x: rnd(-1, 1), h: rnd(0, 8), r: rnd(0.8, 2.2), v: rnd(18, 45) });
+  }
+  // 泡は少し遅れてふくらみ、ゆっくり消える
+  const conv = S.pend * (1 - Math.exp(-dt * 1.9)); S.pend -= conv; S.F += conv * FOAMX;
+  const dec = S.F * 0.045 * dt; S.F -= dec; S.L += dec / FOAMX;
+  // 泡粒
+  if (S.L > 4 && Math.random() < dt * 10) S.bub.push({ x: rnd(-1, 1), h: 2, r: rnd(0.7, 1.8), v: rnd(14, 34) });
+  const hL = hOf(S.L);
+  S.bub = S.bub.filter((b) => (b.h += b.v * dt) < hL);
+  if (S.bub.length > 90) S.bub.splice(0, S.bub.length - 90);
+  // あふれ判定(液体は表面張力の限界、泡は盛れる限界を超えたらアウト)
+  if (live && (S.L > CAP + S.tension || S.L + S.F > CAP + S.heap)) doSpill();
+  // 注ぎ終わったあと泡が落ち着くのを待つ
+  if (S.phase === 'settle') {
+    S.st += dt;
+    const d = (S.L + S.F) / CAP;
+    S.beatT -= dt; if (d > 0.96 && S.beatT <= 0) { sfxBeat(); S.beatT = 0.75; }
+    if (S.st > 1.2 && S.air < 0.02 && S.pend < 0.12 && S.ang <= 50) {
+      if (S.poured < S.minPour) { S.phase = 'turn'; mama('少なすぎ!最低ラインまで注いでちょうだい'); updateHud(); }
+      else nextTurn();
+    }
+  }
+  if (S.phase === 'spill') {
+    S.spill += dt;
+    if (S.L > CAP - 1) S.L = Math.max(CAP - 1, S.L - 8 * dt);
+    if (S.L + S.F > CAP) S.F = Math.max(CAP - S.L, S.F - 10 * dt);
+    S.pend = 0;
+  }
+  for (const d of S.drops) { d.vy += 520 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt; if (d.y > counterY) { d.y = counterY; d.vy *= -0.2; d.vx *= 0.5; } }
+  S.drops = S.drops.filter((d) => d.life > 0);
+  // 音
+  if (AC) {
+    const fn = S.flow / S.maxFlow, t = AC.currentTime;
+    pourG.gain.setTargetAtTime(Math.min(0.7, fn * 0.65 + (S.air > 0.05 ? 0.05 : 0)), t, 0.03);
+    pourF.frequency.setTargetAtTime(380 + 1100 * Math.min(1, S.L / CAP) + 160 * Math.sin(S.t * 15), t, 0.03); // 満ちるほど音が高くなる
+    fizzG.gain.setTargetAtTime(Math.min(0.12, S.pend * 0.02 + S.F * 0.0012), t, 0.1);
+  }
+}
+
+// ---------- HUD ----------
+function updateHud() {
+  if (!S.players.length) return;
+  $('#chips').innerHTML = S.players.map((p, i) => `<div class="chip ${i === S.cur && S.phase !== 'spill' ? 'cur' : ''}" style="--c:${p.color}"><b>${esc(p.name)}</b><span>${i === S.cur && S.phase !== 'spill' ? '注ぐ番' : '負け ' + p.losses}</span></div>`).join('');
+  document.documentElement.style.setProperty('--pc', S.players[S.cur].color);
+  const r = S.bottleLeft / S.bottleCap, n = Math.ceil(r * 4 - 0.01);
+  $('#bgauge').textContent = '■'.repeat(Math.max(0, n)) + '□'.repeat(4 - Math.max(0, n));
+  $('#bcount').textContent = `${S.bottles}本目`;
+}
+function updateCtrl() {
+  const p = S.players[S.cur]; if (!p) return;
+  const m = $('#pourMain'), s = $('#pourSub'), b = $('#pour');
+  b.classList.toggle('wait', S.phase !== 'turn');
+  if (S.phase === 'turn') {
+    if (S.holding) { m.textContent = '注いでる…'; s.textContent = 'はなすと止まる'; }
+    else { m.textContent = `${p.name} 長押しで注ぐ`; s.textContent = S.poured > 0 ? 'まだ最低ラインに届いてない' : '押してる間だけ瓶が傾く'; }
+  } else if (S.phase === 'settle') { m.textContent = '泡のようすを見てる…'; s.textContent = 'まだあふれるかも'; }
+  else if (S.phase === 'spill') { m.textContent = 'あふれた!'; s.textContent = `${S.players[S.loser].name} の負け`; }
+  const f = $('#mfill'), ratio = Math.min(1, S.poured / (S.minPour * 5));
+  f.style.width = (ratio * 100).toFixed(1) + '%'; f.classList.toggle('ok', S.poured >= S.minPour);
+  const d = (S.L + S.F) / CAP;
+  $('#vig').style.opacity = d > 0.95 && S.phase !== 'spill' ? (0.25 + 0.35 * (0.5 + 0.5 * Math.sin(S.t * 8))) * Math.min(1, (d - 0.95) / 0.05) : 0;
+}
+function setHoldUI(on) { $('#pour').classList.toggle('hold', on); }
+function mama(t) { const el = $('#mama'); $('#mamaTxt').textContent = t; el.classList.remove('say'); void el.offsetWidth; el.classList.add('say'); }
+function popText(t, c) { const el = $('#pop'); el.textContent = t; el.style.setProperty('--pc', c); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
+function showOv(s) { $(s).classList.add('on'); }
+function hideOv(s) { $(s).classList.remove('on'); }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = 'none'; }, 1600); }
+
+// ---------- 操作 ----------
+function down(e) {
+  if (e.cancelable) e.preventDefault();
+  initAudio();
+  if (S.phase !== 'turn' || $('#menu').classList.contains('on')) return;
+  S.holding = true; setHoldUI(true);
+  try { e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+}
+function up() {
+  if (!S.holding) return;
+  S.holding = false; setHoldUI(false);
+  if (S.phase === 'turn' && S.poured > 0.01) { S.phase = 'settle'; S.st = 0; S.beatT = 0; }
+}
+for (const el of [$('#pour'), stage]) {
+  el.addEventListener('pointerdown', down);
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+  el.addEventListener('lostpointercapture', up);
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+window.addEventListener('keydown', (e) => { if (e.code === 'Space' && $('#game').classList.contains('on') && !e.repeat) { e.preventDefault(); down({ cancelable: false, currentTarget: null }); } });
+window.addEventListener('keyup', (e) => { if (e.code === 'Space') up(); });
+window.addEventListener('blur', up);
+
+$('#startBtn').addEventListener('click', startGame);
+$('#again').addEventListener('click', () => { S.cur = S.loser; newRound(); mama(`新しいグラスよ。${nm(S.cur)}からね`); });
+$('#odaiNext').addEventListener('click', nextOdai);
+$('#toSetup').addEventListener('click', toSetup);
+$('#mSetup').addEventListener('click', () => { hideOv('#menu'); toSetup(); });
+$('#menuBtn').addEventListener('click', () => { up(); showOv('#menu'); });
+$('#mClose').addEventListener('click', () => hideOv('#menu'));
+$('#mReset').addEventListener('click', () => { hideOv('#menu'); S.round--; newRound(); mama(`グラスを替えたわ。${nm(S.cur)}からどうぞ`); });
+$('#mMute').addEventListener('click', () => { initAudio(); setMute(!muted); });
+$('#muteT').addEventListener('click', () => { initAudio(); setMute(!muted); });
+$('#share').addEventListener('click', async () => {
+  const lo = S.players[S.loser];
+  const url = location.href.split('#')[0];
+  const text = `二丁目ギリギリ瓶ビールで ${lo.name} がビールをあふれさせました🍺(${S.round}杯目・空き瓶${S.bottles - 1}本)`;
+  try {
+    if (navigator.share) { await navigator.share({ title: '二丁目ギリギリ瓶ビール', text, url }); return; }
+    await navigator.clipboard.writeText(text + ' ' + url); toast('コピーしました');
+  } catch (e) { if (e && e.name !== 'AbortError') toast('シェアできませんでした'); }
+});
+function toSetup() {
+  hideOv('#result'); S.phase = 'idle';
+  $('#game').classList.remove('on'); $('#setup').classList.add('on');
+  if (/\/games\//.test(location.pathname)) $('#yk-back').style.display = 'block';
+}
+let rz = 0;
+window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if ($('#game').classList.contains('on')) layout(); }, 80); });
+document.fonts && document.fonts.ready.then(() => { if ($('#game').classList.contains('on')) layout(); });
+
+// ---------- ループ ----------
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if ($('#game').classList.contains('on')) {
+    if (!$('#menu').classList.contains('on')) step(dt);
+    draw(); updateCtrl();
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+window.__S = S; // 確認用
+})();
+</script>
+</body>
+</html>
