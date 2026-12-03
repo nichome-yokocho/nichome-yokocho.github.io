@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17112e">
+<title>新宿ゲイライフ双六のルール</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#17112e;--bg2:#211845;--ink:#f6efe4;--mute:#c3b8da;--amber:#ffb347;--line:#3a2e6a;--c:#7a3ab8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+a{color:var(--amber)}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:900px;margin:0 auto}
+.hero{background:var(--c);padding-top:max(16px,env(safe-area-inset-top))}
+.crumb{font-weight:900;font-size:14px}.crumb a{color:#fff}
+h1{margin:10px 0 6px;font:400 clamp(32px,6vw,52px)/1.1 "Dela Gothic One",sans-serif;color:#fff}
+.hero p{margin:0;color:#fff;opacity:.92;font-weight:700;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:14px;font-weight:900;text-decoration:none}
+.play{background:var(--amber);color:#2a1606;box-shadow:0 4px 0 #b06a14}
+.back{border:2px solid rgba(255,255,255,.6);color:#fff}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.toc a{display:inline-block;padding:6px 12px;border-radius:20px;background:var(--bg2);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+h2{margin:34px 0 10px;font:400 clamp(22px,3.4vw,30px)/1.2 "Dela Gothic One",sans-serif;color:var(--ink)}
+h2::before{content:"";display:inline-block;width:12px;height:22px;border-radius:6px;background:var(--c);margin-right:10px;vertical-align:-2px}
+p,li{color:var(--mute)}
+b{color:var(--ink)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--amber);font-weight:900;white-space:nowrap}
+td:first-child{color:var(--ink);font-weight:900;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.card b{display:block;font-size:17px}.card span{color:var(--mute);font-size:15px}
+ol{padding-left:1.3em}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <div class="crumb"><a href="../index.html">← 二丁目ファイト横丁</a></div>
+  <h1>新宿ゲイライフ双六</h1>
+  <p>新宿全体が舞台のすごろく。街のどこかに落ちている「虹のカギ」を集めると「虹のゲート」が現れる。カギをそろえて一番乗りした人が優勝。お店を買って、カードで邪魔して、おばさんを押し付けろ。1台のスマホで最大4人(CPUも入れられる)。</p>
+  <div class="cta"><a class="btn play" href="../games/sugoroku/index.html">このゲームで遊ぶ</a><a class="btn back" href="../index.html">横丁にもどる</a></div>
+</div></header>
+<main class="band"><div class="wrap">
+<ul class="toc"><li><a href="#goal">勝ち方</a></li><li><a href="#turn">1ターンの流れ</a></li><li><a href="#sq">マスの種類</a></li><li><a href="#jama">妨害</a></li><li><a href="#card">カード</a></li><li><a href="#etc">そのほか</a></li></ul>
+<h2 id="goal">勝ち方</h2>
+<ol><li>マップのどこかに<b>虹のカギが3本</b>落ちている(光の柱が目印)。通りすぎるだけでも拾える。拾うと別の場所にまた落ちる</li><li>誰かが決められた本数(2/3/4本から選ぶ)を集めると、新宿のどこかに<b>虹のゲート</b>が現れる</li><li>カギを決められた本数持ったまま、ゲートに一番乗りした人が<b>優勝</b>(通りすぎてもOK)</li></ol>
+<p>目安の時間(4人):カギ2本=約15分/3本=約25分/4本=約35分。</p>
+<h2 id="turn">1ターンの流れ</h2>
+<ol><li>カードを使うなら先に使う(1ターン1枚まで)</li><li><b>サイコロを2個</b>ふって、出た目の数だけ進む。分かれ道では矢印かボタンで行き先を選ぶ</li><li>止まったマスが光って、マスのできごとが起きる</li><li>ほかの人と同じマスに止まると<b>鉢合わせバトル</b></li></ol>
+<h2 id="sq">マスの種類</h2>
+<div class="scroll"><table><thead><tr><th>マス</th><th>内容</th></tr></thead><tbody>
+<tr><td>¥ 青</td><td>お金が入る(バイト代、チップ、ボーナスなど)</td></tr>
+<tr><td>− 赤</td><td>お金が減る/○マス戻る/1回休み(二日酔い、新宿駅で迷子など)</td></tr>
+<tr><td>人 黄</td><td>ゲイあるあるマス(先生に一目惚れ、プールの授業、友達もゲイだった、二丁目デビュー、アプリで会ったら上司…)</td></tr>
+<tr><td>🃏 緑</td><td>カードがもらえる</td></tr>
+<tr><td>🍸 紫</td><td>お店。空いていれば買える。ほかの人が止まるとチャージが入る</td></tr>
+<tr><td>🛒 水色</td><td>なんでも屋。カードを1枚買える</td></tr>
+<tr><td>🚉 白</td><td>駅。¥1,000でほかの駅へワープできる(10駅)</td></tr>
+<tr><td>👑 ピンク</td><td>ショーステージ。ドラァグクイーンのマダム・ネオンが登場して、ルーレットで全員を巻き込むイベント</td></tr>
+</tbody></table></div>
+<h2 id="jama">妨害</h2>
+<div class="grid">
+<div class="card"><b>👵 おせっかいおばさん</b><span>2ターン目以降、カギが拾われると登場して一番カギを持っている人に取り憑く。その人の番のたびにお金を取られる・カードを捨てられる・カギを近くに放られる・1回休みなどのおせっかい。ほかの人とすれちがうか、同じマスに止まると押し付けられる。決算のたびに、一番目立っている人のところへ移る</span></div>
+<div class="card"><b>⚔️ 鉢合わせバトル</b><span>ほかの人と同じマスに止まると、おたがいサイコロ1個で勝負。勝つと相手のカギを1本(なければ¥3,000)うばえる</span></div>
+<div class="card"><b>🃏 妨害カード</b><span>ドタキャン・元カレ・スキャンダル・ドロボウ猫など。おまもりを持っていれば1回防げる</span></div>
+</div>
+<h2 id="card">カード(4枚まで持てる)</h2>
+<div class="scroll"><table><tbody>
+<tr><td>🚕 タクシー</td><td>サイコロを3個ふれる</td></tr><tr><td>⚡ エナドリ</td><td>出た目に+3</td></tr><tr><td>🚃 のりかえ</td><td>好きな駅へワープ(そのターンはおしまい)</td></tr>
+<tr><td>📵 ドタキャン</td><td>相手1人を1回休みに</td></tr><tr><td>💔 元カレ</td><td>相手の次の2回、サイコロが1〜3しか出ない</td></tr><tr><td>🐈‍⬛ ドロボウ猫</td><td>相手のカギを1本うばう</td></tr>
+<tr><td>📸 スキャンダル</td><td>相手から¥5,000うばう</td></tr><tr><td>👵 おばさん押しつけ</td><td>取り憑いたおばさんを好きな相手へ</td></tr><tr><td>🧿 おまもり</td><td>持っているだけで妨害を1回防ぐ</td></tr><tr><td>🌈 虹の雨</td><td>カギがもう1本、自分の近くに落ちる</td></tr>
+</tbody></table></div>
+<h2 id="etc">そのほか</h2>
+<div class="grid">
+<div class="card"><b>📈 決算(4ターンごと)</b><span>持っているお店の売上が入る。同じ街のお店をぜんぶ持つと2倍</span></div>
+<div class="card"><b>🎮 ミニゲーム(3ターンごと)</b><span>全員参加。終電ダッシュ連打/ぴったり瓶ビール/ランウェイ・ストップのどれか。1位は¥8,000+カード、2位は¥4,000</span></div>
+<div class="card"><b>🗺 地図</b><span>ドラッグで動かせる。🗺で新宿全体、📍で今の人にもどる。♪でBGMのオン・オフ</span></div>
+<div class="card"><b>🤖 CPU</b><span>空いている枠をCPUにできる。CPUの速さは「ふつう/はやい」から選べる</span></div>
+</div>
+</div></main>
+<footer class="band"><div class="wrap">二丁目ファイト横丁 — 登場するお店・人物はすべて架空です。ルールは更新に合わせて変わることがあります。</div></footer>
+</body>
+</html>

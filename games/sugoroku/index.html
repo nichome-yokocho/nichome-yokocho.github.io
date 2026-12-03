@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#121626">
+<meta name="description" content="新宿全体を舞台にしたゲイのすごろく。虹のカギを集めて、虹のゲートを目指せ。最大4人(CPUあり)。">
+<meta property="og:title" content="新宿ゲイライフ双六">
+<meta property="og:description" content="虹のカギを集めて虹のゲートへ。新宿全体が舞台のすごろく。最大4人。">
+<title>新宿ゲイライフ双六</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 52a24 24 0 0 1 48 0' fill='none' stroke='%23e8433a' stroke-width='6'/%3E%3Cpath d='M14 52a18 18 0 0 1 36 0' fill='none' stroke='%23ffb347' stroke-width='6'/%3E%3Cpath d='M20 52a12 12 0 0 1 24 0' fill='none' stroke='%232fb5a8' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#121626;--bg2:#1d2238;--ink:#f6f2ea;--mute:#b9bed4;--line:#343b5e;--amber:#ffb347;--pink:#ff4fa3;--teal:#2fd0c0;--red:#ff4a5a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+input{font:inherit}
+.dela{font-family:"Dela Gothic One",sans-serif;font-weight:400}
+.screen{position:fixed;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+
+/* ---- タイトル ---- */
+#setup{overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom));background:radial-gradient(120% 50% at 50% 0%,#3a2350 0%,var(--bg) 70%)}
+.sw{max-width:520px;margin:0 auto;width:100%}
+.logo{text-align:center;margin:26px 0 4px}
+.logo small{display:block;font:400 14px/1 "Dela Gothic One",sans-serif;letter-spacing:.25em;margin-bottom:10px;background:linear-gradient(90deg,#ff4a5a,#ffb347,#ffe14a,#4ad07a,#3a8dff,#a070ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo h1{margin:0;font:400 clamp(34px,11vw,54px)/1.08 "Dela Gothic One",sans-serif;color:#fff;text-shadow:0 0 16px rgba(255,79,163,.6),0 4px 0 #3a1a4a}
+.lead{text-align:center;color:var(--mute);font-weight:700;font-size:15px;margin:12px 0 16px}
+.card{background:rgba(29,34,56,.94);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font:400 18px/1.2 "Dela Gothic One",sans-serif}
+.slot{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.slot:first-of-type{border-top:0}
+.slot .pv{width:52px;height:60px;border-radius:12px;background:#151a2e;grid-row:span 2}
+.slot .r1{display:flex;gap:6px}
+.slot input{flex:1;height:42px;border-radius:10px;border:2px solid var(--line);background:#11152a;color:var(--ink);padding:0 10px;font-weight:700;-webkit-user-select:text;user-select:text}
+.slot input:disabled{opacity:.4}
+.who{flex:none;min-width:74px;height:42px;border-radius:10px;border:2px solid var(--line);background:#11152a;font-weight:900;font-size:14px}
+.who.me{background:#2a4a8a;border-color:#6a9aff}
+.who.cpu{background:#4a3a1a;border-color:var(--amber)}
+.looks{display:flex;gap:4px;flex-wrap:wrap}
+.looks button{height:32px;padding:0 8px;border-radius:9px;border:2px solid var(--line);background:#11152a;font-size:12px;font-weight:900}
+.looks button[aria-pressed="true"]{border-color:#fff;background:#3a3f66}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg button{min-height:46px;border-radius:12px;border:2px solid var(--line);background:#11152a;font-weight:900;font-size:14px;line-height:1.2}
+.seg button small{display:block;font-weight:700;font-size:11px;color:var(--mute)}
+.seg button[aria-pressed="true"]{border-color:var(--amber);background:#3a2a12}
+.opt+.opt{margin-top:12px}.opt>b{display:block;font-size:14px;margin-bottom:6px}
+.start{display:block;width:100%;min-height:62px;border:0;border-radius:18px;background:linear-gradient(90deg,#ff4a5a,#ff8a3a,#ffc23a);color:#2a1206;font:400 22px/1 "Dela Gothic One",sans-serif;box-shadow:0 5px 0 #8a3a1a}
+.start:active{transform:translateY(3px);box-shadow:0 2px 0 #8a3a1a}
+.links{display:flex;justify-content:center;gap:16px;margin-top:12px;font-weight:700;font-size:14px}
+.links a,.links button{color:var(--mute);background:none;border:0;text-decoration:underline;padding:6px}
+.err{color:#ff8a8a;font-weight:900;text-align:center;min-height:1.4em;margin:6px 0 0;font-size:14px}
+
+/* ---- ゲーム ---- */
+#game{background:#0e1220}
+.pbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:max(6px,env(safe-area-inset-top)) 6px 6px;background:#151a2e;border-bottom:1px solid var(--line)}
+.pc{position:relative;border-radius:12px;padding:4px 6px 5px;background:#1d2238;border:2px solid transparent;line-height:1.2;overflow:hidden}
+.pc.cur{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,#1d2238)}
+.pc .nm{font-weight:900;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.pc .nm i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.pc .st{font-size:11.5px;font-weight:700;color:var(--mute);display:flex;gap:6px;flex-wrap:wrap}
+.pc .st b{color:var(--ink)}
+.pc .key{color:#ffd23a}
+.pc .aunt{position:absolute;right:3px;top:2px;font-size:12px}
+.pc .cpu{font-size:9px;background:#4a3a1a;color:var(--amber);border-radius:4px;padding:0 3px}
+.view{position:relative;flex:1;overflow:hidden;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vtop{position:absolute;left:8px;right:8px;top:8px;display:flex;align-items:flex-start;gap:6px;pointer-events:none}
+.vtop .info{pointer-events:none;background:rgba(14,18,32,.78);border:1px solid var(--line);border-radius:12px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--mute);line-height:1.35}
+.vtop .info b{color:var(--ink);font-size:14px}
+.vtop .sp{flex:1}
+.vb{pointer-events:auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(21,26,46,.9);font-size:17px}
+.banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);pointer-events:none;text-align:center;opacity:0}
+.banner.show{animation:ban 1.4s ease-out forwards}
+.banner b{display:block;font:400 clamp(28px,9vw,44px)/1.15 "Dela Gothic One",sans-serif;color:#fff;text-shadow:0 0 14px var(--c),0 3px 0 rgba(0,0,0,.6);white-space:nowrap}
+.banner span{display:inline-block;margin-top:4px;background:rgba(0,0,0,.55);padding:2px 10px;border-radius:10px;font-weight:900;font-size:14px}
+@keyframes ban{0%{opacity:0;transform:translate(-50%,-40%) scale(.8)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+#dice{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:none;gap:12px;pointer-events:none}
+#dice.on{display:flex}
+#dice i{width:72px;height:72px;border-radius:16px;background:#fff;color:#1a1030;display:grid;place-items:center;font:400 44px/1 "Dela Gothic One",sans-serif;font-style:normal;box-shadow:0 6px 0 #9aa0b8,0 10px 24px rgba(0,0,0,.5)}
+#dice i.roll{animation:roll .12s linear infinite}
+@keyframes roll{50%{transform:rotate(14deg) scale(.92)}}
+#dice i.ex{background:#ffd6e6}
+.panel{background:#151a2e;border-top:1px solid var(--line);padding:8px 10px max(10px,env(safe-area-inset-bottom))}
+#msg{font-weight:900;font-size:15px;min-height:1.5em;margin-bottom:6px;line-height:1.35}
+#msg small{display:block;color:var(--mute);font-weight:700;font-size:12px}
+#acts{display:flex;gap:8px;flex-wrap:wrap}
+.ab{flex:1;min-width:120px;min-height:56px;border:0;border-radius:14px;font:400 18px/1.1 "Dela Gothic One",sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.45);padding:4px 10px}
+.ab:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.45)}
+.ab small{display:block;font:900 11px/1.3 "Zen Kaku Gothic New",sans-serif;opacity:.85}
+.ab.roll{background:linear-gradient(90deg,#ff8a3a,#ffc23a);color:#2a1206}
+.ab.cardb{background:#2a8a5a;color:#eafff2;flex:0 0 auto;min-width:96px}
+.ab.dir{background:#3a5aa8;color:#fff;font-size:15px}
+.ab.wait{background:#2a3050;color:var(--mute);font-size:15px}
+
+/* ---- モーダル ---- */
+.ov{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(6,8,16,.6);padding:max(10px,env(safe-area-inset-top)) 8px 0}
+.ov.on{display:flex}
+.sheet{width:100%;max-width:500px;max-height:100%;overflow-y:auto;background:#1d2238;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:16px 14px max(16px,env(safe-area-inset-bottom));animation:up .3s ease-out}
+@keyframes up{from{transform:translateY(36px);opacity:0}to{transform:none;opacity:1}}
+.mh{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.mimg{flex:none;width:84px;height:84px;border-radius:18px;background:#121626;display:grid;place-items:center;font-size:46px;overflow:hidden}
+.mimg svg{width:100%;height:100%}
+.mt{font:400 21px/1.25 "Dela Gothic One",sans-serif}
+.mt small{display:block;font:900 12px/1.3 "Zen Kaku Gothic New",sans-serif;color:var(--mute);margin-bottom:2px}
+.mb{color:var(--ink);font-weight:700;font-size:15.5px;line-height:1.6;margin:0 0 10px;white-space:pre-line}
+.mfx{display:inline-block;background:#121626;border-radius:10px;padding:4px 10px;font-weight:900;margin-bottom:10px}
+.mfx.p{color:#6ad0ff}.mfx.m{color:#ff7a8a}
+.mbtns{display:grid;gap:8px}
+.mbtns button{min-height:50px;border-radius:14px;border:2px solid var(--line);background:#121626;font-weight:900;font-size:16px;padding:6px 10px;line-height:1.25}
+.mbtns button small{display:block;font-size:12px;color:var(--mute);font-weight:700}
+.mbtns button.pri{background:linear-gradient(90deg,#ff8a3a,#ffc23a);color:#2a1206;border:0}
+.mbtns button:disabled{opacity:.4}
+.mbtns.two{grid-template-columns:1fr 1fr}
+.cpuNote{text-align:center;color:var(--mute);font-size:12px;font-weight:700;margin-top:6px}
+.roul{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}
+.roul div{border-radius:10px;background:#121626;padding:8px 6px;text-align:center;font-weight:900;font-size:13px;border:2px solid transparent;transition:background .05s}
+.roul div.hi{background:#ff4fa3;color:#fff;border-color:#fff}
+.mini{text-align:center}
+.mini .big{font:400 54px/1 "Dela Gothic One",sans-serif;margin:8px 0}
+.mini .tap{width:100%;min-height:110px;border:0;border-radius:20px;background:linear-gradient(#ff6ab0,#ff3a8a);color:#fff;font:400 28px/1.1 "Dela Gothic One",sans-serif;box-shadow:0 6px 0 #8a1a4a;touch-action:none}
+.mini .tap:active{transform:translateY(3px);box-shadow:0 3px 0 #8a1a4a}
+.gauge{position:relative;height:40px;border-radius:12px;background:#121626;border:2px solid var(--line);overflow:hidden;margin:10px 0}
+.gauge i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ffc23a,#ff8a3a);width:0}
+.gauge em{position:absolute;top:-2px;bottom:-2px;width:4px;background:#fff;box-shadow:0 0 8px #fff}
+.gauge u{position:absolute;top:0;bottom:0;width:14%;background:rgba(74,208,122,.35);border-left:2px solid #4ad07a;border-right:2px solid #4ad07a}
+.gauge s{position:absolute;top:4px;bottom:4px;width:10px;margin-left:-5px;border-radius:5px;background:#fff;text-decoration:none}
+.rank{list-style:none;margin:8px 0 12px;padding:0;display:grid;gap:6px}
+.rank li{display:flex;gap:8px;align-items:center;background:#121626;border-radius:12px;padding:8px 10px;font-weight:900}
+.rank li i{width:12px;height:12px;border-radius:50%;flex:none}
+.rank li span{flex:1}
+.rank li em{font-style:normal;color:var(--mute);font-size:13px}
+.cardlist{display:grid;gap:6px;margin-bottom:8px}
+.cardlist button{display:flex;gap:10px;align-items:center;text-align:left;min-height:56px;border-radius:14px;border:2px solid var(--line);background:#121626;padding:6px 10px}
+.cardlist button b{display:block;font-size:15px}
+.cardlist button small{display:block;color:var(--mute);font-size:12px;font-weight:700}
+.cardlist .ic{font-size:26px;flex:none;width:34px;text-align:center}
+#toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:#fff;color:#1a1030;font-weight:900;padding:8px 16px;border-radius:20px;z-index:40;display:none;max-width:90%;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#yk-back{position:fixed;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));z-index:30;display:none;padding:6px 10px;border-radius:14px;background:rgba(10,8,24,.78);border:1px solid #352a66;color:#f4f1ea;font:700 12px/1 'Hiragino Sans',sans-serif;text-decoration:none}
+</style>
+</head>
+<body>
+
+<section id="setup" class="screen on">
+  <div class="sw">
+    <div class="logo"><small>SHINJUKU GAY LIFE</small><h1>新宿ゲイライフ<br>双六</h1></div>
+    <p class="lead">新宿のどこかに落ちている「虹のカギ」を集めて、<br>現れた「虹のゲート」に一番乗りした人が優勝。<br>お店を買って、カードで邪魔して、おばさんを押し付けろ。</p>
+    <div class="card">
+      <h2>プレイヤー<span style="font:700 12px 'Zen Kaku Gothic New';color:var(--mute);margin-left:6px">最大4人・CPUも入れられる</span></h2>
+      <div id="slots"></div>
+      <p class="err" id="err"></p>
+    </div>
+    <div class="card">
+      <div class="opt"><b>集める虹のカギの数</b>
+        <div class="seg" data-k="keys">
+          <button data-v="2">2本<small>約15分</small></button>
+          <button data-v="3">3本<small>約25分</small></button>
+          <button data-v="4">4本<small>約35分</small></button>
+        </div>
+      </div>
+      <div class="opt"><b>CPUの速さ</b>
+        <div class="seg" data-k="speed">
+          <button data-v="1">ふつう</button>
+          <button data-v="2">はやい</button>
+        </div>
+      </div>
+    </div>
+    <button class="start" id="startBtn">新宿へくり出す</button>
+    <div class="links"><a id="ruleLink" href="../../rules/sugoroku.html">ルールを見る</a><button id="bgmT">BGM:オン</button></div>
+  </div>
+</section>
+
+<section id="game" class="screen">
+  <div class="pbar" id="pbar"></div>
+  <div class="view" id="view">
+    <canvas id="cv"></canvas>
+    <div class="vtop">
+      <div class="info" id="info"></div>
+      <div class="sp"></div>
+      <button class="vb" id="bMap" aria-label="全体マップ">🗺</button>
+      <button class="vb" id="bMe" aria-label="いまの人へ">📍</button>
+      <button class="vb" id="bBgm" aria-label="BGM">♪</button>
+      <button class="vb" id="bMenu" aria-label="メニュー">≡</button>
+    </div>
+    <div class="banner" id="banner"><b></b><span></span></div>
+    <div id="dice"></div>
+  </div>
+  <div class="panel">
+    <div id="msg"></div>
+    <div id="acts"></div>
+  </div>
+</section>
+
+<div class="ov" id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<a id="yk-back" href="../../index.html">← 横丁へ</a>
+
+<script>
+(() => {
+'use strict';
+const $ = (s) => document.querySelector(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('sgr_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('sgr_' + k, JSON.stringify(v)); } catch (e) {} },
+};
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const ri = (a, b) => Math.floor(rnd(a, b + 1));
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const yen = (n) => (n < 0 ? '-' : '') + '¥' + Math.abs(Math.round(n)).toLocaleString();
+
+// =====================================================================
+//  新宿のマップ(交差点と道)
+// =====================================================================
+const WW = 1800, WH = 1320;
+const J = {
+  W_N: [300, 360, '西新宿北'], W_NE: [520, 360, '西新宿駅'], S_N: [770, 360, '大ガード'], K_S: [920, 360, '歌舞伎町入口'],
+  Y_E: [1100, 360, '新宿五丁目'], Y_F: [1340, 360, '新宿六丁目'], Y_G: [1560, 360, '新宿七丁目'],
+  W_C: [300, 600, '都庁前駅'], W_M: [480, 600, '高層ビル街'], S_W: [640, 600, '新宿駅西口'], S_E: [920, 600, '新宿駅東口'],
+  C3: [1100, 600, '新宿三丁目駅'], C2W: [1290, 600, '二丁目入口'], C2E: [1560, 600, '新宿御苑前駅'],
+  W_S: [300, 880, '西新宿南'], W_SE: [520, 880, '南口の西'], S_S: [770, 880, '新宿駅南口'], M_S: [1100, 880, '新宿四丁目'],
+  G_N: [1250, 930, '新宿門'], N2: [1290, 720, '二丁目仲通り'], N2E: [1430, 740, '二丁目東'], N2S: [1290, 820, '二丁目南'],
+  G_E: [1610, 880, '大木戸門'], G1: [1300, 1060, '御苑の芝生'], G2: [1470, 1180, '日本庭園'], G3: [1650, 1040, '大温室'],
+  P1: [150, 450, '中央公園北'], PC: [150, 620, '中央公園広場'], P2: [150, 800, '中央公園南'],
+  K_C: [930, 220, 'シネマ広場'], K_E: [1080, 230, '歌舞伎町東'], O_W: [760, 90, '新大久保駅'], O_E: [1080, 90, '大久保通り'],
+  H_E: [1340, 110, '東新宿駅'], NW: [520, 150, '北新宿'], Y_S: [770, 1180, '代々木駅'], Y_W: [520, 1120, '代々木西'], Y_M: [1040, 1170, '北参道'],
+};
+// [始点, 終点, 道幅, 途中の点, 地下通路か]
+const ROADS = [
+  ['W_N', 'W_NE', 34], ['W_NE', 'S_N', 34], ['S_N', 'K_S', 34], ['K_S', 'Y_E', 34], ['Y_E', 'Y_F', 34], ['Y_F', 'Y_G', 32],
+  ['S_E', 'C3', 30], ['C3', 'C2W', 30], ['C2W', 'C2E', 30],
+  ['W_S', 'W_SE', 36], ['W_SE', 'S_S', 36], ['S_S', 'M_S', 36], ['M_S', 'G_N', 30, [[1180, 895]]],
+  ['O_E', 'K_E', 28], ['K_E', 'Y_E', 28, [[1100, 300]]], ['Y_E', 'C3', 30], ['C3', 'M_S', 30], ['M_S', 'Y_M', 28, [[1080, 1040]]],
+  ['W_N', 'W_C', 28], ['W_C', 'W_S', 28], ['W_C', 'W_M', 28], ['W_M', 'S_W', 28],
+  ['W_NE', 'W_M', 24, [[520, 480]]], ['W_M', 'W_SE', 24, [[500, 760]]],
+  ['S_W', 'S_E', 18, null, true],
+  ['S_E', 'K_S', 24, [[930, 480]]], ['S_E', 'S_S', 22, [[920, 760], [860, 860]]],
+  ['W_NE', 'NW', 26, [[540, 250]]], ['NW', 'O_W', 26, [[640, 110]]],
+  ['O_W', 'O_E', 26, [[920, 95]]], ['O_E', 'H_E', 26],
+  ['K_S', 'K_C', 22, [[925, 290]]], ['K_C', 'K_E', 20], ['K_C', 'O_W', 20, [[850, 150]]],
+  ['H_E', 'Y_F', 26, [[1340, 240]]], ['Y_G', 'C2E', 26, [[1560, 480]]],
+  ['C2W', 'N2', 18], ['N2', 'N2S', 18], ['N2', 'N2E', 18], ['N2E', 'C2E', 18, [[1500, 690]]], ['N2S', 'G_N', 18], ['N2E', 'G_E', 18, [[1520, 810]]], ['C2E', 'G_E', 22, [[1600, 740]]],
+  ['G_N', 'G1', 16, [[1240, 1000]]], ['G1', 'G2', 16, [[1360, 1160]]], ['G2', 'G3', 16, [[1580, 1170]]], ['G3', 'G_E', 16, [[1670, 950]]],
+  ['W_N', 'P1', 20, [[220, 380]]], ['P1', 'PC', 16], ['PC', 'P2', 16], ['P2', 'W_S', 20, [[220, 860]]], ['PC', 'W_C', 20],
+  ['S_S', 'Y_S', 24, [[790, 1040]]], ['Y_S', 'Y_W', 22, [[640, 1170]]], ['Y_W', 'W_SE', 22, [[520, 1000]]], ['Y_S', 'Y_M', 22, [[900, 1200]]], ['Y_M', 'G1', 16, [[1160, 1150]]],
+  ['W_S', 'Y_W', 22, [[320, 1050]]],
+];
+const STATIONS = { W_NE: '西新宿駅', W_C: '都庁前駅', S_W: '新宿駅西口', S_E: '新宿駅東口', S_S: '新宿駅南口', C3: '新宿三丁目駅', C2E: '新宿御苑前駅', O_W: '新大久保駅', H_E: '東新宿駅', Y_S: '代々木駅' };
+const DRAGS = ['K_C', 'N2', 'PC', 'G1'];
+const GOALS = ['PC', 'G2', 'K_C', 'Y_S', 'H_E', 'G3', 'W_S', 'O_W'];
+const AREAS = [
+  ['新宿中央公園', 40, 380, 260, 860], ['新大久保', 560, 0, 1000, 170], ['歌舞伎町', 800, 150, 1070, 350], ['東新宿', 1060, 0, 1800, 330],
+  ['新宿駅', 640, 380, 900, 900], ['新宿二丁目', 1200, 560, 1520, 870], ['新宿御苑', 1120, 880, 1800, 1320], ['新宿三丁目', 960, 380, 1200, 860],
+  ['西新宿', 240, 150, 660, 960], ['新宿五〜七丁目', 1060, 330, 1800, 560], ['代々木', 300, 900, 1120, 1320], ['北新宿', 300, 0, 600, 360],
+];
+function areaOf(x, y) { for (const a of AREAS) if (x >= a[1] && x <= a[3] && y >= a[2] && y <= a[4]) return a[0]; return '新宿'; }
+
+// グラフを作る
+const N = [];        // マス {id,x,y,adj[],type,j,name,area,...}
+const JID = {};
+const ROADLINES = [];
+function addNode(x, y, extra) { const n = Object.assign({ id: N.length, x, y, adj: [] }, extra || {}); N.push(n); return n; }
+for (const [k, v] of Object.entries(J)) JID[k] = addNode(v[0], v[1], { j: k, name: v[2] }).id;
+function link(a, b) { if (!N[a].adj.includes(b)) N[a].adj.push(b); if (!N[b].adj.includes(a)) N[b].adj.push(a); }
+for (const [a, b, w, wp, under] of ROADS) {
+  const pts = [[J[a][0], J[a][1]], ...(wp || []), [J[b][0], J[b][1]]];
+  ROADLINES.push({ pts, w, under });
+  const seg = []; let L = 0;
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); L += d; }
+  const n = Math.max(1, Math.round(L / 46));
+  let prev = JID[a];
+  for (let k = 1; k < n; k++) {
+    let t = L * k / n, i = 0; while (t > seg[i]) { t -= seg[i]; i++; }
+    const f = t / seg[i], x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f;
+    const nd = addNode(x, y); link(prev, nd.id); prev = nd.id;
+  }
+  link(prev, JID[b]);
+}
+// マスの種類
+const SHOPS = [
+  ['新宿二丁目', ['BAR まりも', 'Club ROUGE', 'スナック夜明け', 'BAR 灯', 'カフェ虹色', 'Bar ヒゲと熊'], [9000, 12000, 7000, 8000, 6000, 10000]],
+  ['新宿三丁目', ['居酒屋 三丁目', 'ダイニング角'], [6000, 7000]],
+  ['歌舞伎町', ['ホストクラブ迷宮', 'ショーパブ蝶', 'カラオケ歌舞伎'], [12000, 9000, 6000]],
+  ['新大久保', ['タッカルビ ソウル', 'コスメ ハナ'], [5000, 6000]],
+  ['西新宿', ['展望カフェ', 'ホテルラウンジ'], [8000, 11000]],
+  ['新宿御苑', ['茶屋 みどり'], [5000]],
+  ['代々木', ['古着屋 よよぎ'], [4000]],
+];
+(function assignTypes() {
+  let seed = 20261203; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (const n of N) { n.area = areaOf(n.x, n.y); n.type = null; }
+  for (const [k, nm] of Object.entries(STATIONS)) { const n = N[JID[k]]; n.type = 'station'; n.name = nm; }
+  for (const k of DRAGS) N[JID[k]].type = 'drag';
+  for (const [area, names, prices] of SHOPS) {
+    const cand = N.filter((n) => !n.type && n.area === area && !n.j).sort(() => r() - .5);
+    names.forEach((nm, i) => { const n = cand[i]; if (n) { n.type = 'shop'; n.name = nm; n.price = prices[i]; n.owner = -1; } });
+  }
+  const free = () => N.filter((n) => !n.type);
+  let cs = 0; for (const n of free().sort(() => r() - .5)) { if (cs >= 5) break; if (N.some((m) => m.type === 'cshop' && Math.hypot(m.x - n.x, m.y - n.y) < 320)) continue; n.type = 'cshop'; n.name = 'なんでも屋'; cs++; }
+  for (const n of free()) { const x = r(); n.type = x < .31 ? 'blue' : x < .55 ? 'red' : x < .88 ? 'life' : 'card'; }
+})();
+const STN = Object.keys(STATIONS).map((k) => JID[k]);
+
+// 最短距離(マスの数)
+function bfs(from) { const d = new Array(N.length).fill(1e9); d[from] = 0; const q = [from]; while (q.length) { const a = q.shift(); for (const b of N[a].adj) if (d[b] > d[a] + 1) { d[b] = d[a] + 1; q.push(b); } } return d; }
+const DIST = N.map((n) => bfs(n.id));
+
+// =====================================================================
+//  イベントの中身
+// =====================================================================
+const LIFE = [
+  ['先生に一目惚れ', '数学の先生がタイプすぎて、ドキドキで足が勝手に前へ。', { mv: 2 }],
+  ['プールの授業', '目のやり場に困って、ずっとプールサイドで見学…', { skip: 1 }],
+  ['友達もゲイだった!', '親友から打ち明けられた。「え、オレも!」心強い仲間ができた。', { card: 1 }],
+  ['修学旅行の恋バナ', '好きな子の話を全力でごまかして、ぐったり。', { mv: -1 }],
+  ['はじめての二丁目', '緊張して仲通りを3周してしまった。', { mv: -3 }],
+  ['二丁目デビュー', 'バーのママにかわいがられて、おごってもらった!', { money: 5000 }],
+  ['アプリで会ったら…', 'マッチした相手が同じ会社の先輩だった。気まずい。', { skip: 1 }],
+  ['プロフ写真を盛りすぎ', '待ち合わせで気づいてもらえなかった。', { mv: -2 }],
+  ['ジムに通いはじめた', '体力がついて、足取りも軽い。', { mv: 3 }],
+  ['はじめての彼氏', '人生がバラ色に。お祝いももらった!', { money: 3000, mv: 2 }],
+  ['元カレとばったり', '気まずさで思わず一杯おごってしまう。', { money: -2000 }],
+  ['推しのドラァグクイーン', 'ショーのあとにツーショットを撮ってもらえた!', { card: 1 }],
+  ['プライドのボランティア', 'パレードを手伝ったら、お礼をもらった。', { money: 4000 }],
+  ['友達の結婚式で司会', '二次会の司会が大ウケ。お車代をもらった!', { money: 5000 }],
+  ['母は気づいてた', '彼氏を「友達」と紹介したら、母が「いい子ね」とひとこと。', { money: 3000 }],
+  ['筋トレ自撮りがバズる', 'フォロワーが一気に増えて案件が来た!', { money: 6000 }],
+  ['「彼女いないの?」攻撃', '職場の飲み会でかわしつづけて疲れた。', { skip: 1 }],
+  ['クラブで朝まで', 'フロアで踊り明かしてテンション最高。', { mv: 2 }],
+  ['終電をのがした', 'カプセルホテルに泊まることに。', { money: -3000 }],
+  ['隣の客が同級生', 'ゲイバーで隣に座ったのが高校の同級生。秘密を守りあう仲に。', { card: 1 }],
+  ['失恋して御苑で黄昏れる', 'ベンチでぼーっとしていたら日が暮れた。', { skip: 1 }],
+  ['さらっとかわす技', '「彼女は?」を笑顔でかわせるようになった。成長!', { money: 2000, mv: 1 }],
+  ['同棲スタート', '引っ越し代がかさんだ…でも幸せ。', { money: -5000 }],
+  ['パートナーシップ宣誓', 'みんなからお祝いが届いた!', { money: 8000 }],
+  ['ママに人生相談', '二丁目のママが、いいもの持たせてくれた。', { card: 1 }],
+  ['推し活で散財', 'グッズを全種類そろえてしまった。', { money: -4000 }],
+  ['日焼けサロンで焼きすぎ', 'ヒリヒリで歩くのがつらい。', { mv: -1 }],
+  ['ハロウィンの本気仮装', '写真攻めにあって、なぜかご祝儀をもらった。', { money: 3000 }],
+  ['姉にだけカミングアウト', '「知ってたよ」と笑ってくれた。心が軽い!', { mv: 3 }],
+  ['ゲイ向けイベントで出会い', '連絡先を交換して、気分は上々。', { mv: 2, money: 1000 }],
+  ['合コンの人数合わせ', '女子と恋バナで盛り上がりすぎて、男子に嫉妬された。', { money: -1000 }],
+  ['ノンケの友達がガチ相談', '恋の相談に乗ったらご飯をおごってもらえた。', { money: 2500 }],
+];
+const BLUE = [
+  ['店子のバイト代', 'ゲイバーで働いた分が入った。', 4000], ['常連さんのチップ', '「いい接客ね」とチップをもらった。', 3000],
+  ['ショーのご祝儀', '飛び入りで踊ったら、おひねりが飛んできた!', 5000], ['ボーナス支給', '会社のボーナスが出た!', 8000],
+  ['フリマで売れた', '着なくなった服がまとめて売れた。', 2500], ['抽選に当たった', '推しのイベントの抽選で当選!', 3500],
+  ['配信で投げ銭', 'ゆるい雑談配信がなぜか大当たり。', 4500], ['宝くじ300円…じゃない', 'スクラッチで小当たり!', 6000],
+];
+const RED = [
+  ['財布を落とした', '飲みすぎて財布をなくした…', { money: -4000 }], ['終電後のタクシー', '帰れなくなってタクシー代がかさむ。', { money: -3000 }],
+  ['三軒目まで付き合う', '断れずにハシゴしてしまった。', { money: -5000 }], ['二日酔い', '頭が痛くて動けない…', { skip: 1 }],
+  ['道に迷った', '新宿駅の地下でぐるぐる迷子。', { mv: -3 }], ['キャッチにつかまる', '振り切るのに時間がかかった。', { mv: -2 }],
+  ['ゲリラ豪雨', 'ずぶぬれで雨宿り。', { skip: 1 }], ['スマホを割った', '画面がバキバキに。修理代が痛い。', { money: -3500 }],
+  ['飲み会の会計ミス', 'なぜか多めに払っていた。', { money: -2000 }], ['寝過ごした', '電車で寝過ごして引き返す。', { mv: -4 }],
+];
+const CARDS = {
+  taxi:   { n: 'タクシー', ic: '🚕', d: 'サイコロを3個ふれる', price: 2000, when: 'pre' },
+  edr:    { n: 'エナドリ', ic: '⚡', d: '出た目に+3', price: 1500, when: 'pre' },
+  train:  { n: 'のりかえ', ic: '🚃', d: '好きな駅へワープ(このターンはおしまい)', price: 3000, when: 'pre' },
+  dota:   { n: 'ドタキャン', ic: '📵', d: '相手1人を1回休みにする', price: 3000, when: 'pre', target: 1 },
+  ex:     { n: '元カレ', ic: '💔', d: '相手の次の2回、サイコロが1〜3しか出ない', price: 2500, when: 'pre', target: 1 },
+  thief:  { n: 'ドロボウ猫', ic: '🐈‍⬛', d: '相手の虹のカギを1本うばう', price: 9000, when: 'pre', target: 1, key: 1 },
+  scan:   { n: 'スキャンダル', ic: '📸', d: '相手から¥5,000うばう', price: 3000, when: 'pre', target: 1 },
+  push:   { n: 'おばさん押しつけ', ic: '👵', d: 'おせっかいおばさんを好きな相手へ', price: 3000, when: 'pre', target: 1, aunt: 1 },
+  omamori:{ n: 'おまもり', ic: '🧿', d: '持っているだけで、妨害を1回だけ防ぐ', price: 2000, when: 'auto' },
+  rain:   { n: '虹の雨', ic: '🌈', d: '虹のカギがもう1本、街のどこかに落ちる', price: 2500, when: 'pre' },
+};
+const CARD_POOL = ['taxi', 'taxi', 'edr', 'edr', 'train', 'dota', 'ex', 'scan', 'push', 'omamori', 'omamori', 'rain', 'thief'];
+const LOOKS = {
+  gachi: { n: 'ガチムチ', skin: '#c98a5a', hair: '#1e130c', style: 'buzz', shirt: '#e8433a', w: 1.18 },
+  hoso:  { n: '細マッチョ', skin: '#f0c39c', hair: '#3a2a1a', style: 'short', shirt: '#2fb5a8', w: 1 },
+  mae:   { n: '前髪くん', skin: '#f6d2b4', hair: '#6a4422', style: 'bangs', shirt: '#a8c8ff', w: .95 },
+  suit:  { n: 'スーツ', skin: '#e8b88f', hair: '#141414', style: 'side', shirt: '#26315e', w: 1, tie: 1 },
+  drag:  { n: 'ドラァグ', skin: '#f3c7b0', hair: '#ff3d9a', style: 'wig', shirt: '#9a3ad8', w: 1, dress: 1 },
+  kuma:  { n: 'クマ系', skin: '#d29a6a', hair: '#2a1a12', style: 'buzz', shirt: '#4a7a3a', w: 1.25, beard: 1 },
+};
+const PCOL = ['#ff4f8a', '#3a9dff', '#ffc23a', '#4ad07a'];
+const CPU_NAMES = ['タクミ', 'ルル', 'ケンジ', 'ユウ', 'マサ', 'リョウ'];
+
+// =====================================================================
+//  絵(SVG):ドラァグクイーン/おばさん
+// =====================================================================
+const SVG_DRAG = `<svg viewBox="0 0 100 100"><defs><radialGradient id="dgbg" cx="50%" cy="40%"><stop offset="0" stop-color="#5a2a7a"/><stop offset="1" stop-color="#1a1030"/></radialGradient></defs><rect width="100" height="100" fill="url(#dgbg)"/>
+<path d="M50 6c-30 0-40 22-38 46 2 18 8 28 12 40h52c4-12 10-22 12-40 2-24-8-46-38-46z" fill="#ff3d9a"/><path d="M20 100c4-16 16-22 30-22s26 6 30 22z" fill="#9a3ad8"/><path d="M30 100l6-16M70 100l-6-16" stroke="#ffd6ff" stroke-width="2"/>
+<ellipse cx="50" cy="50" rx="19" ry="23" fill="#f6cdb8"/><path d="M33 40c8-14 26-14 34 0-6-6-28-6-34 0z" fill="#ff3d9a"/>
+<path d="M37 47q5-5 10 0M53 47q5-5 10 0" stroke="#2a0a1a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M36 44l-3-3M39 43l-1-3M61 43l1-3M64 44l3-3" stroke="#2a0a1a" stroke-width="1.4"/>
+<path d="M37 40q5-4 10-1M53 39q5-3 10 1" stroke="#7a2a9a" stroke-width="3" fill="none" opacity=".7"/><circle cx="39" cy="57" r="4" fill="#ff7aa8" opacity=".5"/><circle cx="61" cy="57" r="4" fill="#ff7aa8" opacity=".5"/>
+<path d="M43 62q7 5 14 0q-7 3-14 0z" fill="#d01848"/><path d="M42 61q8 7 16 0" stroke="#d01848" stroke-width="2.5" fill="none"/>
+<path d="M36 18l6 8 8-12 8 12 6-8 2 14H34z" fill="#ffd23a" stroke="#c08a10" stroke-width="1"/><circle cx="50" cy="20" r="2.4" fill="#ff4a5a"/><circle cx="31" cy="60" r="2.5" fill="#ffd23a"/><circle cx="69" cy="60" r="2.5" fill="#ffd23a"/></svg>`;
+const SVG_AUNT = `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#2a2440"/><circle cx="50" cy="34" r="26" fill="#8a5ab0"/><circle cx="30" cy="40" r="10" fill="#8a5ab0"/><circle cx="70" cy="40" r="10" fill="#8a5ab0"/><circle cx="38" cy="18" r="10" fill="#9a6ac0"/><circle cx="62" cy="18" r="10" fill="#9a6ac0"/>
+<path d="M22 100c3-18 14-26 28-26s25 8 28 26z" fill="#e85a7a"/><ellipse cx="50" cy="52" rx="18" ry="21" fill="#f0c8a8"/>
+<g fill="none" stroke="#3a2a1a" stroke-width="2"><circle cx="42" cy="50" r="6"/><circle cx="58" cy="50" r="6"/><path d="M48 50h4"/></g><circle cx="42" cy="50" r="1.8" fill="#222"/><circle cx="58" cy="50" r="1.8" fill="#222"/>
+<path d="M42 63q8 6 16 0" stroke="#b03050" stroke-width="2.5" fill="none" stroke-linecap="round"/><g fill="#fff">${[30, 36, 42, 50, 58, 64, 70].map((x, i) => `<circle cx="${x}" cy="${80 + Math.abs(3 - i) * -1.5}" r="3"/>`).join('')}</g></svg>`;
+
+// =====================================================================
+//  マップを一枚絵に描く(ビル・道・公園・名所)
+// =====================================================================
+const MS = 1.4; // マップ画像の解像度
+const mapCv = document.createElement('canvas'); mapCv.width = WW * MS; mapCv.height = WH * MS;
+function segDist(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy; let t = l ? ((px - ax) * dx + (py - ay) * dy) / l : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - ax - dx * t, py - ay - dy * t); }
+function nearRoad(x, y, m) { for (const r of ROADLINES) { if (r.under) continue; for (let i = 1; i < r.pts.length; i++) if (segDist(x, y, r.pts[i - 1][0], r.pts[i - 1][1], r.pts[i][0], r.pts[i][1]) < r.w / 2 + m) return true; } return false; }
+const PARK1 = [60, 390, 270, 830];
+function inGyoen(x, y) { return x > 1120 && y > 890 && (x - 1120) * 0.5 + (y - 890) > 20; }
+function inRect(x, y, r) { return x > r[0] && x < r[2] && y > r[1] && y < r[3]; }
+const RAIL = [700, 840];
+const LANDMARK_ZONES = [[320, 470, 470, 640], [660, 400, 880, 880]];
+function drawMap() {
+  const c = mapCv.getContext('2d');
+  c.setTransform(MS, 0, 0, MS, 0, 0);
+  let seed = 77; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  // 地面
+  const g = c.createLinearGradient(0, 0, 0, WH); g.addColorStop(0, '#2a3040'); g.addColorStop(1, '#262b3a');
+  c.fillStyle = g; c.fillRect(0, 0, WW, WH);
+  // 中央公園
+  c.fillStyle = '#2f5a3e'; roundRect(c, PARK1[0], PARK1[1], PARK1[2] - PARK1[0], PARK1[3] - PARK1[1], 22); c.fill();
+  c.fillStyle = '#3a6a48'; roundRect(c, 90, 560, 120, 120, 18); c.fill();
+  // 御苑
+  c.fillStyle = '#2f5a3e'; c.beginPath(); c.moveTo(1130, 920); c.lineTo(1700, 870); c.quadraticCurveTo(1790, 900, 1790, 1000); c.lineTo(1790, 1310); c.lineTo(1140, 1310); c.quadraticCurveTo(1110, 1100, 1130, 920); c.fill();
+  c.fillStyle = '#4a7e52'; c.beginPath(); c.ellipse(1320, 1040, 120, 70, -.2, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#4a7e52'; c.beginPath(); c.ellipse(1600, 1150, 110, 60, .2, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#2a6a8a'; c.beginPath(); c.ellipse(1450, 1110, 60, 32, .3, 0, Math.PI * 2); c.fill(); c.beginPath(); c.ellipse(1530, 1240, 70, 26, -.1, 0, Math.PI * 2); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.ellipse(1440, 1100, 30, 10, .3, 0, Math.PI * 2); c.fill();
+  // 大温室
+  c.fillStyle = '#9ad8e8'; c.beginPath(); c.ellipse(1700, 1020, 36, 24, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#e8fbff'; c.lineWidth = 2; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(1700 + i * 12, 998); c.lineTo(1700 + i * 12, 1042); c.stroke(); }
+  // 線路
+  c.fillStyle = '#3e3a38'; c.fillRect(RAIL[0], 0, RAIL[1] - RAIL[0], WH);
+  c.strokeStyle = '#6a6460'; c.lineWidth = 1.5; for (let x = RAIL[0] + 10; x < RAIL[1]; x += 16) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, WH); c.stroke(); c.beginPath(); c.moveTo(x + 5, 0); c.lineTo(x + 5, WH); c.stroke(); }
+  // 道(縁→本体→白線)
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  const path = (pts) => { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); };
+  for (const rd of ROADLINES) { if (rd.under) continue; path(rd.pts); c.strokeStyle = '#8a8e98'; c.lineWidth = rd.w + 8; c.stroke(); }
+  for (const rd of ROADLINES) { if (rd.under) continue; path(rd.pts); c.strokeStyle = rd.w >= 28 ? '#4a4f5c' : '#55596a'; c.lineWidth = rd.w; c.stroke(); }
+  c.setLineDash([10, 12]);
+  for (const rd of ROADLINES) { if (rd.under || rd.w < 26) continue; path(rd.pts); c.strokeStyle = 'rgba(255,240,200,.5)'; c.lineWidth = 1.6; c.stroke(); }
+  c.setLineDash([]);
+  // 横断歩道(交差点)
+  for (const k of Object.keys(J)) { const [x, y] = J[k]; if (N[JID[k]].adj.length < 3) continue; c.fillStyle = 'rgba(255,255,255,.28)'; for (let i = -3; i <= 3; i++) { c.fillRect(x - 22 + i * 0 - 1, y + i * 5 - 1, 4, 3); } }
+  // 公園の木
+  const tree = (x, y, s) => { c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(x + 3, y + 4, s, s * .7, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = '#2e6e3e'; c.beginPath(); c.arc(x, y, s, 0, Math.PI * 2); c.fill(); c.fillStyle = '#4a9a5a'; c.beginPath(); c.arc(x - s * .3, y - s * .3, s * .55, 0, Math.PI * 2); c.fill(); };
+  for (let i = 0; i < 1400; i++) {
+    const x = rnd(0, WW), y = rnd(0, WH);
+    if ((inRect(x, y, [70, 400, 260, 820]) || (inGyoen(x, y) && x < 1785 && y < 1305)) && !nearRoad(x, y, 6) && !(x > 1650 && x < 1750 && y > 990 && y < 1050)) {
+      if (Math.hypot(x - 1450, y - 1110) < 70 || Math.hypot(x - 1530, y - 1240) < 75) continue;
+      if (Math.hypot(x - 1320, y - 1040) < 100 && r() < .8) continue;
+      tree(x, y, rnd(6, 11));
+    }
+  }
+  // ビル
+  const blds = [];
+  for (let y = 10; y < WH; y += 30) for (let x = 6; x < WW; x += 30) {
+    const w = 18 + r() * 20, h = 16 + r() * 18, bx = x + r() * 8, by = y + r() * 8;
+    if (bx + w > WW || by + h > WH) continue;
+    if (bx + w > RAIL[0] - 4 && bx < RAIL[1] + 4) continue;
+    if (inRect(bx + w / 2, by + h / 2, [50, 380, 280, 840])) continue;
+    if (inGyoen(bx, by) || inGyoen(bx + w, by + h) || inGyoen(bx, by + h)) continue;
+    if (LANDMARK_ZONES.some((z) => inRect(bx + w / 2, by + h / 2, z))) continue;
+    let ok = true; for (const [px, py] of [[bx, by], [bx + w, by], [bx, by + h], [bx + w, by + h], [bx + w / 2, by + h / 2]]) if (nearRoad(px, py, 7)) { ok = false; break; }
+    if (!ok) continue;
+    const ar = areaOf(bx, by);
+    let hgt = 8 + r() * 14;
+    if (ar === '西新宿') hgt = 26 + r() * 40;
+    if (ar === '新宿二丁目' || ar === '新大久保') hgt = 6 + r() * 10;
+    if (ar === '歌舞伎町') hgt = 10 + r() * 22;
+    blds.push({ x: bx, y: by, w, h, hgt, ar });
+  }
+  blds.sort((a, b) => (a.y + a.h) - (b.y + b.h));
+  const roofs = { '西新宿': ['#8a94a8', '#9aa4b8', '#7a8498', '#a8b0c0'], '新宿二丁目': ['#8a7a8a', '#9a8090', '#7a6a7a'], '歌舞伎町': ['#8a7880', '#9a8488', '#7a6a78'], '新大久保': ['#9a8a7a', '#8a7a70'] };
+  for (const b of blds) {
+    const pal = roofs[b.ar] || ['#7e8290', '#8a8e9a', '#727684', '#9496a0', '#868070'];
+    drawBuilding(c, b.x, b.y, b.w, b.h, b.hgt, pal[Math.floor(r() * pal.length)], r, b.ar);
+  }
+  // 都庁
+  drawBuilding(c, 340, 500, 120, 110, 30, '#a8acb8', r, '西新宿');
+  drawBuilding(c, 348, 470, 46, 40, 90, '#b8bcc8', r, '西新宿'); drawBuilding(c, 404, 470, 46, 40, 90, '#b8bcc8', r, '西新宿');
+  label(c, '東京都庁', 397, 470 - 100, 13, '#e8ecf8');
+  // 新宿駅
+  c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(676, 424, 196, 470);
+  c.fillStyle = '#8a8e9a'; roundRect(c, 670, 410, 196, 470, 10); c.fill();
+  c.fillStyle = '#9ea2ae'; for (let y = 420; y < 870; y += 34) { c.fillRect(680, y, 176, 22); }
+  c.fillStyle = '#c8ccd6'; c.fillRect(680, 410, 176, 10);
+  label(c, '新宿駅', 768, 650, 22, '#ffffff');
+  // 地下通路
+  for (const rd of ROADLINES) if (rd.under) { c.setLineDash([6, 6]); path(rd.pts); c.strokeStyle = 'rgba(255,220,120,.55)'; c.lineWidth = 6; c.stroke(); c.setLineDash([]); label(c, '地下通路', 780, 590, 10, '#ffd77a'); }
+  // 歌舞伎町のゲート
+  c.fillStyle = '#c8202a'; c.fillRect(906, 300, 4, 26); c.fillRect(940, 300, 4, 26); c.fillRect(902, 296, 46, 10);
+  label(c, '歌舞伎町一番街', 925, 292, 9, '#ffe0a0');
+  // 二丁目の虹の旗
+  const rb = ['#ff4a5a', '#ff9a3a', '#ffe14a', '#4ad07a', '#3a8dff', '#a070ff'];
+  for (const [x, y] of [[1274, 640], [1306, 680], [1274, 760], [1306, 800], [1360, 728], [1410, 724]]) { c.fillStyle = '#ccc'; c.fillRect(x, y - 14, 1.5, 16); rb.forEach((col, i) => { c.fillStyle = col; c.fillRect(x + 1.5, y - 14 + i * 1.6, 10, 1.6); }); }
+  // ネオン
+  for (let i = 0; i < 60; i++) {
+    const x = rnd(800, 1080), y = rnd(160, 350);
+    if (nearRoad(x, y, 3) || !nearRoad(x, y, 14)) continue;
+    c.fillStyle = pick(['#ff4fa3', '#2fe0d0', '#ffe14a', '#ff4a5a', '#a070ff']); c.globalAlpha = .8; c.fillRect(x, y, 3, 8); c.globalAlpha = 1;
+  }
+  for (let i = 0; i < 40; i++) {
+    const x = rnd(1200, 1500), y = rnd(580, 860);
+    if (nearRoad(x, y, 2) || !nearRoad(x, y, 12)) continue;
+    c.fillStyle = pick(['#ff4fa3', '#a070ff', '#2fe0d0']); c.globalAlpha = .75; c.fillRect(x, y, 3, 6); c.globalAlpha = 1;
+  }
+  // 地名
+  const big = [['西新宿', 470, 300], ['歌舞伎町', 1000, 140], ['新大久保', 640, 40], ['東新宿', 1460, 200], ['新宿三丁目', 1010, 470], ['新宿二丁目', 1400, 650], ['新宿御苑', 1560, 1000], ['新宿中央公園', 165, 520], ['代々木', 640, 1260], ['新宿五〜七丁目', 1330, 470]];
+  for (const [t, x, y] of big) label(c, t, x, y, 22, 'rgba(255,255,255,.55)', true);
+  const roadNames = [['靖国通り', 1210, 340], ['新宿通り', 1190, 580], ['甲州街道', 420, 905], ['明治通り', 1125, 760, -Math.PI / 2], ['大久保通り', 1000, 75], ['都庁通り', 282, 760, -Math.PI / 2]];
+  for (const [t, x, y, a] of roadNames) { c.save(); c.translate(x, y); if (a) c.rotate(a); label(c, t, 0, 0, 10, 'rgba(230,230,240,.75)'); c.restore(); }
+}
+function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function label(c, t, x, y, size, col, bold) {
+  c.font = `${bold ? '900' : '700'} ${size}px "Zen Kaku Gothic New", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.lineWidth = Math.max(2, size / 5); c.strokeStyle = 'rgba(10,12,22,.75)'; c.strokeText(t, x, y); c.fillStyle = col; c.fillText(t, x, y);
+}
+function shade(hex, f) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; r = Math.round(Math.min(255, r * f)); g = Math.round(Math.min(255, g * f)); b = Math.round(Math.min(255, b * f)); return `rgb(${r},${g},${b})`; }
+function drawBuilding(c, x, y, w, h, hgt, col, r, ar) {
+  const k = hgt * .55;           // 高さぶん上にずらして立体に見せる
+  c.fillStyle = 'rgba(0,0,0,.32)'; c.beginPath(); c.moveTo(x, y + h); c.lineTo(x + w, y + h); c.lineTo(x + w + k * .5, y + h - k * .2); c.lineTo(x + w + k * .5, y - k * .2); c.lineTo(x + w, y); c.closePath(); c.fill();
+  // 正面(南側)
+  c.fillStyle = shade(col, .62); c.fillRect(x, y + h - k, w, k);
+  // 窓
+  const night = ar === '歌舞伎町' || ar === '新宿二丁目' || ar === '新大久保';
+  for (let wy = y + h - k + 3; wy < y + h - 3; wy += 5) for (let wx = x + 2; wx < x + w - 3; wx += 4) {
+    if (r() < .45) { c.fillStyle = night ? pick(['#ffd88a', '#ffb0d8', '#a8f0ff']) : (r() < .5 ? '#ffe7a8' : '#cfe0ff'); c.globalAlpha = .55 + r() * .4; c.fillRect(wx, wy, 2, 2.4); c.globalAlpha = 1; }
+  }
+  // 屋上
+  c.fillStyle = col; c.fillRect(x, y - k, w, h);
+  c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(x, y - k, w, 1.5);
+  c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(x + w * .2, y - k + h * .25, w * .3, h * .3);
+  if (hgt > 40) { c.fillStyle = 'rgba(255,80,80,.9)'; c.fillRect(x + w / 2 - 1, y - k + 2, 2, 2); }
+}
+
+// =====================================================================
+//  コマ(人)を描く
+// =====================================================================
+function drawPerson(c, x, y, look, s, opt) {
+  const L = LOOKS[look] || LOOKS.hoso; opt = opt || {};
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(0, 0, 10, 4, 0, 0, Math.PI * 2); c.fill();
+  if (opt.ring) { c.strokeStyle = opt.ring; c.lineWidth = 2.5; c.beginPath(); c.ellipse(0, 0, 11, 4.6, 0, 0, Math.PI * 2); c.stroke(); }
+  const bob = opt.bob || 0; c.translate(0, -bob);
+  const w = 7 * L.w;
+  c.lineWidth = 1.4; c.strokeStyle = 'rgba(20,16,30,.85)';
+  // 足
+  c.fillStyle = L.dress ? L.skin : '#2a2f48';
+  if (!L.dress) { rr(c, -w * .8, -10, w * .7, 10, 2); c.fill(); c.stroke(); rr(c, w * .1, -10, w * .7, 10, 2); c.fill(); c.stroke(); }
+  else { c.fillRect(-3, -6, 2, 6); c.fillRect(1, -6, 2, 6); }
+  // 体
+  c.fillStyle = L.shirt;
+  if (L.dress) { c.beginPath(); c.moveTo(-w, -24); c.lineTo(w, -24); c.lineTo(w * 1.5, -5); c.lineTo(-w * 1.5, -5); c.closePath(); c.fill(); c.stroke(); }
+  else { rr(c, -w, -25, w * 2, 16, 5); c.fill(); c.stroke(); }
+  if (L.tie) { c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-3, -25); c.lineTo(3, -25); c.lineTo(0, -19); c.fill(); c.fillStyle = '#d0202a'; c.fillRect(-1, -22, 2, 9); }
+  // 腕
+  c.fillStyle = L.w > 1.1 || L.dress ? L.skin : L.shirt;
+  rr(c, -w - 3.5, -24, 3.5, 12, 1.7); c.fill(); c.stroke(); rr(c, w, -24, 3.5, 12, 1.7); c.fill(); c.stroke();
+  // 頭
+  c.fillStyle = L.skin; c.beginPath(); c.arc(0, -33, 8.5, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.fillStyle = L.hair;
+  c.beginPath();
+  if (L.style === 'buzz') { c.arc(0, -34, 8.6, Math.PI * 1.05, Math.PI * 1.95); c.closePath(); }
+  else if (L.style === 'short') { c.arc(0, -34, 9, Math.PI * .95, Math.PI * 2.05); c.quadraticCurveTo(4, -39, -9, -33); }
+  else if (L.style === 'bangs') { c.arc(0, -34, 9.4, Math.PI * .9, Math.PI * 2.1); c.lineTo(6, -31); c.quadraticCurveTo(0, -35, -7, -30); c.closePath(); }
+  else if (L.style === 'side') { c.arc(0, -34, 9, Math.PI * 1, Math.PI * 2); c.quadraticCurveTo(-2, -40, -9, -32); }
+  else if (L.style === 'wig') { c.arc(0, -36, 12, Math.PI * .85, Math.PI * 2.15); c.lineTo(11, -22); c.lineTo(7, -24); c.lineTo(7, -34); c.quadraticCurveTo(0, -40, -7, -34); c.lineTo(-7, -24); c.lineTo(-11, -22); c.closePath(); }
+  c.fill();
+  if (L.beard) { c.fillStyle = '#3a2414'; c.beginPath(); c.arc(0, -31, 8.2, Math.PI * .05, Math.PI * .95); c.quadraticCurveTo(0, -27, 7.8, -29); c.fill(); }
+  // 顔
+  c.fillStyle = '#1a1010'; c.beginPath(); c.arc(-3, -33, 1.1, 0, Math.PI * 2); c.arc(3, -33, 1.1, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = L.dress ? '#d01848' : '#8a3a2a'; c.lineWidth = 1.3; c.beginPath(); c.arc(0, -30.5, 2.2, .2, Math.PI - .2); c.stroke();
+  if (L.dress) { c.fillStyle = 'rgba(255,120,160,.5)'; c.beginPath(); c.arc(-5, -30.5, 1.6, 0, 7); c.arc(5, -30.5, 1.6, 0, 7); c.fill(); }
+  c.restore();
+}
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function drawAunt(c, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(0, 0, 8, 3, 0, 0, 7); c.fill();
+  c.lineWidth = 1.3; c.strokeStyle = 'rgba(20,16,30,.85)';
+  c.fillStyle = '#e85a7a'; c.beginPath(); c.moveTo(-8, -22); c.lineTo(8, -22); c.lineTo(10, -2); c.lineTo(-10, -2); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#f0c8a8'; c.beginPath(); c.arc(0, -29, 7.5, 0, 7); c.fill(); c.stroke();
+  c.fillStyle = '#8a5ab0'; for (const [dx, dy] of [[-6, -33], [0, -37], [6, -33], [-4, -38], [4, -38]]) { c.beginPath(); c.arc(dx, dy, 4, 0, 7); c.fill(); }
+  c.strokeStyle = '#3a2a1a'; c.lineWidth = 1; c.beginPath(); c.arc(-2.8, -29, 2.2, 0, 7); c.arc(2.8, -29, 2.2, 0, 7); c.stroke();
+  c.fillStyle = '#fff'; for (let i = -2; i <= 2; i++) { c.beginPath(); c.arc(i * 2.4, -21, 1.2, 0, 7); c.fill(); }
+  c.restore();
+}
+
+// =====================================================================
+//  音(BGMと効果音)
+// =====================================================================
+let AC = null, master = null, bgmGain = null, bgmOn = store.get('bgm', true), bgmTimer = 0, nextT = 0, stepI = 0, noiseB = null;
+function initAudio() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  master = AC.createGain(); master.gain.value = 0.8; master.connect(AC.destination);
+  bgmGain = AC.createGain(); bgmGain.gain.value = bgmOn ? 0.22 : 0; bgmGain.connect(master);
+  noiseB = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = noiseB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  startBgm();
+}
+const BPM = 112, STEP = 60 / BPM / 4;
+const CHORDS = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]]; // Fmaj7 Em7 Dm7 Cmaj7
+const BASS = [41, 40, 38, 36];
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+function startBgm() {
+  if (bgmTimer) return; nextT = AC.currentTime + 0.1; stepI = 0;
+  bgmTimer = setInterval(() => { while (nextT < AC.currentTime + 0.15) { schedule(stepI, nextT); nextT += STEP; stepI++; } }, 40);
+}
+function schedule(i, t) {
+  const s = i % 16, bar = Math.floor(i / 16) % 4, out = bgmGain;
+  if (s % 4 === 0) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14); g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22); o.connect(g).connect(out); o.start(t); o.stop(t + 0.25); }
+  if (s % 4 === 2) noiseHit(t, 7000, 0.05, 0.25, out);
+  if (s === 4 || s === 12) noiseHit(t, 1500, 0.12, 0.35, out, 'bandpass');
+  if ([0, 3, 6, 10, 14].includes(s)) { const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = mtof(BASS[bar] + (s === 10 ? 12 : 0)); f.type = 'lowpass'; f.frequency.value = 420; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + STEP * 1.8); o.connect(f).connect(g).connect(out); o.start(t); o.stop(t + STEP * 2); }
+  if (s === 0 || s === 8) { CHORDS[bar].forEach((m) => { const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); o.type = 'triangle'; o.frequency.value = mtof(m + 12); f.type = 'lowpass'; f.frequency.value = 1800; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + STEP * 7.5); o.connect(f).connect(g).connect(out); o.start(t); o.stop(t + STEP * 8); }); }
+  if ((s === 7 || s === 15) && Math.random() < .5) { const m = pick(CHORDS[bar]) + 24; const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = mtof(m); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3); o.connect(g).connect(out); o.start(t); o.stop(t + 0.32); }
+}
+function noiseHit(t, freq, dur, vol, out, type) { const n = AC.createBufferSource(); n.buffer = noiseB; const f = AC.createBiquadFilter(); f.type = type || 'highpass'; f.frequency.value = freq; const g = AC.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); n.connect(f).connect(g).connect(out); n.start(t); n.stop(t + dur + 0.02); }
+function tone(f, d, type, v, when) { if (!AC) return; const t = AC.currentTime + (when || 0); const o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.2, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(master); o.start(t); o.stop(t + d + 0.02); }
+const sfx = {
+  step: () => tone(660 + Math.random() * 60, 0.05, 'triangle', 0.12),
+  good: () => { tone(784, .12, 'triangle', .2); tone(1047, .16, 'triangle', .18, .08); tone(1319, .2, 'triangle', .16, .16); },
+  bad: () => { tone(330, .2, 'sawtooth', .12); tone(220, .3, 'sawtooth', .12, .12); },
+  dice: () => { if (AC) noiseHit(AC.currentTime, 2500, 0.05, 0.2, master); },
+  key: () => { [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, .25, 'sine', .18, i * .07)); },
+  fan: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .3, 'square', .07, i * .09)); },
+  coin: () => { tone(1568, .07, 'square', .07); tone(2093, .12, 'square', .07, .07); },
+  tap: () => tone(800 + Math.random() * 300, .04, 'square', .05),
+};
+function setBgm(on) { bgmOn = on; store.set('bgm', on); if (bgmGain) bgmGain.gain.setTargetAtTime(on ? 0.22 : 0, AC.currentTime, 0.1); $('#bgmT').textContent = 'BGM:' + (on ? 'オン' : 'オフ'); $('#bBgm').style.opacity = on ? 1 : .45; }
+setBgm(bgmOn);
+
+// =====================================================================
+//  セットアップ
+// =====================================================================
+const cfg = Object.assign({ keys: '3', speed: '1' }, store.get('cfg', {}));
+const SLOTS = store.get('slots', [
+  { who: 'me', name: '', look: 'hoso' }, { who: 'cpu', name: 'タクミ', look: 'gachi' }, { who: 'cpu', name: 'ルル', look: 'drag' }, { who: 'cpu', name: 'ユウ', look: 'mae' },
+]);
+function renderSlots() {
+  $('#slots').innerHTML = SLOTS.map((s, i) => `<div class="slot" data-i="${i}">
+    <canvas class="pv" width="104" height="120"></canvas>
+    <div class="r1"><button class="who ${s.who}" data-a="who">${s.who === 'me' ? 'あなた' : s.who === 'cpu' ? 'CPU' : 'なし'}</button><input maxlength="6" placeholder="${s.who === 'cpu' ? 'CPUの名前' : 'プレイヤー' + (i + 1)}" value="${esc(s.name)}" ${s.who === 'off' ? 'disabled' : ''}></div>
+    <div class="looks">${Object.entries(LOOKS).map(([k, l]) => `<button data-a="look" data-v="${k}" aria-pressed="${s.look === k}" ${s.who === 'off' ? 'disabled' : ''}>${l.n}</button>`).join('')}</div>
+  </div>`).join('');
+  document.querySelectorAll('.slot').forEach((el) => {
+    const i = +el.dataset.i, s = SLOTS[i];
+    const pc = el.querySelector('canvas').getContext('2d'); pc.clearRect(0, 0, 104, 120);
+    if (s.who !== 'off') { pc.fillStyle = PCOL[i]; pc.globalAlpha = .25; pc.beginPath(); pc.arc(52, 70, 40, 0, 7); pc.fill(); pc.globalAlpha = 1; drawPerson(pc, 52, 108, s.look, 2, { ring: PCOL[i] }); }
+    el.querySelector('input').addEventListener('input', (e) => { s.name = e.target.value; store.set('slots', SLOTS); });
+    el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.a === 'who') { s.who = s.who === 'me' ? 'cpu' : s.who === 'cpu' ? 'off' : 'me'; if (s.who === 'cpu' && !s.name) s.name = CPU_NAMES[i]; }
+      else s.look = b.dataset.v;
+      store.set('slots', SLOTS); renderSlots();
+    }));
+  });
+}
+renderSlots();
+document.querySelectorAll('.seg').forEach((seg) => {
+  const k = seg.dataset.k;
+  const sync = () => seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === cfg[k])));
+  seg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; cfg[k] = b.dataset.v; store.set('cfg', cfg); sync(); });
+  sync();
+});
+if (/\/games\//.test(location.pathname)) $('#yk-back').style.display = 'block'; else $('#ruleLink').style.display = 'none';
+$('#bgmT').addEventListener('click', () => { initAudio(); setBgm(!bgmOn); });
+
+// =====================================================================
+//  ゲームの状態
+// =====================================================================
+let G = null;
+const cpuSpeed = () => (cfg.speed === '2' ? 0.45 : 1);
+function startGame() {
+  const ps = [];
+  SLOTS.forEach((s, i) => { if (s.who !== 'off') ps.push({ i: ps.length, slot: i, name: (s.name || '').trim() || (s.who === 'cpu' ? CPU_NAMES[i] : 'プレイヤー' + (i + 1)), look: s.look, color: PCOL[i], cpu: s.who === 'cpu' }); });
+  if (ps.length < 2) { $('#err').textContent = '2人以上(CPUふくむ)で遊んでね'; return; }
+  initAudio();
+  const start = JID.S_E;
+  ps.forEach((p) => Object.assign(p, { node: start, prev: -1, trail: [start], money: 30000, keys: 0, cards: [], skip: 0, ex: 0, x: N[start].x, y: N[start].y, bob: 0 }));
+  shuffle(ps).forEach((p, i) => { p.i = i; });
+  G = { players: ps, cur: 0, round: 1, need: +cfg.keys, keysOnMap: [], goal: -1, aunt: -1, over: false, winner: null, hl: { node: -1, t: 0 }, choice: null, log: [] };
+  for (let k = 0; k < 3; k++) dropKey();
+  $('#setup').classList.remove('on'); $('#game').classList.add('on'); $('#yk-back').style.display = 'none';
+  resize(); cam.x = N[start].x; cam.y = N[start].y; cam.z = baseZoom();
+  renderBar(); run();
+}
+function dropKey(nearNode) {
+  const occupied = new Set(G.players.map((p) => p.node).concat(G.keysOnMap));
+  const cand = N.filter((n) => ['blue', 'red', 'life', 'card'].includes(n.type) && !occupied.has(n.id) && n.id !== G.goal);
+  let pool;
+  if (nearNode != null) pool = cand.filter((n) => DIST[nearNode][n.id] >= 2 && DIST[nearNode][n.id] <= 5);
+  else pool = cand.filter((n) => { const m = Math.min(...G.players.map((p) => DIST[p.node][n.id])); return m >= 5 && m <= 14; });
+  if (!pool || !pool.length) pool = cand;
+  const n = pick(pool); G.keysOnMap.push(n.id); return n.id;
+}
+
+// =====================================================================
+//  画面(カメラと描画)
+// =====================================================================
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let VW = 0, VH = 0, DPR = 1;
+const cam = { x: 900, y: 600, z: 1.2, tx: null, ty: null, tz: null, follow: true, over: false };
+function baseZoom() { return Math.max(0.9, Math.min(1.6, Math.min(VW, VH) / 330)); }
+function fitZoom() { return Math.min(VW / (WW + 40), VH / (WH + 40)); }
+function resize() { const r = $('#view').getBoundingClientRect(); VW = r.width; VH = r.height; DPR = Math.min(2, window.devicePixelRatio || 1); cv.width = VW * DPR; cv.height = VH * DPR; }
+window.addEventListener('resize', () => { if (G) resize(); });
+function clampCam() { const hw = VW / 2 / cam.z, hh = VH / 2 / cam.z; cam.x = WW < hw * 2 ? WW / 2 : Math.max(hw - 20, Math.min(WW - hw + 20, cam.x)); cam.y = WH < hh * 2 ? WH / 2 : Math.max(hh - 20, Math.min(WH - hh + 20, cam.y)); }
+const COLORS = { blue: '#3a8dff', red: '#ff4a5a', life: '#ffbe2e', card: '#3fd07a', shop: '#a070ff', cshop: '#2fd0d0', station: '#f4f6fa', drag: '#ff4fa3' };
+const ICONS = { blue: '¥', red: '−', life: '人', card: '🃏', shop: '🍸', cshop: '🛒', station: '🚉', drag: '👑' };
+function draw(dt) {
+  if (!G) return;
+  const t = performance.now() / 1000;
+  // カメラ
+  const p = G.players[G.cur];
+  if (cam.over) { cam.tz = fitZoom(); cam.tx = WW / 2; cam.ty = WH / 2; }
+  else if (cam.follow && p) { cam.tx = p.x; cam.ty = p.y - 20; cam.tz = baseZoom(); }
+  if (cam.tx != null) { const k = 1 - Math.exp(-dt * 6); cam.x += (cam.tx - cam.x) * k; cam.y += (cam.ty - cam.y) * k; cam.z += (cam.tz - cam.z) * k; }
+  clampCam();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#0e1220'; ctx.fillRect(0, 0, cv.width, cv.height);
+  const z = cam.z * DPR;
+  ctx.setTransform(z, 0, 0, z, VW * DPR / 2 - cam.x * z, VH * DPR / 2 - cam.y * z);
+  ctx.drawImage(mapCv, 0, 0, WW, WH);
+  // マス
+  const small = cam.z < 0.7;
+  for (const n of N) {
+    const col = COLORS[n.type];
+    const rad = n.type === 'station' || n.type === 'drag' ? 13 : 11;
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(n.x + 1.5, n.y + 2.5, rad, 0, 7); ctx.fill();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(n.x, n.y, rad, 0, 7); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = n.type === 'station' ? '#3a8dff' : 'rgba(255,255,255,.85)'; ctx.stroke();
+    if (n.type === 'shop' && n.owner >= 0) { ctx.lineWidth = 4; ctx.strokeStyle = G.players[n.owner].color; ctx.beginPath(); ctx.arc(n.x, n.y, rad + 3, 0, 7); ctx.stroke(); }
+    if (!small) {
+      ctx.font = `900 ${n.type === 'life' || n.type === 'blue' || n.type === 'red' ? 12 : 12}px "Zen Kaku Gothic New", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = n.type === 'station' ? '#1a2a5a' : n.type === 'life' ? '#5a3a00' : '#fff'; ctx.fillText(ICONS[n.type], n.x, n.y + 0.5);
+    }
+  }
+  // 名前(駅・お店)
+  if (cam.z > 1) for (const n of N) if (n.type === 'station' || n.type === 'shop' || n.type === 'drag') label(ctx, n.type === 'drag' ? 'ショーステージ' : n.name, n.x, n.y + 21, 9, n.type === 'shop' ? '#e8d8ff' : '#fff');
+  // 止まったマスが光る
+  if (G.hl.node >= 0 && G.hl.t > 0) {
+    const n = N[G.hl.node], a = Math.min(1, G.hl.t);
+    const pr = 16 + (Math.sin(t * 8) + 1) * 4;
+    ctx.save(); ctx.globalAlpha = a;
+    const gr = ctx.createRadialGradient(n.x, n.y, 4, n.x, n.y, 46); gr.addColorStop(0, 'rgba(255,250,200,.9)'); gr.addColorStop(1, 'rgba(255,250,200,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(n.x, n.y, 46, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#fff6b0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(n.x, n.y, pr, 0, 7); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,250,200,.18)'; ctx.fillRect(n.x - 9, n.y - 120, 18, 120);
+    ctx.restore();
+    G.hl.t -= dt * 0.35;
+  }
+  // 虹のゲート
+  if (G.goal >= 0) {
+    const n = N[G.goal], rb = ['#ff4a5a', '#ff9a3a', '#ffe14a', '#4ad07a', '#3a8dff', '#a070ff'];
+    ctx.save(); ctx.lineWidth = 4;
+    rb.forEach((c, i) => { ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(n.x, n.y + 4, 40 - i * 4, Math.PI, 0); ctx.stroke(); });
+    ctx.globalAlpha = .25 + .15 * Math.sin(t * 3); ctx.fillStyle = '#fff'; ctx.fillRect(n.x - 14, n.y - 200, 28, 200); ctx.restore();
+    label(ctx, '虹のゲート', n.x, n.y - 48, 13, '#fff', true);
+  }
+  // カギ
+  for (const id of G.keysOnMap) {
+    const n = N[id], b = Math.sin(t * 4 + id) * 3;
+    ctx.save(); ctx.globalAlpha = .22; ctx.fillStyle = '#ffe14a'; ctx.fillRect(n.x - 6, n.y - 130, 12, 130); ctx.restore();
+    drawKey(ctx, n.x, n.y - 22 + b, 1);
+  }
+  // 分かれ道の矢印
+  if (G.choice) {
+    const n = N[G.choice.node];
+    G.choice.opts.forEach((o, k) => {
+      const m = N[o.to], a = Math.atan2(m.y - n.y, m.x - n.x), d = 30 + Math.sin(t * 6) * 3;
+      const x = n.x + Math.cos(a) * d, y = n.y + Math.sin(a) * d; o.ax = x; o.ay = y;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+      ctx.fillStyle = '#ffe14a'; ctx.strokeStyle = '#1a1030'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-6, -11); ctx.lineTo(-6, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      label(ctx, o.label, x + Math.cos(a) * 18, y + Math.sin(a) * 18 - 4, 10, '#ffe14a');
+    });
+  }
+  // コマ
+  const groups = {};
+  G.players.forEach((q) => { const k = q.moving ? 'm' + q.i : q.node; (groups[k] = groups[k] || []).push(q); });
+  const order = G.players.slice().sort((a, b) => a.y - b.y);
+  for (const q of order) {
+    const grp = groups[q.moving ? 'm' + q.i : q.node], k = grp.indexOf(q), off = grp.length > 1 ? (k - (grp.length - 1) / 2) * 13 : 0;
+    const cur = q === p;
+    drawPerson(ctx, q.x + off, q.y + 4, q.look, cur ? 1.12 : 0.95, { ring: q.color, bob: q.bob });
+    if (G.aunt === q.i) drawAunt(ctx, q.x + off + 13, q.y + 6, .85);
+    if (cur && !q.moving) { ctx.fillStyle = q.color; ctx.beginPath(); const yy = q.y - 52 + Math.sin(t * 5) * 2; ctx.moveTo(q.x + off - 6, yy); ctx.lineTo(q.x + off + 6, yy); ctx.lineTo(q.x + off, yy + 8); ctx.fill(); }
+    if (q.keys > 0) for (let i = 0; i < q.keys; i++) drawKey(ctx, q.x + off - (q.keys - 1) * 4 + i * 8, q.y - 50 - (cur && !q.moving ? 10 : 0), .45);
+  }
+  if (p && p.left > 0) label(ctx, 'あと' + p.left, p.x, p.y - 58, 13, '#fff', true);
+}
+function drawKey(c, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  const gr = c.createLinearGradient(-10, -10, 10, 10); gr.addColorStop(0, '#ff6a8a'); gr.addColorStop(.35, '#ffe14a'); gr.addColorStop(.7, '#4ad07a'); gr.addColorStop(1, '#3a8dff');
+  c.fillStyle = gr; c.strokeStyle = '#2a1a10'; c.lineWidth = 1.8;
+  c.beginPath(); c.arc(0, -6, 7, 0, 7); c.fill(); c.stroke();
+  c.fillStyle = '#1a1424'; c.beginPath(); c.arc(0, -6, 2.6, 0, 7); c.fill();
+  c.fillStyle = gr; rr(c, -2, 0, 4, 16, 1); c.fill(); c.stroke(); c.fillRect(2, 9, 5, 3); c.strokeRect(2, 9, 5, 3); c.fillRect(2, 13, 4, 3); c.strokeRect(2, 13, 4, 3);
+  c.restore();
+}
+let lastT = performance.now();
+function loop(now) { const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; if ($('#game').classList.contains('on')) draw(dt); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+
+// ドラッグで地図を動かす / 矢印をタップ
+let drag = null;
+$('#view').addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.vb')) return;
+  initAudio();
+  drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false };
+});
+window.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.hypot(dx, dy) > 8) { drag.moved = true; cam.follow = false; cam.over = false; cam.tx = null; }
+  if (drag.moved) { cam.x = drag.cx - dx / cam.z; cam.y = drag.cy - dy / cam.z; }
+});
+window.addEventListener('pointerup', (e) => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.moved || !G || !G.choice) return;
+  const r = cv.getBoundingClientRect();
+  const wx = cam.x + (e.clientX - r.left - VW / 2) / cam.z, wy = cam.y + (e.clientY - r.top - VH / 2) / cam.z;
+  let best = null, bd = 30 / Math.max(.6, cam.z) + 10;
+  for (const o of G.choice.opts) { const dd = Math.hypot(o.ax - wx, o.ay - wy); if (dd < bd) { bd = dd; best = o; } }
+  if (best) G.choice.done(best.to);
+});
+$('#bMap').addEventListener('click', () => { cam.over = !cam.over; if (!cam.over) cam.follow = true; });
+$('#bMe').addEventListener('click', () => { cam.over = false; cam.follow = true; });
+$('#bBgm').addEventListener('click', () => { initAudio(); setBgm(!bgmOn); });
+$('#bMenu').addEventListener('click', async () => {
+  const v = await modal({ title: 'メニュー', img: '⚙️', text: `いまは${G.round}ターン目。カギ${G.need}本でゲートが現れます。`, btns: [{ t: 'ゲームにもどる', v: 0, pri: 1 }, { t: 'タイトルへもどる', s: 'いまのゲームはおしまい', v: 1 }] });
+  if (v === 1) location.reload();
+});
+
+// =====================================================================
+//  UIの部品
+// =====================================================================
+function renderBar() {
+  $('#pbar').innerHTML = G.players.map((p) => `<div class="pc ${p.i === G.cur ? 'cur' : ''}" style="--c:${p.color}">
+    ${G.aunt === p.i ? '<span class="aunt">👵</span>' : ''}
+    <div class="nm"><i></i>${esc(p.name)}${p.cpu ? '<span class="cpu">CPU</span>' : ''}</div>
+    <div class="st"><span class="key">🔑<b>${p.keys}</b>/${G.need}</span><span>🃏<b>${p.cards.length}</b></span></div>
+    <div class="st"><b>${yen(p.money)}</b>${p.skip ? '<span>💤</span>' : ''}${p.ex ? '<span>💔</span>' : ''}</div>
+  </div>`).join('');
+  $('#pbar').style.gridTemplateColumns = `repeat(${G.players.length},minmax(0,1fr))`;
+  const p = G.players[G.cur];
+  $('#info').innerHTML = `<b>${G.round}ターン目</b>${G.goal >= 0 ? ' 🌈ゲート出現中' : ''}<br>📍${esc(N[p.node].area)}${N[p.node].name && !N[p.node].j ? '・' + esc(N[p.node].name) : N[p.node].name ? '・' + esc(N[p.node].name) : ''}`;
+}
+function setMsg(t, sub) { $('#msg').innerHTML = esc(t) + (sub ? `<small>${esc(sub)}</small>` : ''); }
+function setActs(btns) {
+  const a = $('#acts');
+  if (!btns || !btns.length) { a.innerHTML = ''; return new Promise(() => {}); }
+  return new Promise((res) => {
+    a.innerHTML = btns.map((b, i) => `<button class="ab ${b.cls || ''}" data-i="${i}" ${b.dis ? 'disabled' : ''}>${esc(b.t)}${b.s ? `<small>${esc(b.s)}</small>` : ''}</button>`).join('');
+    a.querySelectorAll('button').forEach((el) => el.addEventListener('click', () => { initAudio(); sfx.tap(); a.innerHTML = ''; res(btns[+el.dataset.i].v); }));
+  });
+}
+function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = 'none'; }, 1800); }
+async function banner(t, sub, col) { const b = $('#banner'); b.style.setProperty('--c', col || '#ff4fa3'); b.querySelector('b').textContent = t; b.querySelector('span').textContent = sub || ''; b.querySelector('span').style.display = sub ? '' : 'none'; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); await wait(900 * cpuWait()); }
+function cpuWait() { const p = G && G.players[G.cur]; return p && p.cpu ? cpuSpeed() : 1; }
+// モーダル。cpu:true なら自動で選ぶ
+function modal(o) {
+  return new Promise((res) => {
+    const sh = $('#sheet');
+    const img = o.svg ? o.svg : `<span>${o.img || '✨'}</span>`;
+    sh.innerHTML = `<div class="mh"><div class="mimg">${img}</div><div class="mt">${o.sub ? `<small>${esc(o.sub)}</small>` : ''}${esc(o.title)}</div></div>
+      ${o.html || ''}${o.text ? `<p class="mb">${esc(o.text)}</p>` : ''}${o.fx ? `<div class="mfx ${o.fxc || ''}">${esc(o.fx)}</div>` : ''}
+      <div class="mbtns ${o.two ? 'two' : ''}">${(o.btns || [{ t: 'OK', v: 0, pri: 1 }]).map((b, i) => `<button data-i="${i}" class="${b.pri ? 'pri' : ''}" ${b.dis ? 'disabled' : ''}>${esc(b.t)}${b.s ? `<small>${esc(b.s)}</small>` : ''}</button>`).join('')}</div>
+      ${o.cpu ? `<p class="cpuNote">${esc(o.cpuName || 'CPU')}が考え中…</p>` : ''}`;
+    $('#modal').classList.add('on');
+    const btns = o.btns || [{ t: 'OK', v: 0 }];
+    let done = false;
+    const fin = (v) => { if (done) return; done = true; $('#modal').classList.remove('on'); res(v); };
+    sh.querySelectorAll('.mbtns button').forEach((el) => el.addEventListener('click', () => { if (o.cpu) return; initAudio(); sfx.tap(); fin(btns[+el.dataset.i].v); }));
+    if (o.cpu) setTimeout(() => fin(o.cpuPick !== undefined ? o.cpuPick : btns[0].v), (o.cpuMs || 1500) * cpuSpeed());
+    if (o.onShow) o.onShow(sh, fin);
+  });
+}
+function fxText(fx) {
+  const a = [];
+  if (fx.money) a.push((fx.money > 0 ? '+' : '') + yen(fx.money));
+  if (fx.mv > 0) a.push(fx.mv + 'マス進む'); if (fx.mv < 0) a.push(-fx.mv + 'マス戻る');
+  if (fx.skip) a.push('1回休み'); if (fx.card) a.push('カード' + fx.card + '枚');
+  return a.join(' / ');
+}
+
+// =====================================================================
+//  ゲームの流れ
+// =====================================================================
+async function run() {
+  await wait(300);
+  await modal({ title: '新宿へようこそ!', svg: SVG_DRAG, sub: 'マダム・ネオン', text: `私はショーステージの女王、マダム・ネオンよ。\n新宿のどこかに光る「虹のカギ」が落ちてるわ。${G.need}本集めたら、虹のゲートが現れる。カギをそろえて一番乗りした子が優勝よ!\nお店を買ったり、カードで邪魔したり、なんでもアリ。さあ、くり出しなさい!`, btns: [{ t: 'はじめる', v: 0, pri: 1 }], cpu: G.players.every((p) => p.cpu), cpuMs: 2500 });
+  while (!G.over) {
+    const p = G.players[G.cur];
+    renderBar();
+    await turn(p);
+    if (G.over) break;
+    G.cur = (G.cur + 1) % G.players.length;
+    if (G.cur === 0) { G.round++; renderBar(); await roundEnd(); }
+  }
+  await finish();
+}
+async function turn(p) {
+  cam.over = false; cam.follow = true;
+  setMsg(`${p.name}の番`);
+  await banner(`${p.name}の番`, p.cpu ? 'CPU' : '', p.color);
+  if (p.skip > 0) { p.skip--; renderBar(); setMsg(`${p.name}は1回休み…`); await modal({ title: '1回休み', img: '💤', text: `${p.name}はお休み中。`, cpu: true, cpuMs: 1100 }); return; }
+  if (G.aunt === p.i) { const stop = await auntAct(p); if (stop || G.over) return; }
+  // カードとサイコロ
+  let dice = 2, plus = 0, used = false;
+  while (true) {
+    if (p.cpu) {
+      const c = !used && cpuCard(p);
+      if (c) { used = true; const r = await useCard(p, c.card, c.target); if (r === 'end') return; if (r && r.dice) dice = r.dice; if (r && r.plus) plus += r.plus; continue; }
+      setMsg(`${p.name}がサイコロをふる…`); await wait(500 * cpuSpeed()); break;
+    }
+    const pre = p.cards.filter((k) => CARDS[k].when === 'pre');
+    setMsg(`${p.name}の番`, used ? 'カードを使ったよ。サイコロをふろう' : (pre.length ? 'カードを使ってからふることもできる' : '地図はドラッグで動かせる'));
+    const v = await setActs([{ t: `サイコロ${dice}個をふる`, s: plus ? `+${plus}` : '', cls: 'roll', v: 'roll' }, { t: `カード ${p.cards.length}`, s: used ? '使用ずみ' : '使う', cls: 'cardb', v: 'card', dis: used || !pre.length }]);
+    if (v === 'roll') break;
+    const pickC = await chooseCard(p, pre);
+    if (pickC == null) continue;
+    let target = null;
+    if (CARDS[pickC].target) { target = await chooseTarget(p, pickC); if (target == null) continue; }
+    used = true;
+    const r = await useCard(p, pickC, target);
+    if (r === 'end') return;
+    if (r && r.dice) dice = r.dice; if (r && r.plus) plus += r.plus;
+  }
+  const vals = await rollDice(dice, p.ex > 0);
+  if (p.ex > 0) { p.ex--; renderBar(); }
+  const total = vals.reduce((a, b) => a + b, 0) + plus;
+  setMsg(`${p.name}:${total}マス進む`);
+  await move(p, total);
+  if (G.over) return;
+  await land(p);
+  if (G.over) return;
+  await meet(p);
+  renderBar();
+}
+async function rollDice(n, exed) {
+  const d = $('#dice'); d.innerHTML = Array.from({ length: n }, () => `<i class="roll ${exed ? 'ex' : ''}">?</i>`).join(''); d.classList.add('on');
+  const els = d.querySelectorAll('i'); const max = exed ? 3 : 6;
+  const t0 = performance.now();
+  while (performance.now() - t0 < 700 * cpuWait()) { els.forEach((e) => { e.textContent = ri(1, max); }); sfx.dice(); await wait(70); }
+  const vals = Array.from(els, () => ri(1, max));
+  els.forEach((e, i) => { e.classList.remove('roll'); e.textContent = vals[i]; });
+  sfx.tap(); await wait(650 * cpuWait()); d.classList.remove('on');
+  return vals;
+}
+
+// ---- 移動 ----
+function tween(p, to, ms) {
+  return new Promise((res) => {
+    const a = { x: p.x, y: p.y }, b = N[to], t0 = performance.now();
+    p.moving = true;
+    const f = () => { const k = Math.min(1, (performance.now() - t0) / ms); p.x = a.x + (b.x - a.x) * k; p.y = a.y + (b.y - a.y) * k; p.bob = Math.sin(k * Math.PI) * 7; if (k < 1) requestAnimationFrame(f); else { p.bob = 0; p.moving = false; res(); } };
+    f();
+  });
+}
+function targetFor(p) {
+  if (G.goal >= 0 && p.keys >= G.need) return G.goal;
+  let best = -1, bd = 1e9; for (const k of G.keysOnMap) { const d = DIST[p.node][k]; if (d < bd) { bd = d; best = k; } }
+  return best >= 0 ? best : p.node;
+}
+function branchLabel(from, to) {
+  let prev = from, cur = to;
+  for (let i = 0; i < 20 && !N[cur].j; i++) { const nx = N[cur].adj.filter((x) => x !== prev); if (nx.length !== 1) break; prev = cur; cur = nx[0]; }
+  const n = N[cur], a = Math.atan2(N[to].y - N[from].y, N[to].x - N[from].x);
+  const ar = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'][((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8];
+  return ar + (n.j ? n.name : n.area);
+}
+async function chooseDir(p, opts) {
+  const list = opts.map((to) => ({ to, label: branchLabel(p.node, to) }));
+  if (p.cpu) {
+    const tg = targetFor(p);
+    let best = list[0].to, bd = 1e9; for (const o of list) { const d = DIST[o.to][tg] + Math.random() * .5; if (d < bd) { bd = d; best = o.to; } }
+    await wait(250 * cpuSpeed()); return best;
+  }
+  cam.follow = true; cam.over = false;
+  return new Promise((res) => {
+    G.choice = { node: p.node, opts: list, done: (to) => { G.choice = null; $('#acts').innerHTML = ''; res(to); } };
+    setMsg(`分かれ道!どっちへ行く?(あと${p.left}マス)`, '地図の矢印か、下のボタンで選んでね');
+    setActs(list.map((o) => ({ t: o.label + ' 方面', cls: 'dir', v: o.to }))).then((to) => { if (G.choice) G.choice.done(to); });
+  });
+}
+async function move(p, steps) {
+  p.left = steps;
+  for (let s = 0; s < steps; s++) {
+    let opts = N[p.node].adj.filter((x) => x !== p.prev);
+    if (!opts.length) opts = N[p.node].adj.slice();
+    let to = opts[0];
+    if (opts.length > 1) to = await chooseDir(p, opts);
+    await stepTo(p, to);
+    p.left = steps - s - 1;
+    if (await passEvents(p, p.left === 0)) return;
+  }
+  p.left = 0;
+}
+async function stepTo(p, to) {
+  p.prev = p.node; p.node = to; p.trail.push(to); if (p.trail.length > 40) p.trail.shift();
+  sfx.step(); await tween(p, to, 230 * (p.cpu ? Math.max(.6, cpuSpeed()) : 1));
+}
+async function moveBack(p, n) {
+  for (let i = 0; i < n; i++) {
+    let to;
+    if (p.trail.length >= 2) { p.trail.pop(); to = p.trail[p.trail.length - 1]; }
+    else to = pick(N[p.node].adj);
+    p.prev = -1; p.node = to; sfx.step(); await tween(p, to, 200);
+    if (await passEvents(p, false)) return;
+  }
+  p.prev = p.trail.length >= 2 ? p.trail[p.trail.length - 2] : -1;
+}
+async function moveFwd(p, n) { const save = p.left; await move(p, n); p.left = save; }
+// 通過したときのできごと(カギ・ゲート・おばさん)。ゲームが終わったら true
+async function passEvents(p, last) {
+  const ki = G.keysOnMap.indexOf(p.node);
+  if (ki >= 0) {
+    G.keysOnMap.splice(ki, 1); p.keys++; sfx.key(); renderBar();
+    G.hl = { node: p.node, t: 1.2 };
+    await modal({ title: '虹のカギをゲット!', img: '🔑', text: `${p.name}が虹のカギを拾った!(${p.keys}/${G.need}本)`, cpu: p.cpu, cpuMs: 1300, cpuName: p.name });
+    dropKey();
+    if (p.keys >= G.need && G.goal < 0) await openGate(p);
+    if (G.aunt < 0 && G.round >= 2) await auntAppear();
+  }
+  if (G.goal >= 0 && p.node === G.goal && p.keys >= G.need) { G.over = true; G.winner = p; p.left = 0; return true; }
+  // すれちがいでおばさんを押し付け
+  if (G.aunt === p.i && !last) {
+    const other = G.players.find((q) => q !== p && q.node === p.node);
+    if (other) { await handAunt(p, other, 'すれちがいざまに'); }
+  }
+  return false;
+}
+async function openGate(p) {
+  let cand = GOALS.map((k) => JID[k]).filter((id) => DIST[p.node][id] >= 9);
+  if (!cand.length) cand = GOALS.map((k) => JID[k]);
+  cand.sort((a, b) => DIST[p.node][b] - DIST[p.node][a]);
+  G.goal = pick(cand.slice(0, 3));
+  sfx.fan(); renderBar();
+  cam.over = true; await wait(600);
+  await modal({ title: '虹のゲートが現れた!', svg: SVG_DRAG, sub: 'マダム・ネオン', text: `${p.name}がカギを${G.need}本そろえたわ!\n「${N[G.goal].name || N[G.goal].area}」に虹のゲートが開いたわよ!\nカギを${G.need}本持って一番乗りした子が優勝。持ってない子は…うばっちゃいなさい!`, cpu: p.cpu, cpuMs: 2600, cpuName: p.name });
+  cam.over = false;
+}
+
+// ---- 止まったマス ----
+async function land(p) {
+  const n = N[p.node];
+  G.hl = { node: n.id, t: 1.4 };
+  renderBar();
+  await wait(250);
+  if (n.type === 'blue') {
+    const e = pick(BLUE); const v = Math.round(e[2] * rnd(.8, 1.25) / 100) * 100;
+    p.money += v; sfx.coin(); renderBar();
+    await modal({ title: e[0], img: '💰', sub: 'プラスマス', text: e[1], fx: '+' + yen(v), fxc: 'p', cpu: p.cpu, cpuMs: 1200, cpuName: p.name });
+  } else if (n.type === 'red') {
+    const e = pick(RED); sfx.bad();
+    await modal({ title: e[0], img: '😵', sub: 'マイナスマス', text: e[1], fx: fxText(e[2]), fxc: 'm', cpu: p.cpu, cpuMs: 1300, cpuName: p.name });
+    await applyFx(p, e[2]);
+  } else if (n.type === 'life') {
+    const e = pick(LIFE); const good = (e[2].money || 0) > 0 || (e[2].mv || 0) > 0 || e[2].card; good ? sfx.good() : sfx.bad();
+    await modal({ title: e[0], img: '🌈', sub: 'ゲイあるあるマス', text: e[1], fx: fxText(e[2]), fxc: good ? 'p' : 'm', cpu: p.cpu, cpuMs: 1700, cpuName: p.name });
+    await applyFx(p, e[2]);
+  } else if (n.type === 'card') {
+    const k = drawCard(); sfx.good();
+    await modal({ title: 'カードをゲット', img: CARDS[k].ic, sub: 'カードマス', text: `「${CARDS[k].n}」:${CARDS[k].d}`, cpu: p.cpu, cpuMs: 1200, cpuName: p.name });
+    await giveCard(p, k);
+  } else if (n.type === 'shop') await shopSq(p, n);
+  else if (n.type === 'cshop') await cardShop(p);
+  else if (n.type === 'station') await station(p, n);
+  else if (n.type === 'drag') await dragShow(p);
+  renderBar();
+}
+async function applyFx(p, fx) {
+  if (fx.money) { p.money += fx.money; renderBar(); }
+  if (fx.card) for (let i = 0; i < fx.card; i++) await giveCard(p, drawCard());
+  if (fx.skip) { p.skip += fx.skip; renderBar(); }
+  if (fx.mv > 0) await moveFwd(p, fx.mv);
+  if (fx.mv < 0) await moveBack(p, -fx.mv);
+}
+function drawCard() { return pick(CARD_POOL); }
+async function giveCard(p, k) {
+  if (p.cards.length < 4) { p.cards.push(k); renderBar(); return; }
+  if (p.cpu) { const i = p.cards.findIndex((c) => c === 'taxi' || c === 'edr'); p.cards.splice(i >= 0 ? i : 0, 1); p.cards.push(k); renderBar(); return; }
+  const v = await modal({ title: 'カードがいっぱい', img: '🃏', text: `持てるのは4枚まで。「${CARDS[k].n}」を入れるなら、1枚捨ててね。`, btns: p.cards.map((c, i) => ({ t: `${CARDS[c].ic} ${CARDS[c].n} を捨てる`, v: i })).concat([{ t: `「${CARDS[k].n}」をあきらめる`, v: -1 }]) });
+  if (v >= 0) { p.cards.splice(v, 1); p.cards.push(k); }
+  renderBar();
+}
+async function shopSq(p, n) {
+  if (n.owner === p.i) {
+    p.money += 1000; sfx.coin(); renderBar();
+    await modal({ title: n.name, img: '🍸', sub: 'あなたのお店', text: 'オーナーが顔を出したら、常連さんが喜んだ。', fx: '+¥1,000', fxc: 'p', cpu: p.cpu, cpuMs: 1000, cpuName: p.name });
+  } else if (n.owner >= 0) {
+    const o = G.players[n.owner], fee = Math.round(n.price * .3 / 100) * 100;
+    const pay = Math.min(fee, Math.max(0, p.money)); p.money -= fee; o.money += pay; sfx.bad(); renderBar();
+    await modal({ title: n.name, img: '🍸', sub: `${o.name}のお店`, text: `${o.name}のお店で飲んでいくことに。チャージを払った。`, fx: `-${yen(fee)} → ${o.name}`, fxc: 'm', cpu: p.cpu, cpuMs: 1300, cpuName: p.name });
+  } else {
+    const can = p.money >= n.price;
+    const cpuBuy = can && p.money - n.price >= 6000;
+    const v = await modal({ title: n.name, img: '🍸', sub: `${n.area}のお店・空き`, text: `このお店を買える。持っていると、ほかの人が止まるたびにチャージ(${yen(n.price * .3)})が入り、4ターンごとの決算で売上(${yen(n.price * .3)})も入る。同じ街のお店を全部持つと売上2倍!`, btns: [{ t: `買う(${yen(n.price)})`, v: 1, pri: 1, dis: !can }, { t: '買わない', v: 0 }], two: true, cpu: p.cpu, cpuPick: cpuBuy ? 1 : 0, cpuMs: 1400, cpuName: p.name });
+    if (v === 1) { p.money -= n.price; n.owner = p.i; sfx.fan(); renderBar(); toast(`${p.name}が「${n.name}」のオーナーに!`); }
+  }
+}
+async function cardShop(p) {
+  const offer = shuffle(Object.keys(CARDS).slice()).slice(0, 3);
+  const btns = offer.map((k) => ({ t: `${CARDS[k].ic} ${CARDS[k].n}(${yen(CARDS[k].price)})`, s: CARDS[k].d, v: k, dis: p.money < CARDS[k].price })).concat([{ t: '何も買わない', v: null }]);
+  let cpuPick = null;
+  if (p.cpu) { const pref = ['thief', 'taxi', 'dota', 'push', 'ex', 'omamori', 'edr', 'scan', 'train', 'rain']; for (const k of pref) if (offer.includes(k) && p.money - CARDS[k].price >= 3000 && p.cards.length < 4) { cpuPick = k; break; } }
+  const v = await modal({ title: 'なんでも屋', img: '🛒', sub: 'カードを1枚買える', btns, cpu: p.cpu, cpuPick, cpuMs: 1500, cpuName: p.name });
+  if (v) { p.money -= CARDS[v].price; sfx.coin(); await giveCard(p, v); }
+}
+async function station(p, n) {
+  const fare = 1000;
+  const others = STN.filter((id) => id !== n.id);
+  let cpuPick = null;
+  if (p.cpu && p.money >= fare + 2000) {
+    const tg = targetFor(p); const here = DIST[n.id][tg];
+    let best = null, bd = here - 4; for (const id of others) { if (DIST[id][tg] < bd) { bd = DIST[id][tg]; best = id; } }
+    cpuPick = best;
+  }
+  const v = await modal({ title: n.name, img: '🚉', sub: `駅マス・運賃${yen(fare)}`, text: '電車に乗って、ほかの駅へワープできる。', btns: [{ t: '乗らない', v: null }].concat(others.map((id) => ({ t: `${N[id].name}へ`, s: N[id].area, v: id, dis: p.money < fare }))), cpu: p.cpu, cpuPick, cpuMs: 1400, cpuName: p.name });
+  if (v != null) {
+    p.money -= fare; renderBar(); sfx.good();
+    await warp(p, v);
+  }
+}
+async function warp(p, id) {
+  cam.over = true; await wait(350);
+  p.node = id; p.prev = -1; p.trail = [id]; p.x = N[id].x; p.y = N[id].y;
+  await wait(450); cam.over = false; G.hl = { node: id, t: 1.2 };
+  const ki = G.keysOnMap.indexOf(id); if (ki >= 0) await passEvents(p, true);
+  renderBar();
+}
+async function dragShow(p) {
+  sfx.fan();
+  const OUT = [
+    ['ご祝儀タイム', '全員に¥3,000'], ['シャッフル!', '全員の場所をシャッフル'], ['虹の雨', 'カギがもう1本落ちる'],
+    ['ランウェイ勝負', '全員でミニゲーム'], ['お金持ちは配りなさい', '一番のお金持ちが全員に¥2,000'], ['女王のごほうび', `${p.name}にカード2枚`],
+  ];
+  const pickI = ri(0, OUT.length - 1);
+  await modal({
+    title: 'ショータイム!', svg: SVG_DRAG, sub: 'マダム・ネオンのステージ', text: 'ルーレットで今夜の演目を決めるわよ〜!',
+    html: `<div class="roul">${OUT.map((o) => `<div>${esc(o[0])}<br><small>${esc(o[1])}</small></div>`).join('')}</div>`,
+    btns: [{ t: '…', v: 0, dis: true }],
+    onShow: async (sh, fin) => {
+      const cells = sh.querySelectorAll('.roul div'); let i = 0;
+      const total = 18 + pickI;
+      for (let s = 0; s <= total; s++) { cells.forEach((c) => c.classList.remove('hi')); cells[i % cells.length].classList.add('hi'); sfx.tap(); i++; await wait(60 + s * 9); }
+      await wait(900); fin(0);
+    },
+  });
+  const [t] = OUT[pickI];
+  if (pickI === 0) { G.players.forEach((q) => { q.money += 3000; }); sfx.coin(); await say('ご祝儀タイム', '今夜は大盛り上がり!みんなにご祝儀よ♡', '全員+¥3,000', p); }
+  if (pickI === 1) {
+    const pos = shuffle(G.players.map((q) => q.node));
+    G.players.forEach((q, i) => { q.node = pos[i]; q.prev = -1; q.trail = [q.node]; q.x = N[q.node].x; q.y = N[q.node].y; });
+    await say('シャッフル!', '全員の場所を入れかえちゃった!', '', p);
+  }
+  if (pickI === 2) { const id = dropKey(p.node); G.hl = { node: id, t: 1.4 }; sfx.key(); await say('虹の雨', `「${N[id].area}」のあたりにカギが落ちたわよ!`, 'カギ+1本', p); }
+  if (pickI === 3) await minigame('runway');
+  if (pickI === 4) {
+    const rich = G.players.slice().sort((a, b) => b.money - a.money)[0];
+    G.players.forEach((q) => { if (q !== rich) { q.money += 2000; rich.money -= 2000; } });
+    await say('お金持ちは配りなさい', `一番お金持ちの${rich.name}、みんなに¥2,000ずつ配りなさい!`, '', p);
+  }
+  if (pickI === 5) { await say('女王のごほうび', `${p.name}にカードを2枚あげる♡`, 'カード2枚', p); await giveCard(p, drawCard()); await giveCard(p, drawCard()); }
+  renderBar(); void t;
+}
+async function say(title, text, fx, p) { renderBar(); await modal({ title, svg: SVG_DRAG, sub: 'マダム・ネオン', text, fx, fxc: 'p', cpu: p && p.cpu, cpuMs: 1600, cpuName: p && p.name }); }
+
+// ---- 鉢合わせバトル ----
+async function meet(p) {
+  const others = G.players.filter((q) => q !== p && q.node === p.node);
+  for (const q of others) {
+    if (G.aunt === p.i) { await handAunt(p, q, '鉢合わせついでに'); continue; }
+    const a = ri(1, 6), b = ri(1, 6);
+    const prize = q.keys > 0 ? 'カギ1本' : '¥3,000';
+    let res, fx = '';
+    if (a > b) {
+      if (hasOmamori(q)) { res = `${p.name}の勝ち…だけど${q.name}のおまもりが守った!`; }
+      else if (q.keys > 0) { q.keys--; p.keys++; res = `${p.name}の勝ち!${q.name}から虹のカギを1本うばった!`; fx = 'カギ+1'; sfx.key(); }
+      else { const v = Math.min(3000, Math.max(0, q.money)); q.money -= v; p.money += v; res = `${p.name}の勝ち!${yen(v)}をうばった!`; sfx.coin(); }
+    } else if (a < b) res = `${q.name}が逃げきった!`;
+    else res = '引き分け。おたがい笑ってごまかした。';
+    renderBar();
+    await modal({ title: '鉢合わせバトル!', img: '⚔️', sub: `${p.name} vs ${q.name}(賞品:${prize})`, text: `${p.name}🎲${a} - ${b}🎲${q.name}\n${res}`, fx, fxc: 'p', cpu: p.cpu, cpuMs: 1700, cpuName: p.name });
+    if (p.keys >= G.need && G.goal < 0) await openGate(p);
+  }
+}
+function hasOmamori(q) { const i = q.cards.indexOf('omamori'); if (i >= 0) { q.cards.splice(i, 1); renderBar(); toast(`${q.name}のおまもりが妨害を防いだ!`); return true; } return false; }
+
+// ---- おせっかいおばさん ----
+async function auntAppear() {
+  const lead = G.players.slice().sort((a, b) => b.keys - a.keys || b.money - a.money)[0];
+  G.aunt = lead.i; renderBar(); sfx.bad();
+  await modal({ title: 'おせっかいおばさん登場!', svg: SVG_AUNT, sub: '一番カギを持っている人に取り憑いた', text: `「あら${lead.name}ちゃん、いい人いないの〜?」\nおばさんは取り憑いた人の番が来るたびに、おせっかいを焼いてくる。ほかの人とすれちがうか、同じマスに止まると押し付けられるわよ。`, cpu: lead.cpu, cpuMs: 2200, cpuName: lead.name });
+}
+async function handAunt(from, to, how) {
+  if (hasOmamori(to)) return;
+  G.aunt = to.i; renderBar(); sfx.good();
+  await modal({ title: 'おばさんを押し付けた!', svg: SVG_AUNT, text: `${from.name}は${how}、おばさんを${to.name}に押し付けた!\n「あら${to.name}ちゃんも素敵ねぇ〜」`, cpu: from.cpu, cpuMs: 1500, cpuName: from.name });
+}
+async function auntAct(p) {
+  const acts = [
+    ['「いい人いないの?」', '長話につかまって、お茶代をおごらされた。', () => { p.money -= 3000; }, '-¥3,000'],
+    ['「お見合い写真もってきたわよ」', '断るのに一日かかった…', () => 'skip', '1回休み'],
+    ['「カード片付けといたわよ」', '大事なカードを勝手に捨てられた!', () => { if (p.cards.length) p.cards.splice(ri(0, p.cards.length - 1), 1); }, 'カード-1枚'],
+    ['「その鍵、危ないわよ」', 'カギを取り上げられて、近くに放られた!', () => { if (p.keys > 0) { p.keys--; dropKey(p.node); } }, 'カギが近くに落ちた'],
+    ['「ほら、親戚の集まり!」', '親戚の家まで連れていかれた。', () => 'back', '4マス戻る'],
+    ['「まあまあ、これでも食べて」', 'おばさんの差し入れはおいしかった。', () => { p.money += 1000; }, '+¥1,000'],
+  ];
+  const w = [3, 1, 2, 1, 2, 1];
+  let r = Math.random() * w.reduce((a, b) => a + b), i = 0; while (r > w[i]) { r -= w[i]; i++; }
+  if (i === 3 && p.keys === 0) i = 0;
+  const a = acts[i];
+  sfx.bad();
+  await modal({ title: a[0], svg: SVG_AUNT, sub: 'おせっかいおばさん', text: a[1], fx: a[3], fxc: i === 5 ? 'p' : 'm', cpu: p.cpu, cpuMs: 1700, cpuName: p.name });
+  const res = a[2](); renderBar();
+  if (res === 'skip') return true;
+  if (res === 'back') await moveBack(p, 4);
+  return false;
+}
+
+// ---- カード ----
+async function chooseCard(p, pre) {
+  return modal({ title: 'カードを使う', img: '🃏', text: '1ターンに1枚まで。', html: '', btns: pre.map((k) => ({ t: `${CARDS[k].ic} ${CARDS[k].n}`, s: CARDS[k].d, v: k })).concat([{ t: 'やめる', v: null }]) });
+}
+async function chooseTarget(p, k) {
+  const others = G.players.filter((q) => q !== p);
+  return modal({ title: `${CARDS[k].n}を誰に?`, img: CARDS[k].ic, btns: others.map((q) => ({ t: q.name, s: `カギ${q.keys}本・${yen(q.money)}${G.aunt === q.i ? '・おばさん付き' : ''}`, v: q.i, dis: (CARDS[k].key && q.keys === 0) || (CARDS[k].aunt && G.aunt !== p.i) })).concat([{ t: 'やめる', v: null }]) });
+}
+async function useCard(p, k, ti) {
+  const c = CARDS[k]; p.cards.splice(p.cards.indexOf(k), 1); renderBar();
+  const q = ti != null ? G.players[ti] : null;
+  await modal({ title: `${c.n}!`, img: c.ic, sub: `${p.name}がカードを使った`, text: c.d + (q ? `\n→ ${q.name}` : ''), cpu: p.cpu, cpuMs: 1300, cpuName: p.name });
+  if (k === 'taxi') return { dice: 3 };
+  if (k === 'edr') return { plus: 3 };
+  if (k === 'train') {
+    let dest;
+    if (p.cpu) { const tg = targetFor(p); dest = STN.slice().sort((a, b) => DIST[a][tg] - DIST[b][tg])[0]; }
+    else dest = await modal({ title: 'どの駅へ?', img: '🚃', btns: STN.filter((id) => id !== p.node).map((id) => ({ t: N[id].name, s: N[id].area, v: id })) });
+    await warp(p, dest); return 'end';
+  }
+  if (k === 'rain') { const id = dropKey(p.node); G.hl = { node: id, t: 1.4 }; sfx.key(); toast(`カギが「${N[id].area}」に落ちた!`); return {}; }
+  if (!q) return {};
+  if (hasOmamori(q)) return {};
+  if (k === 'dota') { q.skip++; sfx.bad(); toast(`${q.name}は次の番お休み!`); }
+  if (k === 'ex') { q.ex = 2; sfx.bad(); toast(`${q.name}は元カレのことで頭がいっぱい…`); }
+  if (k === 'scan') { const v = Math.min(5000, Math.max(0, q.money)); q.money -= v; p.money += v; sfx.coin(); toast(`${q.name}から${yen(v)}うばった!`); }
+  if (k === 'thief') { if (q.keys > 0) { q.keys--; p.keys++; sfx.key(); toast(`${q.name}のカギをうばった!`); if (p.keys >= G.need && G.goal < 0) await openGate(p); } }
+  if (k === 'push') { if (G.aunt === p.i) { G.aunt = q.i; toast(`おばさんを${q.name}に押し付けた!`); } }
+  renderBar(); return {};
+}
+function cpuCard(p) {
+  const has = (k) => p.cards.includes(k);
+  const others = G.players.filter((q) => q !== p);
+  const leader = others.slice().sort((a, b) => b.keys - a.keys || b.money - a.money)[0];
+  const tg = targetFor(p), dist = DIST[p.node][tg];
+  if (has('thief') && leader.keys > 0 && (leader.keys >= p.keys || leader.keys >= G.need - 1)) return { card: 'thief', target: leader.i };
+  if (has('push') && G.aunt === p.i) return { card: 'push', target: leader.i };
+  if (leader.keys >= G.need - 1 && leader.skip === 0) { if (has('dota')) return { card: 'dota', target: leader.i }; if (has('ex') && !leader.ex) return { card: 'ex', target: leader.i }; }
+  if (dist > 10 && has('taxi')) return { card: 'taxi' };
+  if (dist > 16 && has('train')) return { card: 'train' };
+  if (dist > 7 && dist <= 13 && has('edr') && Math.random() < .6) return { card: 'edr' };
+  if (has('scan') && Math.random() < .3) { const rich = others.slice().sort((a, b) => b.money - a.money)[0]; return { card: 'scan', target: rich.i }; }
+  if (has('rain') && dist > 8) return { card: 'rain' };
+  return null;
+}
+
+// ---- ターンの終わり(決算・ミニゲーム) ----
+async function roundEnd() {
+  if (G.round % 4 === 1 && G.round > 1) await settle();
+  if (G.round % 3 === 1 && G.round > 1) await minigame(pick(['tap', 'pour', 'runway']));
+  if (G.round > 30) { G.over = true; }
+}
+async function settle() {
+  const lines = [];
+  G.players.forEach((p) => {
+    const mine = N.filter((n) => n.type === 'shop' && n.owner === p.i);
+    if (!mine.length) return;
+    let sum = 0;
+    for (const n of mine) { const all = N.filter((m) => m.type === 'shop' && m.area === n.area); const mono = all.every((m) => m.owner === p.i); sum += Math.round(n.price * .3 * (mono ? 2 : 1)); }
+    p.money += sum; lines.push(`${p.name}:お店${mine.length}軒で ${yen(sum)}`);
+  });
+  sfx.coin(); renderBar();
+  const lead = G.players.slice().sort((a, b) => b.keys - a.keys || b.money - a.money)[0];
+  if (G.aunt >= 0 && G.aunt !== lead.i) { G.aunt = lead.i; lines.push(`\n👵おばさんは一番目立っている${lead.name}のところへ移った!`); renderBar(); }
+  await modal({ title: '決算!', img: '📈', sub: 'お店の売上が入ったわよ', text: lines.length ? lines.join('\n') : 'まだ誰もお店を持っていないみたい。', cpu: G.players.every((p) => p.cpu), cpuMs: 1800 });
+}
+async function minigame(kind) {
+  const info = {
+    tap: ['終電ダッシュ連打', '🏃', '5秒間でボタンを何回押せるか勝負!'],
+    pour: ['ぴったり瓶ビール', '🍺', '押している間ビールが注がれる。緑のゾーンでぴたっと止めて!'],
+    runway: ['ランウェイ・ストップ', '👠', '行ったり来たりする光を、真ん中でストップ!'],
+  }[kind];
+  sfx.fan();
+  await modal({ title: `ミニゲーム:${info[0]}`, img: info[1], sub: 'マダム・ネオンのお遊びタイム', svg: SVG_DRAG, text: `${info[2]}\n1位 ¥8,000+カード/2位 ¥4,000`, btns: [{ t: 'はじめる', v: 0, pri: 1 }], cpu: G.players.every((p) => p.cpu), cpuMs: 1600 });
+  const scores = [];
+  for (const p of G.players) {
+    let sc;
+    if (p.cpu) { sc = kind === 'tap' ? ri(22, 40) : ri(40, 95); await modal({ title: `${p.name}の番`, img: info[1], text: '…', fx: `${sc}点`, cpu: true, cpuMs: 900, cpuName: p.name }); }
+    else sc = await playMini(kind, p, info);
+    scores.push([p, sc]);
+  }
+  scores.sort((a, b) => b[1] - a[1]);
+  scores[0][0].money += 8000; await giveCard(scores[0][0], drawCard());
+  if (scores[1]) scores[1][0].money += 4000;
+  renderBar(); sfx.good();
+  await modal({ title: '結果発表!', img: '🏆', html: `<ol class="rank">${scores.map(([p, s], i) => `<li><i style="background:${p.color}"></i><span>${i + 1}位 ${esc(p.name)}</span><em>${s}点${i === 0 ? '・¥8,000+カード' : i === 1 ? '・¥4,000' : ''}</em></li>`).join('')}</ol>`, cpu: G.players.every((p) => p.cpu), cpuMs: 2000 });
+}
+function playMini(kind, p, info) {
+  return new Promise((res) => {
+    const sh = $('#sheet'); $('#modal').classList.add('on');
+    const head = `<div class="mh"><div class="mimg">${info[1]}</div><div class="mt"><small>${esc(info[0])}</small>${esc(p.name)}の番</div></div>`;
+    const done = (sc) => { setTimeout(() => { $('#modal').classList.remove('on'); res(sc); }, 1300); };
+    if (kind === 'tap') {
+      sh.innerHTML = head + `<div class="mini"><div class="big" id="mg1">5.0</div><button class="tap" id="mgb">スタート</button><p class="mb" id="mgc" style="text-align:center">押した回数:0</p></div>`;
+      let n = 0, on = false, t0 = 0;
+      $('#mgb').addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (!on && !t0) { on = true; t0 = performance.now(); $('#mgb').textContent = '連打!'; const iv = setInterval(() => { const left = Math.max(0, 5 - (performance.now() - t0) / 1000); $('#mg1').textContent = left.toFixed(1); if (left <= 0) { clearInterval(iv); on = false; $('#mgb').textContent = 'おしまい'; $('#mgc').textContent = `押した回数:${n} → ${n}点`; done(n); } }, 50); return; }
+        if (on) { n++; sfx.tap(); $('#mgc').textContent = `押した回数:${n}`; }
+      });
+    } else if (kind === 'pour') {
+      const tgt = ri(55, 80);
+      sh.innerHTML = head + `<div class="mini"><div class="gauge"><u style="left:${tgt - 7}%"></u><i id="mgf"></i></div><button class="tap" id="mgb">長押しで注ぐ</button><p class="mb" id="mgc" style="text-align:center">緑のゾーンの真ん中で止めて</p></div>`;
+      let lv = 0, raf = 0, holding = false, fin = false;
+      const tick = () => { if (!holding) return; lv = Math.min(100, lv + 0.9 + lv * 0.012); $('#mgf').style.width = lv + '%'; if (lv >= 100) stop(); else raf = requestAnimationFrame(tick); };
+      const stop = () => { if (fin) return; fin = true; holding = false; cancelAnimationFrame(raf); const sc = Math.max(0, Math.round(100 - Math.abs(lv - tgt) * 4)); $('#mgc').textContent = lv >= 100 ? 'あふれた〜! 0点' : `${Math.round(lv)}% → ${sc}点`; done(lv >= 100 ? 0 : sc); };
+      $('#mgb').addEventListener('pointerdown', (e) => { e.preventDefault(); if (fin) return; holding = true; tick(); });
+      $('#mgb').addEventListener('pointerup', () => { if (holding) stop(); });
+      $('#mgb').addEventListener('pointerleave', () => { if (holding) stop(); });
+    } else {
+      sh.innerHTML = head + `<div class="mini"><div class="gauge"><u style="left:43%"></u><s id="mgs" style="left:0"></s></div><button class="tap" id="mgb">ストップ!</button><p class="mb" id="mgc" style="text-align:center">真ん中(50)で止めて</p></div>`;
+      let x = 0, dir = 1, fin = false, sp = 1.6, raf = 0;
+      const tick = () => { x += dir * sp; sp += 0.01; if (x >= 100) { x = 100; dir = -1; } if (x <= 0) { x = 0; dir = 1; } $('#mgs').style.left = x + '%'; raf = requestAnimationFrame(tick); };
+      setTimeout(tick, 400);
+      $('#mgb').addEventListener('pointerdown', (e) => { e.preventDefault(); if (fin) return; fin = true; cancelAnimationFrame(raf); const sc = Math.max(0, Math.round(100 - Math.abs(x - 50) * 2.4)); $('#mgc').textContent = `${Math.round(x)} → ${sc}点`; sfx.tap(); done(sc); });
+    }
+  });
+}
+
+// ---- おしまい ----
+async function finish() {
+  const w = G.winner;
+  const rank = G.players.slice().sort((a, b) => (b === w) - (a === w) || b.keys - a.keys || b.money - a.money);
+  sfx.fan(); cam.over = false; cam.follow = true;
+  if (w) { G.cur = w.i; G.hl = { node: w.node, t: 3 }; await banner('ゴール!', `${w.name}の優勝`, w.color); }
+  const html = `<ol class="rank">${rank.map((p, i) => `<li><i style="background:${p.color}"></i><span>${i + 1}位 ${esc(p.name)}</span><em>🔑${p.keys}・${yen(p.money)}・お店${N.filter((n) => n.owner === p.i).length}軒</em></li>`).join('')}</ol>`;
+  const v = await modal({ title: w ? `${w.name}の優勝!` : '時間切れ!', svg: SVG_DRAG, sub: 'マダム・ネオン', text: w ? `虹のゲートに一番乗りしたのは${w.name}!\n今夜の新宿の主役はあなたよ♡` : 'カギの本数とお金で順位を決めたわ。', html, btns: [{ t: 'もう一度遊ぶ', v: 1, pri: 1 }, { t: '結果をシェア', v: 2 }, { t: 'タイトルへ', v: 3 }] });
+  if (v === 2) {
+    const text = `新宿ゲイライフ双六で${w ? w.name + 'が虹のゲートに一番乗り!' : '遊んだ!'}(${G.round}ターン)🌈`;
+    try { if (navigator.share) await navigator.share({ title: '新宿ゲイライフ双六', text, url: location.href.split('#')[0] }); else { await navigator.clipboard.writeText(text + ' ' + location.href.split('#')[0]); toast('コピーしました'); } } catch (e) {}
+    return finish();
+  }
+  if (v === 1) { N.forEach((n) => { if (n.type === 'shop') n.owner = -1; }); startGame(); return; }
+  location.reload();
+}
+
+$('#startBtn').addEventListener('click', startGame);
+drawMap();
+document.fonts && document.fonts.ready.then(() => drawMap());
+window.__G = () => G; window.__N = N; // 確認用
+})();
+</script>
+</body>
+</html>
