@@ -63,6 +63,7 @@ const EVENTS = {
   full: { name: 'ホテル全館満室', icon: '🏨', dur: 18, desc: 'しばらくホテルと休憩所に入れない' },
   rain: { name: 'ゲリラ豪雨', icon: '☔', dur: 22, desc: '視界が悪くなり、雨で酔いが少しさめる' },
   santa: { name: 'サンタのプレゼント', icon: '🎅', dur: 16, desc: '新宿御苑の大芝生にプレゼントが落ちてきた!' },
+  last: { name: '終電到着', icon: '🚃', dur: 18, desc: '新宿駅のホームに終電が来た!ホームにいる間は酔いがさめていく' },
 };
 const EVENT_IDS = Object.keys(EVENTS);
 

@@ -18,7 +18,10 @@ const ZR = [
   { c: 36, w: 6, sw: 0 },
   { c: 78, w: 20, sw: 4, name: '新宿通り', art: true },
 ];
-const BOUND = { x0: -70, x1: 58, z0: -91, z1: 88 }; // 街を作り終えたら新宿御苑まで広げる(z1=230)
+const BOUND = { x0: -70, x1: 58, z0: -91, z1: 88 }; // 街を作り終えたら新宿御苑(z1=230)と新宿駅(x0=-153)まで広げる
+// 新宿駅(御苑大通りの西):東口ロータリー → 駅舎(1階コンコース・2階ホーム)。ホームから業者用の通路が裏路地へ
+const ROT = { x0: -112, x1: -70, z0: -34, z1: 34 };
+const ALLEY = { x0: -92, x1: -70, z0: 57.5, z1: 60.5 };
 const TOWER_MAT = new THREE.MeshBasicMaterial({ color: 0x141020, fog: false });
 const BLOCKS = [];
 for (let i = 0; i < XR.length - 1; i++) for (let j = 0; j < ZR.length - 1; j++) {
@@ -551,7 +554,7 @@ for (const b of BLOCKS) {
   if (r.x1 - r.x0 > b.x1 - b.x0 || r.z1 - r.z0 > b.z1 - b.z0) addSidewalk(r.x0, r.x1, r.z0, r.z1);
 }
 // 外側の歩道(エリアの外まで続いて見える)
-addSidewalk(-70, -66, -250, 88, false); addVol(-70, -66, BOUND.z0, BOUND.z1, SW_H, 0, 'sw');
+addSidewalk(-70, -66, -250, -14, false); addSidewalk(-70, -66, 14, 88, false); addVol(-70, -66, BOUND.z0, -14, SW_H, 0, 'sw'); addVol(-70, -66, 14, BOUND.z1, SW_H, 0, 'sw');
 addSidewalk(-54, -50, -250, -91, false);
 addSidewalk(-250, -70, -91, -87, false); addSidewalk(-50, 250, -91, -87, false); addVol(-70, 58, -91, -87, SW_H, 0, 'sw');
 addSidewalk(-250, -70, 84, 88, false); addSidewalk(-50, 250, 84, 88, false); addVol(-70, 58, 84, 88, SW_H, 0, 'sw');
@@ -638,12 +641,14 @@ function bandRects(x0, x1, z0, z1, splitAlong, cuts) {
   for (const [a, b] of cuts) segs = segs.flatMap(([s, e]) => (b <= s || a >= e ? [[s, e]] : [[s, a], [b, e]].filter(([p, q]) => q - p > 3)));
   for (const [s, e] of segs) SOLIDS.push(splitAlong === 'z' ? { x0, x1, z0: s, z1: e, band: true } : { x0: s, x1: e, z0, z1, band: true });
 }
-bandRects(-86, -70, -107, 104, 'z', CORR_Z);
+bandRects(-86, -70, -107, 104, 'z', CORR_Z.concat([[ROT.z0, ROT.z1], [ALLEY.z0, ALLEY.z1]]));
+// ロータリーを囲むビル(北側・南側。南側の間に業者用の路地)
+SOLIDS.push({ x0: -112, x1: -86, z0: -46, z1: ROT.z0, band: true }, { x0: -112, x1: -86, z0: ROT.z1, z1: ALLEY.z0, band: true }, { x0: -112, x1: -86, z0: ALLEY.z1, z1: 68, band: true });
 bandRects(58, 74, -107, 104, 'z', CORR_Z.concat(CORR_ZE));
 bandRects(-70, 58, -107, -91, 'x', CORR_X);
 bandRects(-70, 58, 88, 104, 'x', [[-44, -36], [24, 32]]); // 新宿御苑の門
 const inSolid = (x, z) => SOLIDS.some((r) => inRect(x, z, r));
-const faceVisible = (x, z) => !inSolid(x, z) && x > BOUND.x0 - 0.5 && x < BOUND.x1 + 0.5 && z > BOUND.z0 - 0.5 && z < BOUND.z1 + 0.5 && z < 103;
+const faceVisible = (x, z) => !inSolid(x, z) && ((x > BOUND.x0 - 0.5 && x < BOUND.x1 + 0.5 && z > BOUND.z0 - 0.5 && z < BOUND.z1 + 0.5 && z < 103) || inRect(x, z, ROT) || inRect(x, z, ALLEY));
 
 const LOTS = [];
 const CORNER_SIGN = canvasTex(512, 96, (g) => { g.fillStyle = '#10202e'; g.fillRect(0, 0, 512, 96); g.strokeStyle = '#5ff0ff'; g.lineWidth = 5; g.strokeRect(5, 5, 502, 86); g.fillStyle = '#e8fbff'; g.textAlign = 'center'; g.textBaseline = 'middle'; glowText(g, '#5ff0ff', 12, () => fitText(g, '二丁目スカイウォーク', 256, 50, 470, 46, FONT, '900')); });
@@ -814,6 +819,7 @@ for (const lot of LOTS) for (const f of lot.faces) {
     if (cx > -90 && cx < 78 && cz > -111 && cz < 262) continue;
     if (cz > 100 && (cx > -100 && cx < 88)) continue;
     if (inCorr(cx, cz, 9)) continue;
+    if ((cx > -194 && cx < -104) || (cx > -112 && cx < -84 && cz > -60 && cz < 76)) continue; // 新宿駅の線路とロータリー
     const fi = (srand() * 5) | 0, h = srnd(18, 64), w = srnd(10, 14), d = srnd(10, 14);
     const g = new THREE.BoxGeometry(w, h, d); const uv = g.attributes.uv, pos = g.attributes.position;
     for (let i = 0; i < uv.count; i++) { const face = (i / 4) | 0; const u = face <= 1 ? (pos.getZ(i) + d / 2) / TILE_W : (pos.getX(i) + w / 2) / TILE_W; uv.setXY(i, u, (pos.getY(i) + h / 2 - SHOP_H) / TILE_H); }
@@ -952,11 +958,11 @@ function utilityPole(x, z) {
   for (const s of [-1, 1]) {
     const cx = zr0.c + s * (zr0.w / 2 - zr0.sw);
     for (let z = BOUND.z0 + 2; z < BOUND.z1 - 2; z += 1.6) {
-      if (gaps(z, ZR) || gaps(z + 1.6, ZR)) continue;
+      if (gaps(z, ZR) || gaps(z + 1.6, ZR) || (s < 0 && z + 1.6 > ROT.z0 + 3 && z < ROT.z1 - 3) || (s < 0 && z + 1.6 > ALLEY.z0 - 0.5 && z < ALLEY.z1 + 0.5)) continue;
       addVol(cx - 0.08 + s * 0.3, cx + 0.08 + s * 0.3, z, z + 1.6, 0.9, 0, 'rail');
       box('props', 0.06, 0.25, 1.6, cx + s * 0.3, 0.7, z + 0.8, 0xe8e8e8); cyl('props', 0.05, 0.05, 0.9, cx + s * 0.3, 0.45, z, 0xcccccc, 6);
     }
-    for (let z = BOUND.z0 + 8; z < BOUND.z1; z += 16) if (!gaps(z, ZR)) streetLamp(cx + s * 0.6, z, [-s, 0]);
+    for (let z = BOUND.z0 + 8; z < BOUND.z1; z += 16) if (!gaps(z, ZR) && !(s < 0 && Math.abs(z) < 16)) streetLamp(cx + s * 0.6, z, [-s, 0]);
   }
 }
 // 二丁目大通りの街灯と車線
@@ -1072,6 +1078,7 @@ const CARS = [
   ['sedan', -22, 74.8, 0], ['taxi', 12, 81.2, 0], ['truck', 40, 74.8, 0],
   ['sedan', -56.3, -48, 1], ['taxi', -63.7, 12, 1], ['van', -56.3, 50, 1],
   ['truck', 1.7, 22, 1], ['taxi', 55.6, -20, 1], ['sedan', -14, 37.6, 0],
+  ['taxi', -101, -28, 0], ['taxi', -95, -28, 0], ['taxi', -89, -28, 0], ['bus', -88, 28.5, 0], ['taxi', -78.5, -8, 1],
 ];
 {
   for (const [type, x, z, rot] of CARS) {

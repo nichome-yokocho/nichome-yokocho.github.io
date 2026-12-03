@@ -87,6 +87,15 @@ function nearestNode(p) {
   for (const [n] of cands.slice(0, 8)) if (losNav(p, n)) return n;
   return (cands[0] || [NODES[0]])[0];
 }
+// 途中の床の高さが同じか(階段の穴や段差を飛ばして近道しないように)
+function flatTo(a, b) {
+  const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz), n = Math.max(2, Math.ceil(L / 0.7)), px = L ? -dz / L * 0.45 : 0, pz = L ? dx / L * 0.45 : 0, y = b.y || 0;
+  for (let k = 1; k < n; k++) {
+    const t = k / n, x = a.x + dx * t, z = a.z + dz * t;
+    for (const s of [0, 1, -1]) if (Math.abs(surfaceAt(x + px * s, z + pz * s, y + 0.5) - y) > 0.45) return false;
+  }
+  return true;
+}
 function findPath(from, to) {
   const s = nearestNode(from), g = nearestNode(to);
   const dist = new Map([[s, 0]]), prev = new Map(), open = [s], done = new Set();
@@ -112,7 +121,9 @@ const CARRIAGES = [];
 for (const r of XR) CARRIAGES.push({ x0: r.c - r.w / 2 + r.sw + 0.8, x1: r.c + r.w / 2 - r.sw - 0.8, z0: BOUND.z0 + 3, z1: 85 });
 for (const r of ZR) CARRIAGES.push({ x0: BOUND.x0 + 3, x1: BOUND.x1 - 3, z0: r.c - r.w / 2 + r.sw + 0.8, z1: r.c + r.w / 2 - r.sw - 0.8 });
 function randomRoadPoint() {
-  if (Math.random() < 0.38) return parkPoint();
+  const r0 = Math.random();
+  if (r0 < 0.16) return stationPoint();
+  if (r0 < 0.48) return parkPoint();
   if (Math.random() < 0.1) { const k = Math.random(); return k < 0.33 ? { x: -14, z: rand(-84, -76), y: BRIDGE.top } : k < 0.66 ? { x: rand(9, 14), z: rand(25, 28), y: PLAZA.h } : (() => { const w = SKYWALKS[(Math.random() * 4) | 0]; return { x: (w.x0 + w.x1) / 2, z: (w.z0 + w.z1) / 2, y: 4.6 }; })(); }
   for (let k = 0; k < 60; k++) {
     const r = CARRIAGES[(Math.random() * CARRIAGES.length) | 0];

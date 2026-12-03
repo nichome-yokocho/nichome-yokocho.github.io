@@ -187,8 +187,16 @@ function applyFx(ev) {
 // ---------------------------------------------------------------------
 //  試合の開始・終了
 // ---------------------------------------------------------------------
-const SPAWNS = [{ x: 0, z: 58, yaw: Math.PI }, { x: 0, z: -58, yaw: 0 }, { x: -60, z: -20, yaw: Math.PI / 2 }, { x: 54, z: 15, yaw: -Math.PI / 2 },
-  { x: -40, z: 150, yaw: Math.PI / 2 }, { x: 30, z: 150, yaw: Math.PI }, { x: -30, z: 214, yaw: Math.PI }, { x: 41, z: 200, yaw: Math.PI }];
+// 最初の4か所(ビル2・御苑1・新宿駅1)は人間に毎回ランダムで割り当てる。残りとCPU用の4か所はCPUへ
+const SPAWNS = [{ x: 0, z: -58, yaw: 0 }, { x: 0, z: 58, yaw: Math.PI }, { x: -40, z: 150, yaw: Math.PI / 2 }, { x: -120, z: 0, yaw: Math.PI / 2 },
+  { x: -60, z: -20, yaw: Math.PI / 2 }, { x: 54, z: 15, yaw: -Math.PI / 2 }, { x: 30, z: 150, yaw: Math.PI }, { x: 41, z: 200, yaw: Math.PI }];
+const shuffled = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function spawnOrder(slots) {
+  const main = shuffled([0, 1, 2, 3]), extra = shuffled([4, 5, 6, 7]);
+  const hum = slots.filter((s) => s.human).length, rest = shuffled(main.slice(hum).concat(extra));
+  let h = 0, c = 0;
+  return slots.map((s) => (s.human ? main[h++] : rest[c++]));
+}
 const MAX_FIGHTERS = 8, MAX_HUMANS = 4;
 function clearMatch() {
   for (const f of G.fighters) f.dispose();
@@ -209,7 +217,8 @@ function resetCommon(myIdx) {
 function buildFighters(slots) {
   slots.forEach((s, i) => {
     const f = new Fighter(lookDef(s.look, i, s.name), i, s.ctrl, s.human, s.name);
-    f.pos.x = SPAWNS[i].x; f.pos.z = SPAWNS[i].z; f.pos.y = surfaceAt(f.pos.x, f.pos.z, 0.5); f.yaw = SPAWNS[i].yaw;
+    const sp = SPAWNS[s.sp ?? i] || SPAWNS[i];
+    f.pos.x = sp.x; f.pos.z = sp.z; f.pos.y = surfaceAt(f.pos.x, f.pos.z, 0.5); f.yaw = sp.yaw;
     if (f.ai) f.ai.lastPos = { x: f.pos.x, z: f.pos.z };
     G.fighters.push(f);
   });
@@ -232,14 +241,17 @@ function startMatch() {
   guests.forEach((g, k) => { g.slot = k + 1; g.inGame = true; slots.push({ name: g.name, look: g.look, human: true, ctrl: 'remote' }); });
   if (NET.role === 'host') for (const g of NET.guests.values()) if (!guests.includes(g)) { g.slot = -1; g.inGame = false; }
   for (let k = 0; slots.length < MAX_FIGHTERS; k++) { const [look, name] = CPU_ROSTER[k % CPU_ROSTER.length]; slots.push({ name, look, human: false, ctrl: 'cpu' }); }
+  spawnOrder(slots).forEach((sp, i) => { slots[i].sp = sp; });
   buildFighters(slots);
   for (const g of guests) { g.fighter = G.fighters[g.slot]; }
   const startSpots = [{ x: 0, z: 40 }, { x: 0, z: -44 }, { x: -60, z: 6 }, { x: 54, z: -30 }, { x: 0, z: -2 }, { x: -28, z: 20 }, { x: 28, z: -20 }, { x: -14, z: -80, y: BRIDGE.top }, { x: 12, z: 8.5, y: PLAZA.h },
-    { x: -30, z: 145 }, { x: 22, z: 196, y: 0.3 }, { x: 46, z: 184, y: 3.5 }, { x: 22, z: 130 }, { x: -30, z: 200 }, { x: -64, z: 150 }, { x: 54, z: 214 }];
-  const startTypes = ['highball', 'highball', 'champagne', 'champagne', 'water', 'ukon', 'highball', 'rocket', 'tequila', 'rocket', 'tequila', 'rocket', 'champagne', 'highball', 'water', 'ukon'];
+    { x: -30, z: 145 }, { x: 22, z: 196, y: 0.3 }, { x: 46, z: 184, y: 3.5 }, { x: 22, z: 130 }, { x: -30, z: 200 }, { x: -64, z: 150 }, { x: 54, z: 214 },
+    { x: -133.5, z: -40, y: ST_F2 }, { x: -133.5, z: 40, y: ST_F2 }, { x: -115, z: -12 }, { x: -140, z: 0 }, { x: -90, z: -24 }];
+  const startTypes = ['highball', 'highball', 'champagne', 'champagne', 'water', 'ukon', 'highball', 'rocket', 'tequila', 'rocket', 'tequila', 'rocket', 'champagne', 'highball', 'water', 'ukon',
+    'rocket', 'chamisul', 'highball', 'water', 'champagne'];
   startSpots.forEach((s, i) => spawnItem(startTypes[i], s));
   if (NET.role === 'host') {
-    const pub = slots.map((s) => ({ name: s.name, human: s.human, look: s.look }));
+    const pub = slots.map((s) => ({ name: s.name, human: s.human, look: s.look, sp: s.sp }));
     for (const g of guests) sendTo(g, { t: 'start', idx: g.slot, slots: pub, diff: G.diff });
     for (const g of NET.guests.values()) if (!guests.includes(g)) sendTo(g, { t: 'busy' });
   }
@@ -248,7 +260,7 @@ function startMatch() {
 function startMatchGuest(msg) {
   audioInit();
   resetCommon(msg.idx | 0);
-  const slots = (msg.slots || []).slice(0, MAX_FIGHTERS).map((s, i) => ({ name: cleanName(s.name) || 'CPU', look: LOOKS[s.look] ? s.look : 'normal', human: !!s.human, ctrl: 'net' }));
+  const slots = (msg.slots || []).slice(0, MAX_FIGHTERS).map((s, i) => ({ name: cleanName(s.name) || 'CPU', look: LOOKS[s.look] ? s.look : 'normal', human: !!s.human, ctrl: 'net', sp: (s.sp | 0) >= 0 && (s.sp | 0) < SPAWNS.length ? s.sp | 0 : i }));
   while (slots.length < MAX_FIGHTERS) slots.push({ name: 'CPU', look: 'normal', human: false, ctrl: 'net' });
   buildFighters(slots);
   enterPlayScreen();
@@ -450,6 +462,7 @@ function startEvent() {
   if (id === 'full') for (const h of HOTELS) h.closed = Math.max(h.closed, EVENTS.full.dur);
   if (id === 'king') { const c = G.fighters.filter(targetable).sort((a, b) => a.drunk - b.drunk)[0]; G.event.king = c ? c.idx : -1; }
   if (id === 'santa') for (let k = 0; k < 7; k++) spawnItem('present', lawnPoint());
+  if (id === 'last') for (let k = 0; k < 3; k++) spawnItem(weightedItem(), { x: rand(-139, -133), z: rand(-50, 50), y: ST_F2 });
 }
 function endEvent() {
   const e = G.event;
@@ -696,12 +709,16 @@ function updateAI(f, dt) {
       const d = Math.hypot(h.zx - f.pos.x, h.zz - f.pos.z), score = d / (f.drunk > 75 ? 5 : 3.5);
       if (score < gd && d < 70) { gd = score; goal = { x: h.zx, z: h.zz, y: h.zy }; gt = 'hotel'; }
     }
+    if (G.event.id === 'last' && f.drunk > 30 && !onPlatform(f.pos)) {
+      const n = NODES.special.platform[(f.idx + 1) % 3], d = Math.hypot(n.x - f.pos.x, n.z - f.pos.z), score = d / 3.5;
+      if (score < gd && d < 90) { gd = score; goal = { x: n.x, z: n.z, y: n.y }; gt = 'hotel'; }
+    }
     if (!goal) {
       const recent = ai.seen && G.t - ai.seen.t < 8 ? ai.seen : null;
       const king = kingIdx >= 0 && G.fighters[kingIdx] && G.fighters[kingIdx].alive && kingIdx !== f.idx ? G.fighters[kingIdx] : null;
       if (king) { goal = { x: king.pos.x, z: king.pos.z, y: king.pos.y }; gt = 'hunt'; }
       else if (recent && Math.random() < 0.8) { goal = { x: recent.x, z: recent.z, y: recent.y }; gt = 'hunt'; }
-      else if (Math.random() < 0.3) { const sp = NODES.special.park.concat([NODES.special.deck, NODES.special.plaza]); const n = sp[(Math.random() * sp.length) | 0]; goal = { x: n.x, z: n.z, y: n.y }; gt = 'wander'; }
+      else if (Math.random() < 0.3) { const sp = NODES.special.park.concat([NODES.special.deck, NODES.special.plaza], NODES.special.station); const n = sp[(Math.random() * sp.length) | 0]; goal = { x: n.x, z: n.z, y: n.y }; gt = 'wander'; }
       else if (Math.random() < 0.3) {
         // 相手がいそうな方へ(だいたいの方向だけ)
         let ne = null, nd = 1e9;
@@ -741,7 +758,7 @@ function updateAI(f, dt) {
     }
     f.yaw = lerpAngle(f.yaw, Math.atan2(dx, dz), dt * 10);
   } else if (ai.path.length) {
-    while (ai.path.length > 1 && Math.abs(ai.path[1].y - f.pos.y) < 0.8 && Math.abs(ai.path[0].y - f.pos.y) < 0.8 && losNav(f.pos, ai.path[1])) ai.path.shift();
+    while (ai.path.length > 1 && Math.abs(ai.path[1].y - f.pos.y) < 0.8 && Math.abs(ai.path[0].y - f.pos.y) < 0.8 && losNav(f.pos, ai.path[1]) && flatTo(f.pos, ai.path[1])) ai.path.shift();
     const p = ai.path[0];
     const dx = p.x - f.pos.x, dz = p.z - f.pos.z, d = Math.hypot(dx, dz);
     if (d < (ai.path.length === 1 && ai.goalType === 'hotel' ? 0.3 : 0.9) && Math.abs(p.y - f.pos.y) < 1.2) ai.path.shift();
@@ -786,6 +803,7 @@ function updateLogic(f, dt, localCmd) {
   }
   if (G.lastOrder) f.drunk += dt * 0.9;
   else if (G.t - f.lastHit > 3) f.drunk = Math.max(0, f.drunk - dt * (G.event.id === 'rain' ? 3.6 : 2.2));
+  if (G.event.id === 'last' && onPlatform(f.pos)) f.drunk = Math.max(0, f.drunk - dt * 3.2);
   if (f.drunk >= 100) { knockOut(f); return; }
   if (G.countdown > 0) { f.vel.x = f.vel.z = 0; }
   else if (f.ctrl === 'local') updateHuman(f, dt, localCmd);
@@ -1223,7 +1241,7 @@ function camFocus() {
   return G.fighters.filter((f) => f.alive).sort((a, b) => a.drunk - b.drunk)[0] || G.me;
 }
 const camTmp = new THREE.Vector3();
-const CAM_SOLID = new Set(['bldg', 'deck', 'stair', 'plaza', 'pillar', 'hill', 'island']);
+const CAM_SOLID = new Set(['bldg', 'deck', 'stair', 'plaza', 'pillar', 'hill', 'island', 'ceil']);
 function camBlocked(x, y, z) {
   for (const [ox, oz] of [[0, 0], [0.32, 0], [-0.32, 0], [0, 0.32], [0, -0.32]]) {
     const xx = x + ox, zz = z + oz;
@@ -1290,6 +1308,13 @@ function drawRadar() {
     poly(PARK, 'rgba(70,120,60,.9)'); poly({ x0: 6, x1: 57, z0: 112, z1: 172 }, 'rgba(40,80,40,.95)');
     for (const r of [...POND_A, ...POND_B]) poly(r, 'rgba(80,150,220,.95)');
     for (const r of [GREENHOUSE, RESTHOUSE, ...HEDGE_AREAS]) poly(r, 'rgba(120,96,170,.7)');
+  }
+  // 新宿駅(壁・柱・ホーム)
+  if (me.pos.x < -40) {
+    poly(ROT, 'rgba(60,56,76,.9)');
+    for (const r of ST_RADAR) poly(r, 'rgba(120,96,170,.9)');
+    poly(ST_PLAT, me.pos.y > ST_F2 - 1 ? 'rgba(120,170,255,.8)' : 'rgba(120,170,255,.35)');
+    for (const S of ST_STAIRS) poly(S, 'rgba(240,200,60,.7)');
   }
   // 歩道橋と広場
   rctx.fillStyle = 'rgba(120,170,255,.8)';
@@ -1474,6 +1499,7 @@ addEventListener('resize', resize); resize();
 
 function step(dt) {
   if (G.mode === 'play' && G.fighters.length) {
+    updateTrains(dt, G.t, G.event);
     if (NET.role === 'guest') guestStep(dt);
     else { const cmd = buildLocalCmd(dt); hostStep(dt, cmd); if (NET.role === 'host') hostBroadcast(dt); }
     for (const f of G.fighters) updateVisual(f, dt);
@@ -1489,7 +1515,7 @@ function step(dt) {
     const z = 50 - ((titleT * 3) % 90);
     camera.position.set(Math.sin(titleT * 0.3) * 1.2, 3.0, z);
     camera.lookAt(Math.sin(titleT * 0.2) * 3, 4.5, z - 12);
-    updateHotelVisuals(titleT);
+    updateHotelVisuals(titleT); updateTrains(dt, null, null);
     updateFx(dt); applyEnv(G.clock, dt); BGM.mode = 'title';
   }
   if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) $('banner').classList.remove('on'); }
@@ -1504,7 +1530,7 @@ requestAnimationFrame(loop);
 setInterval(() => {
   if (NET.role === 'host' && G.mode === 'play' && document.hidden) { const cmd = buildLocalCmd(0.05); hostStep(0.05, cmd); hostBroadcast(0.05); }
 }, 50);
-Object.assign(G, { step, render: () => renderer.render(scene, camera), input, startMatch, NET, HOTELS, renderer, camera, computeAim });
+Object.assign(G, { step, render: () => renderer.render(scene, camera), input, startMatch, NET, HOTELS, renderer, camera, computeAim, findPath, nearestNode, surfaceAt });
 
 // ---------------------------------------------------------------------
 //  画面のボタン
