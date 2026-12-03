@@ -66,26 +66,49 @@ const SCENES = {
     txt('VS', 160, 150, 22, '#ffe14a', 'Dela Gothic One', '#1a1030');
   },
   shuuden() {
-    seed = 21; sky(['#0a0a2a', '#141444', '#20205a', '#2e2a6a', '#4a2a6a']); stars(70, 90); moon(48, 26, 12, '#fff4d8'); moon(53, 22, 10, '#141444');
-    // 遠くのビル
-    for (let i = 0; i < 22; i++) building(i * 15, 70 + rnd() * 40, 14, 120, pick(['#1a1840', '#201d4a']), '#ffd890', .3);
-    // 駅舎
-    building(210, 68, 110, 80, '#d8d4c8', '#7ad0ff', .9); R(210, 64, 110, 6, '#8a8a9a'); R(232, 76, 66, 14, '#1a3a8a'); txt('新宿駅', 265, 83.5, 11, '#fff');
-    // 時計
-    R(250, 96, 30, 14, '#1a1030'); R(251, 97, 28, 12, '#000'); txt('23:59', 265, 103.5, 9, '#ff5a5a');
-    glow(265, 120, 60, '#7ad0ff', .25);
-    // 道
-    R(0, 148, BW, 32, '#2a2846'); for (let i = 0; i < BW; i += 20) R(i, 162, 10, 2, '#e8e4d0');
-    R(0, 146, BW, 2, '#5a5878');
-    // 追いかける人たち
-    guy('npc1', 'walk1', 40, 160, 1); guy('npc3', 'walk2', 22, 164, 1); guy('aunt', 'walk1', 62, 166, 1);
-    bubble(6, 116, 46, 11, 'もう一軒!'); bubble(48, 130, 40, 11, 'お兄さん!');
-    // 主人公
-    for (let i = 0; i < 14; i++) R(70 + rnd() * 40, 120 + i * 3.4, 8 + rnd() * 18, 1, '#cfd4ff');
-    shadow(150, 178, 30);
-    guy('hoso', 'walk1', 150, 172, 2.2);
-    // ハートマーク・汗
-    R(178, 92, 2, 3, '#9af0ff'); R(182, 98, 2, 3, '#9af0ff');
+    seed = 21; sky(['#0a0820', '#120e30', '#1c1440', '#2a1a52']); stars(40, 40);
+    // 奥へ続く路地(一点透視)
+    const VX = 160, VY = 70;
+    R(0, VY, BW, BH - VY, '#1a1630');
+    x.fillStyle = '#2a2644'; x.beginPath(); x.moveTo(VX - 6, VY); x.lineTo(VX + 6, VY); x.lineTo(BW * .86, BH); x.lineTo(BW * .14, BH); x.fill();
+    for (let i = 0; i < 9; i++) { const t = (i + 1) / 10, y = VY + (BH - VY) * t * t, hw = 6 + (BW * .36) * t * t; R(VX - hw, y, hw * 2, 1, '#3a3658'); }
+    // 両側のビルの壁(一点透視)
+    const L = (a1, b1, t) => a1 + (b1 - a1) * t;
+    for (const side of [-1, 1]) {
+      const fx = (t) => side < 0 ? L(VX - 10, -30, t) : L(VX + 10, BW + 30, t);
+      const top = (t) => L(VY - 46, -60, t), base = (t) => L(VY + 2, BH + 10, t);
+      x.fillStyle = side < 0 ? '#241a44' : '#2a1d4e'; x.beginPath(); x.moveTo(fx(0), top(0)); x.lineTo(fx(1), top(1)); x.lineTo(fx(1), base(1)); x.lineTo(fx(0), base(0)); x.fill();
+      // 窓(奥から手前へ)
+      for (let i = 0; i < 26; i++) {
+        const t0 = Math.pow(i / 26, 1.6), t1 = Math.pow((i + .55) / 26, 1.6);
+        const xa = fx(t0), xb = fx(t1), w = Math.abs(xb - xa); if (w < 1) continue;
+        for (let r = 0; r < 6; r++) { const fy = (r + .3) / 7; const ya = L(top(t0), base(t0), fy), yb = L(top(t0), base(t0), fy + .07); if (rnd() < .55) R(Math.min(xa, xb), ya, w, Math.max(1, yb - ya), pick(['#ffd890', '#ff9ad8', '#9af0ff', '#ffcf7a'])); }
+      }
+      // 突き出した看板
+      for (let i = 0; i < 7; i++) {
+        const t = Math.pow((i + .5) / 7, 1.5), xx = fx(t), k = .15 + t;
+        const sw = 4 + 12 * k, sh = 10 + 34 * k, y = L(top(t), base(t), .28);
+        const nc = pick(['#ff4fa3', '#2fe0d0', '#ffe14a', '#ff4a5a', '#a070ff']);
+        const sx = side < 0 ? xx : xx - sw; neon(sx, y, sw, sh, nc); glow(sx + sw / 2, y + sh / 2, 10 + 26 * k, nc, .25);
+        if (k > .6) txt(pick(['BAR', '酒', '♥', 'GAY', '呑']), sx + sw / 2, y + sh / 2, Math.min(sw - 2, 9), nc);
+      }
+      // 店先の明かり
+      for (let i = 0; i < 10; i++) { const t = Math.pow((i + .3) / 10, 1.5), xx = fx(t), yb = base(t); glow(xx, yb - 4, 6 + 20 * t, '#ffcf7a', .2); }
+    }
+    // 雨
+    for (let i = 0; i < 160; i++) { const rx = rnd() * BW, ry = rnd() * BH; R(rx, ry, 1, 3, 'rgba(180,200,255,.35)'); }
+    // 水たまりのネオン
+    glow(120, 150, 30, '#ff4fa3', .25); glow(210, 160, 30, '#2fe0d0', .2);
+    // 誘ってくる人たち
+    guy('npc1', 'stand', 140, 104, .9); guy('kuma', 'wink', 196, 120, 1.2, true); guy('drag', 'wink', 104, 136, 1.4);
+    bubble(116, 58, 46, 11, 'もう一軒!'); bubble(186, 68, 46, 11, 'お兄さん♡'); bubble(66, 96, 40, 11, 'カラオケ!');
+    // 走る主人公(手前・中央)
+    for (let i = 0; i < 10; i++) R(140 + rnd() * 40, 150 + rnd() * 26, 1, 4 + rnd() * 6, '#cfd4ff');
+    shadow(160, 178, 32); guy('hoso', 'walk1', 160, 178, 2.1);
+    // 時計とハート(終電までの時間)
+    R(8, 8, 60, 16, '#14082a'); R(9, 9, 58, 14, '#0a0618'); txt('23:58', 38, 16.5, 11, '#ff5a5a', 'Dela Gothic One');
+    R(252, 10, 60, 12, '#14082a'); txt('新宿駅まで 320m', 282, 16.5, 7.5, '#9af0ff');
+    R(276, 26, 36, 9, '#14082a'); txt('♥♥♥', 294, 31, 8, '#ff4fa3');
   },
   bin() {
     seed = 31; sky(['#2a160c', '#3a2010', '#4a2a14', '#5a3418']);
@@ -99,7 +122,7 @@ const SCENES = {
     mug(30, 120, 1); mug(92, 121, 1); mug(214, 121, 1); mug(290, 120, 1); bottle(250, 110, 1, '#6a4210'); bottle(60, 110, 1, '#2a6a3a');
     // 盛り上がる人たち
     guy('drag', 'jump', 42, 130, 1.5); guy('kuma', 'flex', 80, 130, 1.5); guy('npc4', 'jump', 252, 130, 1.5, true); guy('suit', 'sad', 286, 130, 1.5, true);
-    bubble(14, 84, 48, 11, 'いけいけ!'); bubble(252, 84, 52, 11, 'あふれる〜!');
+    bubble(20, 66, 48, 11, 'いけいけ!'); bubble(254, 66, 52, 11, 'あふれる〜!'); txt('ギリギリ…!', 148, 66, 10, '#fff4c0', 'Dela Gothic One', '#5a2a08');
     // グラス
     const gx = 128, gy = 86, gw = 40, gh = 44;
     R(gx - 2, gy, 2, gh, '#e8f4ff'); R(gx + gw, gy, 2, gh, '#e8f4ff'); R(gx - 2, gy + gh, gw + 4, 3, '#e8f4ff');
@@ -119,25 +142,28 @@ const SCENES = {
   },
   miseko() {
     seed = 41; sky(['#120c26', '#1a1236', '#221844', '#2a1d50']);
-    // 壁のネオン
-    neon(120, 14, 80, 22, '#ff4fa3'); glow(160, 25, 70, '#ff4fa3', .35); txt('BAR 灯', 160, 25.5, 13, '#ffd0ea');
-    neon(30, 20, 26, 22, '#2fe0d0'); txt('♥', 43, 31, 14, '#2fe0d0'); neon(262, 20, 28, 22, '#ffe14a'); txt('Y', 276, 31, 12, '#ffe14a', 'Dela Gothic One');
-    // ミラーボール
-    moon(230, 10, 6, '#c8ccd8'); for (let i = 0; i < 12; i++) R(225 + rnd() * 10, 5 + rnd() * 10, 1, 1, '#fff');
-    // 棚
-    R(0, 50, BW, 2, '#6a4a2a'); for (let i = 0; i < 26; i++) bottle(4 + i * 12, 31, .9, pick(['#5a3a10', '#2a6a3a', '#7a2a2a', '#3a3a6a', '#7a5aff']));
-    // 店子とママ(カウンターの中)
-    guy('mae', 'wink', 150, 118, 1.8); guy('drag', 'flex', 250, 116, 1.6, true);
-    bubble(214, 58, 44, 11, '急いで〜!');
+    // 奥の壁:ネオンと棚とドア
+    neon(120, 8, 80, 20, '#ff4fa3'); glow(160, 18, 70, '#ff4fa3', .35); txt('BAR 灯', 160, 18.5, 12, '#ffd0ea');
+    neon(26, 12, 24, 20, '#2fe0d0'); txt('♥', 38, 22, 13, '#2fe0d0'); neon(268, 12, 26, 20, '#ffe14a'); txt('Y', 281, 22, 11, '#ffe14a', 'Dela Gothic One');
+    R(292, 40, 22, 46, '#3a2414'); R(294, 42, 18, 44, '#5a3820'); R(306, 62, 2, 3, '#ffd84a'); txt('OPEN', 303, 36, 6, '#4ad07a');
+    moon(230, 6, 5, '#c8ccd8'); for (let i = 0; i < 10; i++) R(226 + rnd() * 8, 2 + rnd() * 8, 1, 1, '#fff');
+    R(0, 44, 288, 2, '#6a4a2a'); for (let i = 0; i < 23; i++) bottle(4 + i * 12, 26, .85, pick(['#5a3a10', '#2a6a3a', '#7a2a2a', '#3a3a6a', '#7a5aff']));
+    // お客さん(カウンターに座ってこちら向き)
+    [['gachi', 50], ['npc4', 118], ['kuma', 196], ['hoso', 262]].forEach(([k, gx], i) => guy(k, i === 2 ? 'wink' : 'stand', gx, 112, 1.35, i > 1));
+    bubble(24, 52, 48, 11, 'いつもの!'); bubble(92, 52, 52, 11, 'ハイボール!'); bubble(172, 52, 50, 11, '濃いめで♡'); bubble(244, 52, 40, 11, 'お水〜');
     // カウンター
-    R(0, 108, BW, 6, '#a06a32'); R(0, 108, BW, 1, '#e0a860'); R(0, 114, BW, 66, '#4a2a14');
-    // サーバー
-    for (let i = 0; i < 9; i++) { const sx = 22 + i * 32; R(sx, 96, 10, 12, ['#c89a3a', '#e8e0d0', '#7ad0ff', '#ffd84a', '#ffe680', '#bfe8ff', '#8a5a2a', '#c8f0ff', '#e8f4ff'][i]); R(sx + 3, 92, 4, 4, '#3a3a4a'); }
-    // お客さん(後ろ姿ぎみ)
-    [['gachi', 26], ['hoso', 294]].forEach(([k, gx], i) => { guy(k, 'stand', gx, 186, 1.7, i > 0); });
-    bubble(8, 84, 40, 11, 'いつもの!'); bubble(70, 70, 50, 11, 'ハイボール!'); bubble(272, 86, 44, 11, 'お水〜');
-    // グラスが飛ぶ
-    mug(176, 70, 1.2); txt('♪', 196, 66, 10, '#ffd0ea');
+    R(0, 100, BW, 6, '#a06a32'); R(0, 100, BW, 1, '#e0a860'); R(0, 106, BW, 22, '#4a2a14');
+    mug(64, 92, 1); mug(206, 92, 1);
+    // 手前の通路
+    R(0, 128, BW, 52, '#24183a'); for (let i = 0; i < BW; i += 20) R(i, 128, 10, 52, '#2a1d44');
+    // 作業台とサーバー
+    R(0, 160, BW, 20, '#3a3a4a'); R(0, 160, BW, 1, '#6a6a7a');
+    for (let i = 0; i < 9; i++) { const sx = 14 + i * 34; R(sx, 146, 12, 14, ['#c89a3a', '#e8e0d0', '#7ad0ff', '#ffd84a', '#ffe680', '#bfe8ff', '#8a5a2a', '#c8f0ff', '#e8f4ff'][i]); R(sx + 4, 141, 4, 5, '#2a2a3a'); R(sx + 1, 147, 10, 1, '#fff'); }
+    // 店子(サーバーへ急ぐ)とママ(寄ってくる)
+    for (let i = 0; i < 6; i++) R(120 + i * 3, 150 + i, 10, 1, '#cfd4ff');
+    shadow(150, 162, 26); guy('mae', 'walk1', 150, 160, 1.6);
+    guy('drag', 'flex', 268, 166, 1.7, true);
+    R(214, 120, 50, 12, '#1a1030'); R(215, 121, 48, 10, '#ffd0ea'); txt('ママにも一杯!', 239, 126.5, 7.5, '#5a1a4a');
   },
   sugoroku() {
     seed = 51; sky(['#5ab0f0', '#6cc0f6', '#86cef8', '#a4dcfa', '#c4e8fa']);
@@ -199,7 +225,7 @@ function logo(L) {
   for (const s of lines) { draw3d(s, cy, size, L.rainbow ? 'rainbow' : L.col, shade(L.col, .45), Math.round(size * .2)); cy += lh; }
 }
 
-export async function render(id) {
+export async function render(id, withLogo = false) {
   await document.fonts.load('40px "Dela Gothic One"', '呑ませろ！二丁目アルコール大乱闘間に合え終電ダッシュあふれたら負けギリギリ瓶ビールてんてこ舞い店子ラッシュ大迷宮新宿レインボーすごろくVS');
   await document.fonts.load('10px "DotGothic16"', '新宿駅もう一軒お兄さんいけいけあふれる〜急いでいつものハイボールお水BAR灯23:59');
   const base = document.createElement('canvas'); base.width = BW; base.height = BH; c = base; x = base.getContext('2d'); x.imageSmoothingEnabled = false;
@@ -207,6 +233,6 @@ export async function render(id) {
   const out = document.getElementById('out'); out.width = BW * K; out.height = BH * K;
   const o = out.getContext('2d'); o.imageSmoothingEnabled = false; o.drawImage(base, 0, 0, BW * K, BH * K);
   x = o; for (const [s2, tx, ty, size, col, font, st] of TXT) txtNow(s2, tx * K, ty * K, size * K, col, font, st); TXT.length = 0;
-  logo(LOGO[id]);
+  if (withLogo) logo(LOGO[id]);
 }
 window.render = render;
