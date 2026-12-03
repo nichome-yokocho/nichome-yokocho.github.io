@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#17112e">
+<meta name="description" content="二丁目のゲイバーの店子になって、常連さんの好みを覚えて素早くお酒を作る。怒らせたら閉店。">
+<meta property="og:title" content="二丁目 店子ラッシュ">
+<meta property="og:description" content="常連さんの「いつもの」を覚えて、素早くお酒を作る反射ゲーム。">
+<title>二丁目 店子ラッシュ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M14 10h36L34 34v18h10v4H20v-4h10V34z' fill='%232fb5a8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#17112e;--bg2:#211845;--ink:#f6efe4;--mute:#c3b8da;--red:#e8433a;--amber:#ffb347;--pink:#ff4fa3;--teal:#2fb5a8;--line:#3a2e6a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;margin:0 auto;max-width:560px}
+.screen.on{display:flex}
+
+/* タイトル */
+#title{overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));background:radial-gradient(120% 55% at 50% 0%,#14465a 0%,var(--bg) 70%)}
+.logo{text-align:center;margin:28px 0 4px}
+.logo small{display:block;color:var(--teal);font:400 15px/1 "Dela Gothic One",sans-serif;letter-spacing:.2em;margin-bottom:8px}
+.logo h1{margin:0;font:400 clamp(36px,12vw,56px)/1.05 "Dela Gothic One",sans-serif;color:#fff;text-shadow:0 0 14px rgba(47,181,168,.9),0 4px 0 #0d3a3a}
+.lead{color:var(--mute);font-weight:700;text-align:center;margin:12px 0 16px;font-size:15px}
+.card{background:rgba(33,24,69,.92);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font:400 18px/1.2 "Dela Gothic One",sans-serif}
+.card ul{margin:0;padding-left:1.2em;color:var(--mute);font-size:14px;font-weight:700}
+.card li b{color:var(--ink)}
+.recipe{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px;font-weight:700}
+.recipe dt{color:var(--amber)}
+.recipe dd{margin:0;color:var(--mute)}
+.start{display:block;width:100%;min-height:62px;border:0;border-radius:18px;background:var(--teal);color:#06201e;font:400 22px/1 "Dela Gothic One",sans-serif;box-shadow:0 5px 0 #187268}
+.start:active{transform:translateY(3px);box-shadow:0 2px 0 #187268}
+.best{text-align:center;color:var(--mute);font-weight:700;font-size:14px;margin:10px 0 0}
+.links{display:flex;justify-content:center;gap:16px;margin-top:10px;font-weight:700;font-size:14px}
+.links a,.links button{color:var(--mute);background:none;border:0;text-decoration:underline;padding:6px}
+
+/* ゲーム */
+#game{background:#120d22}
+.hud{display:flex;align-items:center;gap:8px;padding:max(6px,env(safe-area-inset-top)) 8px 6px;background:#17112e;border-bottom:1px solid var(--line);font-weight:900}
+.hud .night{font:400 15px/1 "Dela Gothic One",sans-serif;color:var(--teal)}
+.hud .clock{font:400 18px/1 "Dela Gothic One",sans-serif}
+.hud .yen{flex:1;text-align:right;color:var(--amber)}
+.hearts{color:var(--red);letter-spacing:-1px;font-size:17px}
+.hearts i{font-style:normal;color:#4a3a6e}
+.ib{flex:none;width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:#211845;font-size:17px}
+
+.mama{position:relative;display:flex;gap:8px;align-items:center;padding:8px 10px;background:linear-gradient(#2a1240,#1d1238);border-bottom:1px solid var(--line);min-height:78px}
+.mama .av{flex:none;width:54px;height:54px;border-radius:50%;border:2px solid var(--pink);background:#3a1840;overflow:hidden;position:relative}
+.mama .av.target{box-shadow:0 0 0 3px #fff,0 0 16px var(--pink);cursor:pointer}
+.mama .msg{flex:1}
+.mama .msg p{margin:0;background:#fff;color:#2a1630;border-radius:4px 14px 14px 14px;padding:6px 10px;font-weight:900;font-size:14px;line-height:1.4}
+.mama .msg p.req{background:#ffe1f0;outline:2px solid var(--pink)}
+.mama .tbar{height:5px;border-radius:3px;background:#0d0a1f;margin-top:5px;overflow:hidden;display:none}
+.mama .tbar i{display:block;height:100%;width:100%;background:var(--pink)}
+#act{flex:none;display:none;min-width:84px;min-height:54px;border:0;border-radius:14px;background:var(--pink);color:#fff;font:400 15px/1.15 "Dela Gothic One",sans-serif;box-shadow:0 4px 0 #9a2a62;padding:4px 8px}
+#act:active{transform:translateY(2px);box-shadow:0 2px 0 #9a2a62}
+#act small{display:block;font:900 11px/1 "Zen Kaku Gothic New",sans-serif;margin-top:3px}
+
+.bar{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;background:radial-gradient(90% 70% at 50% 35%,#2e2058 0%,#1a1236 80%);overflow:hidden}
+.shelf{position:absolute;left:0;right:0;height:56px;display:flex;align-items:flex-end;gap:5px;padding:0 8px;border-bottom:5px solid #3b2a1c;box-shadow:0 10px 12px -6px rgba(255,179,71,.2);opacity:.75}
+.shelf i{display:block;flex:none;border-radius:4px 4px 2px 2px;position:relative}
+.shelf i::before{content:"";position:absolute;left:30%;right:30%;top:-12px;height:13px;background:inherit;border-radius:2px}
+.bar::before{content:"BAR 灯";position:absolute;right:12px;top:8px;z-index:1;font:400 18px/1 "Dela Gothic One",sans-serif;color:#9ff4ea;text-shadow:0 0 10px var(--teal);opacity:.8}
+.seats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0 6px 8px;align-items:end}
+.seat{position:relative;display:flex;flex-direction:column;align-items:center;min-height:186px;justify-content:flex-end;border-radius:14px;border:2px solid transparent;padding:4px 2px 6px;transition:background .15s}
+.seat.closed{opacity:.25}
+.seat.empty .stool{opacity:.9}
+.seat.can{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+.seat.talkT{border-color:var(--pink);background:rgba(255,79,163,.12)}
+.bub{position:relative;width:100%;background:#fff;color:#2a1630;border-radius:12px;padding:5px 4px;text-align:center;font-weight:900;font-size:13px;line-height:1.25;margin-bottom:6px;min-height:38px;display:flex;flex-direction:column;justify-content:center}
+.bub::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.bub small{display:block;font-weight:700;font-size:10.5px;color:#7a5a86;line-height:1.25;margin-top:2px}
+.bub.usual{background:#fff6cc}.bub.usual::after{border-top-color:#fff6cc}
+.bub.say{background:#e9f7f5}.bub.say::after{border-top-color:#e9f7f5}
+.bub.mad{background:#ffd6d2}.bub.mad::after{border-top-color:#ffd6d2}
+.face{width:68px;height:68px;position:relative}
+.face svg{width:100%;height:100%;display:block}
+.nm{font-weight:900;font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.reg{position:absolute;top:2px;left:2px;background:var(--teal);color:#06201e;border-radius:6px;padding:1px 4px;font-size:10px;font-weight:900}
+.pat{width:86%;height:6px;border-radius:3px;background:#0d0a1f;overflow:hidden;margin-top:3px}
+.pat i{display:block;height:100%;width:100%;background:#6bdc8c;border-radius:3px}
+.water{position:absolute;top:2px;right:2px;background:#3fd0e0;color:#06201e;font-size:10px;font-weight:900;border-radius:6px;padding:1px 4px}
+.ring{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;pointer-events:none}
+.stool{width:40px;height:52px;margin-top:4px;background:linear-gradient(#5a3a2a,#5a3a2a) 50% 10px/6px 42px no-repeat;position:relative}
+.stool::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;border-radius:12px;background:#b0261c}
+.counter{height:16px;background:linear-gradient(#8a5530,#5a3218);border-top:2px solid #c98a55}
+.fly{position:absolute;pointer-events:none;font-weight:900;font-size:16px;color:var(--amber);text-shadow:0 2px 0 #000;animation:fly 1s ease-out forwards;white-space:nowrap}
+@keyframes fly{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-46px);opacity:0}}
+
+.make{background:#17112e;border-top:1px solid var(--line);padding:8px 8px max(10px,env(safe-area-inset-bottom))}
+.glass{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.gview{flex:1;display:flex;align-items:center;gap:8px;background:#0d0a1f;border:2px solid var(--line);border-radius:14px;padding:4px 10px;min-height:50px}
+.gview.ready{border-color:var(--amber)}
+.gicon{flex:none;width:28px;height:38px;position:relative;border:2px solid #cfe3ff;border-top:0;border-radius:0 0 6px 6px;overflow:hidden;opacity:.85}
+.gicon i{position:absolute;left:0;right:0;bottom:0;background:#e8a43a;transition:height .15s}
+.gname{line-height:1.2}
+.gname b{display:block;font-size:16px}
+.gname span{font-size:12px;color:var(--mute);font-weight:700}
+.side{flex:none;min-width:58px;min-height:50px;border-radius:14px;border:2px solid var(--line);background:#211845;font-weight:900;font-size:14px;line-height:1.1}
+.side.on{background:#4a5a10;border-color:#d8ee5a;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ing{min-height:52px;border-radius:13px;border:0;font-weight:900;font-size:14px;line-height:1.15;padding:2px;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.45)}
+.ing:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.ing small{display:block;font-size:10px;opacity:.85;font-weight:700}
+.ing.sp{background:#7a4a1e;color:#fff2dc}
+.ing.mx{background:#1d5a6a;color:#e2fbff}
+.ing .cnt{position:absolute;right:4px;top:3px;background:var(--amber);color:#2a1606;border-radius:8px;font-size:11px;padding:0 5px}
+.hint{text-align:center;color:var(--mute);font-size:11.5px;font-weight:700;margin-top:6px}
+
+.ov{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(8,5,18,.75);padding:max(12px,env(safe-area-inset-top)) 10px 0}
+.ov.on{display:flex}
+.sheet{width:100%;max-width:480px;max-height:100%;overflow-y:auto;background:#211845;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom));animation:up .35s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.kicker{margin:0;text-align:center;color:var(--teal);font:400 17px/1.2 "Dela Gothic One",sans-serif}
+.big2{margin:4px 0 10px;text-align:center;font:400 clamp(28px,8vw,38px)/1.2 "Dela Gothic One",sans-serif}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
+.stats div{background:#17112e;border-radius:12px;padding:8px;text-align:center}
+.stats b{display:block;font:400 20px/1.2 "Dela Gothic One",sans-serif;color:var(--amber)}
+.stats span{font-size:12px;color:var(--mute);font-weight:700}
+.quote{background:#ffe1f0;color:#2a1630;border-radius:14px;padding:10px 12px;font-weight:900;margin:0 0 12px;font-size:15px}
+.btn{display:block;width:100%;min-height:56px;border:0;border-radius:16px;background:var(--teal);color:#06201e;font:400 19px/1.2 "Dela Gothic One",sans-serif;box-shadow:0 4px 0 #187268}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sub{min-height:48px;border-radius:14px;border:2px solid var(--line);background:#17112e;font-weight:900;font-size:15px}
+.memo{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:5px}
+.memo li{display:flex;gap:8px;align-items:center;background:#17112e;border-radius:12px;padding:6px 8px;font-size:13px;font-weight:700;color:var(--mute)}
+.memo li b{color:var(--ink)}
+.memo .face{width:40px;height:40px;flex:none}
+#toast{position:fixed;left:50%;bottom:30%;transform:translateX(-50%);background:#fff;color:#1a1030;font-weight:900;padding:8px 16px;border-radius:20px;z-index:40;display:none}
+#yk-back{position:fixed;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));z-index:30;display:none;padding:6px 10px;border-radius:14px;background:rgba(10,8,24,.78);border:1px solid #352a66;color:#f4f1ea;font:700 12px/1 'Hiragino Sans',sans-serif;text-decoration:none}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+</style>
+</head>
+<body>
+
+<section id="title" class="screen on">
+  <div class="logo"><small>二丁目 BAR 灯</small><h1>店子<br>ラッシュ</h1></div>
+  <p class="lead">今夜からあなたはゲイバーの店子。<br>常連さんの「いつもの」を覚えて、素早くお酒を作ろう。<br>常連さんを怒らせすぎたら、お店は閉店。</p>
+  <div class="card">
+    <h2>遊び方</h2>
+    <ul>
+      <li><b>お酒を作る</b>:下のボタンでお酒と割り物を入れる。お酒は押した回数で 1回=薄め/2回=ふつう/3回=濃いめ</li>
+      <li><b>出す</b>:できたらお客さんをタップ</li>
+      <li><b>常連さんの好みを覚える</b>:はじめての時に教えてくれる。次からは「いつもの!」としか言わない。NGなお酒を出すと激怒</li>
+      <li><b>ママの頼みごと</b>:ママの吹き出しがピンクになったら最優先で</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>レシピ</h2>
+    <dl class="recipe" id="recipeList"></dl>
+  </div>
+  <button class="start" id="startBtn">開店する</button>
+  <p class="best" id="bestTxt"></p>
+  <div class="links"><a id="ruleLink" href="../../rules/miseko.html">ルールを見る</a><button id="muteT">音:オン</button></div>
+</section>
+
+<section id="game" class="screen">
+  <div class="hud">
+    <span class="night" id="hNight">1日目</span>
+    <span class="clock" id="hClock">21:00</span>
+    <span class="yen" id="hYen">¥0</span>
+    <span class="hearts" id="hHeart"></span>
+    <button class="ib" id="menuBtn" aria-label="メニュー">≡</button>
+  </div>
+  <div class="mama">
+    <div class="av" id="mamaAv"></div>
+    <div class="msg"><p id="mamaTxt">いらっしゃい</p><div class="tbar" id="mamaBar"><i></i></div></div>
+    <button id="act"></button>
+  </div>
+  <div class="bar" id="bar">
+    <div class="seats" id="seats"></div>
+    <div class="counter"></div>
+  </div>
+  <div class="make">
+    <div class="glass">
+      <div class="gview" id="gview"><div class="gicon"><i id="gfill" style="height:0"></i></div><div class="gname"><b id="gName">からっぽ</b><span id="gSub">お酒と割り物を入れてね</span></div></div>
+      <button class="side" id="lemon">🍋<br>レモン</button>
+      <button class="side" id="trash">捨てる</button>
+    </div>
+    <div class="grid" id="ings"></div>
+    <div class="hint" id="hint">お客さんをタップで出す</div>
+  </div>
+</section>
+
+<div class="ov" id="nightOv"><div class="sheet">
+  <p class="kicker" id="nKick">閉店時間</p>
+  <h2 class="big2" id="nTitle">1日目おつかれさま</h2>
+  <div class="stats" id="nStats"></div>
+  <p class="quote" id="nQuote"></p>
+  <button class="btn" id="nNext">次の夜へ</button>
+</div></div>
+
+<div class="ov" id="overOv"><div class="sheet">
+  <p class="kicker" style="color:var(--red)">お店、閉めることになりました…</p>
+  <h2 class="big2" id="oTitle">閉店</h2>
+  <div class="stats" id="oStats"></div>
+  <p class="quote" id="oQuote"></p>
+  <button class="btn" id="oRetry">もう一度開店する</button>
+  <div class="row2"><button class="sub" id="oShare">結果をシェア</button><button class="sub" id="oTitleBtn">タイトルへ</button></div>
+</div></div>
+
+<div class="ov" id="menuOv"><div class="sheet">
+  <p class="kicker">ひと休み中</p>
+  <h2 class="big2" style="font-size:22px">レシピ</h2>
+  <dl class="recipe" id="recipeList2" style="margin-bottom:14px"></dl>
+  <button class="btn" id="mClose">お店にもどる</button>
+  <div class="row2"><button class="sub" id="mMute">音:オン</button><button class="sub" id="mQuit">タイトルへ</button></div>
+</div></div>
+
+<div id="toast"></div>
+<a id="yk-back" href="../../index.html">← 横丁へ</a>
+
+<script>
+(() => {
+'use strict';
+const $ = (s) => document.querySelector(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('miseko_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('miseko_' + k, JSON.stringify(v)); } catch (e) {} },
+};
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- お酒 ----------
+const SPIRITS = { whisky: 'ウイスキー', shochu: '焼酎', gin: 'ジン', tequila: 'テキーラ' };
+const MIXERS = { soda: 'ソーダ', oolong: 'ウーロン茶', tonic: 'トニック', water: '水' };
+const DR = {
+  highball:  { n: 'ハイボール',   sp: 'whisky',  mx: 'soda',   price: 800 },
+  mizuwari:  { n: '水割り',       sp: 'whisky',  mx: 'water',  price: 800 },
+  oolonghai: { n: 'ウーロンハイ', sp: 'shochu',  mx: 'oolong', price: 700 },
+  sour:      { n: 'レモンサワー', sp: 'shochu',  mx: 'soda',   lemon: true, price: 700 },
+  gintonic:  { n: 'ジントニック', sp: 'gin',     mx: 'tonic',  price: 900 },
+  tequila:   { n: 'テキーラ',     sp: 'tequila', mx: null,     price: 1000, nostr: true },
+  oolong:    { n: 'ウーロン茶',   sp: null,      mx: 'oolong', price: 400, soft: true },
+  water:     { n: 'お水',         sp: null,      mx: 'water',  price: 0, soft: true },
+};
+const STR = ['', '薄め', 'ふつう', '濃いめ'];
+const ALC = Object.keys(DR).filter((k) => !DR[k].soft);
+const recipeHTML = Object.values(DR).map((d) => `<dt>${d.n}</dt><dd>${[d.sp && SPIRITS[d.sp], d.mx && MIXERS[d.mx], d.lemon && 'レモン'].filter(Boolean).join(' + ')}${d.nostr ? '(1回でOK)' : ''}</dd>`).join('');
+$('#recipeList').innerHTML = recipeHTML; $('#recipeList2').innerHTML = recipeHTML;
+function resolve(g) {
+  if (!g.sp && !g.mx && !g.lemon) return null;
+  for (const [id, d] of Object.entries(DR)) {
+    if (d.sp === g.sp && d.mx === g.mx && !!d.lemon === g.lemon) return id;
+  }
+  return 'mystery';
+}
+function orderText(drink, str) { const d = DR[drink]; return d.n + (d.soft || d.nostr ? '' : (str === 2 ? '' : STR[str])); }
+
+// ---------- お客さん ----------
+const REGULARS = [
+  { id: 'ken', name: 'ケンさん', look: 'gachi', usual: ['highball', 3], intro: 'いつもこれ。覚えといて!' },
+  { id: 'mitsuru', name: 'ミツルくん', look: 'maegami', usual: ['sour', 1], ban: ['tequila'], intro: 'テキーラだけは絶対ムリ…' },
+  { id: 'bucho', name: '部長', look: 'suit', usual: ['mizuwari', 2], ban: ['gintonic'], intro: 'ジンは苦手なんだよ' },
+  { id: 'lulu', name: 'ルル姐さん', look: 'drag', usual: ['tequila', 2], ban: ['highball', 'sour'], intro: '炭酸はドレスがきつくなるからNGよ' },
+  { id: 'kuma', name: 'ヒゲ熊さん', look: 'kuma', usual: ['oolonghai', 3], intro: '濃いめな。薄いと泣くぞ' },
+  { id: 'yu', name: 'ユウくん', look: 'student', usual: ['gintonic', 2], ban: ['highball', 'mizuwari'], intro: 'ウイスキーは苦くて無理です!' },
+  { id: 'sho', name: 'ショウちゃん', look: 'normal', usual: ['oolong', 0], ban: ALC, intro: 'お酒飲めないの。絶対お酒は出さないで' },
+  { id: 'taka', name: 'タカさん', look: 'glasses', usual: ['highball', 1], intro: '明日早いから薄めでね' },
+];
+const ONE_LOOKS = ['gachi', 'maegami', 'suit', 'student', 'normal', 'glasses', 'kuma'];
+const ONE_NAMES = ['一見さん', '観光の人', '会社帰りの人', 'はじめての人', '友だち連れ'];
+
+// ---------- 顔(SVG) ----------
+const SK = { gachi: '#c98a5a', maegami: '#f1c9a5', suit: '#e8b88f', drag: '#f3c7b0', kuma: '#d29a6a', student: '#f0c39c', normal: '#eabb94', glasses: '#e6b48a', mama: '#f6cdb8' };
+function face(look, mood, tint) {
+  const s = SK[look] || '#eabb94';
+  const cloth = tint || { gachi: '#e8433a', maegami: '#a8d8ff', suit: '#24305e', drag: '#9a3ad8', kuma: '#4a7a3a', student: '#ffb347', normal: '#6a5acd', glasses: '#2fb5a8', mama: '#ff4fa3' }[look];
+  let back = '', hair = '', extra = '';
+  if (look === 'drag' || look === 'mama') back = `<circle cx="30" cy="27" r="22" fill="${look === 'mama' ? '#7a2a5a' : '#ff6ac1'}"/>`;
+  if (look === 'gachi' || look === 'kuma') hair = `<path d="M13 26 Q14 11 30 11 Q46 11 47 26 Q42 17 30 17 Q18 17 13 26Z" fill="#2a1a12"/>`;
+  if (look === 'maegami') hair = `<path d="M11 30 Q10 9 30 9 Q50 9 49 30 Q46 22 42 23 Q36 26 30 22 Q24 26 18 23 Q14 22 11 30Z" fill="#5a3a22"/>`;
+  if (look === 'suit') hair = `<path d="M12 27 Q12 10 30 10 Q48 10 48 25 Q40 15 24 18 Q16 20 12 27Z" fill="#141414"/>`;
+  if (look === 'student') hair = `<path d="M12 27 L14 14 L19 18 L22 9 L27 15 L31 8 L35 15 L40 9 L42 17 L46 13 L48 27 Q40 18 30 18 Q20 18 12 27Z" fill="#3a2a1a"/>`;
+  if (look === 'normal') hair = `<path d="M12 28 Q11 10 30 10 Q49 10 48 28 Q44 18 30 19 Q18 18 12 28Z" fill="#6a4a2a"/>`;
+  if (look === 'glasses') { hair = `<path d="M12 26 Q13 11 30 11 Q47 11 48 26 Q45 16 30 16 Q16 16 12 26Z" fill="#888"/>`; extra += `<g fill="none" stroke="#222" stroke-width="1.6"><circle cx="23.5" cy="30" r="4.6"/><circle cx="36.5" cy="30" r="4.6"/><path d="M28 30h4"/></g>`; }
+  if (look === 'drag' || look === 'mama') hair = `<path d="M11 30 Q8 8 30 7 Q52 8 49 30 Q46 15 30 15 Q14 15 11 30Z" fill="${look === 'mama' ? '#2a0a1a' : '#ff3d9a'}"/>`;
+  if (look === 'kuma') extra += `<path d="M14 32 Q16 50 30 51 Q44 50 46 32 Q42 42 30 42 Q18 42 14 32Z" fill="#3a2414"/>`;
+  const ey = mood === 'mad' ? `<path d="M20 25 L27 27.5 M40 25 L33 27.5" stroke="#2a1a12" stroke-width="2.2" stroke-linecap="round"/>` : (look === 'gachi' || look === 'kuma' ? `<path d="M19 25h8M33 25h8" stroke="#2a1a12" stroke-width="2.6" stroke-linecap="round"/>` : `<path d="M20 25.5h6M34 25.5h6" stroke="#3a2a1a" stroke-width="1.4" stroke-linecap="round"/>`);
+  const eyes = mood === 'happy' ? `<path d="M20.5 30 q3 -3 6 0 M33.5 30 q3 -3 6 0" stroke="#1a1010" stroke-width="2" fill="none" stroke-linecap="round"/>` : `<circle cx="23.5" cy="30" r="2" fill="#1a1010"/><circle cx="36.5" cy="30" r="2" fill="#1a1010"/>`;
+  const lash = (look === 'drag' || look === 'mama') ? `<path d="M20 28l-2-2M22 27.5l-1-2.5M38 27.5l1-2.5M40 28l2-2" stroke="#000" stroke-width="1.2"/><circle cx="19" cy="35" r="3" fill="#ff7aa8" opacity=".55"/><circle cx="41" cy="35" r="3" fill="#ff7aa8" opacity=".55"/>` : '';
+  const lips = (look === 'drag' || look === 'mama') ? '#d01848' : '#7a3a2a';
+  const mouth = mood === 'mad' ? `<path d="M25 41 q5 -4 10 0" stroke="${lips}" stroke-width="2.4" fill="none" stroke-linecap="round"/>` : mood === 'happy' ? `<path d="M24 38 q6 7 12 0Z" fill="${lips}"/>` : `<path d="M25.5 39 q4.5 3 9 0" stroke="${lips}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  const steam = mood === 'mad' ? `<path d="M48 10 q3 -3 0 -6 M53 13 q3 -3 0 -6" stroke="#ff5a4a" stroke-width="2" fill="none"/>` : '';
+  const body = look === 'suit' ? `<path d="M6 60 Q8 47 30 46 Q52 47 54 60Z" fill="${cloth}"/><path d="M26 47 L30 60 L34 47Z" fill="#fff"/><path d="M29 49h2l1 9-2 2-2-2z" fill="#c8202a"/>` :
+    look === 'gachi' ? `<path d="M2 60 Q4 44 30 44 Q56 44 58 60Z" fill="${s}"/><path d="M12 60 Q14 48 22 47 L38 47 Q46 48 48 60Z" fill="${cloth}"/>` :
+    `<path d="M6 60 Q8 46 30 46 Q52 46 54 60Z" fill="${cloth}"/>`;
+  return `<svg viewBox="0 0 60 60">${back}${body}<rect x="25" y="40" width="10" height="8" fill="${s}"/><ellipse cx="30" cy="30" rx="17" ry="18" fill="${s}"/>${extra}${hair}${ey}${eyes}${lash}${mouth}${steam}</svg>`;
+}
+$('#mamaAv').innerHTML = face('mama', 'ok');
+{ // 背中の棚
+  let seed = 5; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const cols = ['#2fb5a8', '#e8433a', '#ffb347', '#ff4fa3', '#8a6be0', '#9be15d', '#c9791a'];
+  [8, 78].forEach((top) => {
+    let h = ''; for (let k = 0; k < 18; k++) h += `<i style="width:${10 + r() * 8}px;height:${22 + r() * 22}px;background:${cols[Math.floor(r() * cols.length)]}"></i>`;
+    $('#bar').insertAdjacentHTML('afterbegin', `<div class="shelf" style="top:${top}px">${h}</div>`);
+  });
+}
+
+// ---------- 音 ----------
+let AC = null, master = null, muted = store.get('mute', false);
+function initAudio() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = muted ? 0 : 0.7; master.connect(AC.destination); } catch (e) { AC = null; }
+}
+function tone(f, d, type, v, when, f2) {
+  if (!AC) return; const t = AC.currentTime + (when || 0);
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.3, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g).connect(master); o.start(t); o.stop(t + d + 0.02);
+}
+const sfx = {
+  pour: () => { tone(900, 0.07, 'triangle', 0.12, 0, 1300); },
+  mix: () => { tone(500, 0.09, 'sine', 0.15, 0, 900); },
+  ok: () => { tone(880, 0.12, 'triangle', 0.25); tone(1320, 0.18, 'triangle', 0.22, 0.08); },
+  coin: () => { tone(1568, 0.08, 'square', 0.08, 0.12); tone(2093, 0.12, 'square', 0.07, 0.19); },
+  bad: () => { tone(220, 0.25, 'sawtooth', 0.15, 0, 140); },
+  mad: () => { tone(160, 0.4, 'sawtooth', 0.2, 0, 70); tone(120, 0.5, 'square', 0.1, 0.1, 60); },
+  mama: () => { tone(1046, 0.1, 'sine', 0.25); tone(1318, 0.16, 'sine', 0.22, 0.09); },
+  tap: () => { tone(700 + Math.random() * 200, 0.05, 'square', 0.06); },
+  bell: () => { tone(1760, 0.5, 'sine', 0.2); tone(2637, 0.6, 'sine', 0.1, 0.02); },
+};
+function setMute(m) { muted = m; store.set('mute', m); if (master) master.gain.setTargetAtTime(m ? 0 : 0.7, AC.currentTime, 0.05); $('#muteT').textContent = $('#mMute').textContent = '音:' + (m ? 'オフ' : 'オン'); }
+setMute(muted);
+function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+
+// ---------- 状態 ----------
+const NIGHT_LEN = 80;     // 1晩の秒数(21:00→翌5:00)
+const MAX_HEART = 5;
+let G = null;
+function newGame() {
+  G = {
+    night: 0, yen: 0, heart: MAX_HEART, seats: [null, null, null, null], seen: {}, glass: { sp: null, n: 0, mx: null, lemon: false },
+    t: 0, spawnT: 2, mamaT: 14, req: null, running: false, paused: false, stats: { served: 0, usual: 0, mad: 0, mamaOk: 0 }, nightStats: null, endMsg: '',
+  };
+  startNight();
+}
+function P() { // 夜ごとのむずかしさ
+  const k = G.night;
+  return {
+    seats: k === 1 ? 3 : 4,
+    spawn: Math.max(2.0, 6.2 - k * 0.75),
+    pat: Math.max(9, 21 - k * 2),
+    usual: Math.min(0.8, 0.45 + k * 0.08),
+    mama: Math.max(11, 24 - k * 2.5),
+    regular: Math.min(0.8, 0.5 + k * 0.07),
+  };
+}
+function startNight() {
+  G.night++; G.t = 0; G.spawnT = 1.5; G.mamaT = G.night === 1 ? 16 : 9; G.req = null; G.running = true;
+  G.seats = [null, null, null, null];
+  G.nightStats = { yen: 0, served: 0, usual: 0, mad: 0 };
+  clearGlass(); hideOv('#nightOv');
+  mama(G.night === 1 ? '今夜からよろしくね。常連さんの好みはちゃんと覚えるのよ!' : `${G.night}日目ね。今夜は混むわよ〜`);
+  renderSeats(); renderHud(); renderReq();
+}
+
+// ---------- お客さん ----------
+function spawn() {
+  const p = P();
+  const free = [];
+  for (let i = 0; i < p.seats; i++) if (!G.seats[i]) free.push(i);
+  if (!free.length) return;
+  const i = pick(free);
+  const seated = new Set(G.seats.filter(Boolean).map((c) => c.reg && c.reg.id));
+  const pool = REGULARS.filter((r) => !seated.has(r.id));
+  let c;
+  if (pool.length && Math.random() < p.regular) {
+    const r = pick(pool);
+    const first = !G.seen[r.id];
+    let order;
+    if (first) order = { kind: 'exact', drink: r.usual[0], str: r.usual[1] };
+    else {
+      const x = Math.random();
+      const canOmakase = !(r.ban && r.ban.length >= ALC.length);
+      if (x < p.usual) order = { kind: 'usual' };
+      else if (canOmakase && x < p.usual + 0.18) order = { kind: 'omakase' };
+      else {
+        const ok = Object.keys(DR).filter((k) => k !== 'water' && !(r.ban || []).includes(k) && (r.id !== 'sho' ? k !== 'oolong' : true));
+        const d = pick(ok); order = { kind: 'exact', drink: d, str: DR[d].soft || DR[d].nostr ? 0 : pick([1, 2, 3]) };
+      }
+    }
+    c = { reg: r, name: r.name, look: r.look, order, first, ban: r.ban || [] };
+  } else {
+    const d = pick(['highball', 'mizuwari', 'oolonghai', 'sour', 'gintonic', 'tequila', 'oolong', 'highball', 'sour']);
+    c = { reg: null, name: pick(ONE_NAMES), look: pick(ONE_LOOKS), tint: pick(['#5a7a9a', '#9a7a5a', '#7a5a9a', '#4a8a7a']), order: { kind: 'exact', drink: d, str: DR[d].soft || DR[d].nostr ? 0 : pick([1, 2, 2, 3]) }, ban: [] };
+  }
+  c.pat = 1; c.patTime = p.pat * (c.first ? 1.35 : 1); c.mood = 'ok'; c.say = null; c.sayT = 0; c.reveal = 0; c.leaving = 0; c.water = false;
+  G.seats[i] = c;
+  renderSeat(i);
+}
+function wantText(c) {
+  const o = c.order;
+  if (o.kind === 'exact') return { main: orderText(o.drink, o.str) + '!', sub: c.first ? c.reg.intro : '' , cls: c.first ? 'say' : '' };
+  if (o.kind === 'usual') return c.reveal > 0 ? { main: orderText(c.reg.usual[0], c.reg.usual[1]) + '…', sub: 'もう、覚えてよ', cls: 'mad' } : { main: 'いつもの!', sub: '', cls: 'usual' };
+  return c.reveal > 0 ? { main: 'おまかせ', sub: c.ban.length ? c.ban.map((b) => DR[b].n).join('・') + 'はNG' : 'お酒ならなんでも', cls: 'mad' } : { main: 'おまかせで!', sub: '', cls: 'usual' };
+}
+function check(c, drink, str) {
+  const ban = c.ban.includes(drink);
+  if (c.water) {
+    if (drink === 'water') return { ok: true };
+    if (!DR[drink] || !DR[drink].soft) return { ok: false, mamaAngry: true };
+    return { ok: false };
+  }
+  if (ban) return { ok: false, ban: true };
+  const o = c.order;
+  if (o.kind === 'omakase') return { ok: !!DR[drink] && !DR[drink].soft };
+  const want = o.kind === 'usual' ? { drink: c.reg.usual[0], str: c.reg.usual[1] } : o;
+  if (drink !== want.drink) return { ok: false };
+  const d = DR[drink];
+  if (d.soft || d.nostr) return { ok: true };
+  return { ok: str === want.str, strWrong: str !== want.str };
+}
+
+// ---------- お酒づくり ----------
+function clearGlass() { G.glass = { sp: null, n: 0, mx: null, lemon: false }; renderGlass(); }
+function addSpirit(k) {
+  const g = G.glass;
+  if (g.sp === k) g.n = Math.min(3, g.n + 1); else { g.sp = k; g.n = 1; }
+  sfx.pour(); renderGlass();
+}
+function addMixer(k) { G.glass.mx = G.glass.mx === k ? null : k; sfx.mix(); renderGlass(); }
+function glassDrink() { const d = resolve(G.glass); return d; }
+function serveTo(i) {
+  const c = G.seats[i]; if (!c || c.leaving) return;
+  const drink = glassDrink();
+  if (!drink) { // からっぽでタップ → 好みをちょっと思い出させてもらう(がまんが減る)
+    if ((c.order.kind === 'usual' || c.order.kind === 'omakase') && !c.reveal && !c.water) { c.reveal = 2.6; c.pat = Math.max(0.05, c.pat - 0.3); sfx.bad(); renderSeat(i); }
+    return;
+  }
+  if (drink === 'mystery') { saySeat(i, 'なにこれ…?', 'mad'); c.pat = Math.max(0.05, c.pat - 0.3); sfx.bad(); clearGlass(); shake(i); return; }
+  const str = G.glass.n;
+  const r = check(c, drink, str);
+  clearGlass();
+  if (r.ok) {
+    const d = DR[drink];
+    let gain = d.price + Math.round(c.pat * 40) * 10;
+    let line = pick(['ありがと♡', 'これこれ!', 'わかってる〜', 'おいしい!']);
+    if (c.order.kind === 'usual') { gain += 300; line = '覚えててくれたの!?'; G.stats.usual++; G.nightStats.usual++; }
+    if (c.first) line = 'よろしくね♡';
+    if (c.water) { gain += 500; line = 'お水…しみる…'; mamaDone(true, 'えらい!ちゃんと見てたわね'); }
+    G.yen += gain; G.nightStats.yen += gain; G.stats.served++; G.nightStats.served++;
+    if (c.reg) G.seen[c.reg.id] = (G.seen[c.reg.id] || 0) + 1;
+    c.mood = 'happy'; c.leaving = 1.1; saySeat(i, line, 'say');
+    fly(i, '+¥' + gain); sfx.ok(); sfx.coin();
+  } else if (r.mamaAngry) {
+    c.mood = 'mad'; saySeat(i, 'わーい、お酒!', 'say');
+    mamaDone(false, 'ちょっと!お水って言ったでしょ!');
+    c.leaving = 1.1;
+  } else if (r.ban) {
+    c.mood = 'mad'; c.leaving = 1.3;
+    saySeat(i, DR[drink].n + 'はNGって言ったでしょ!', 'mad');
+    angry(i, true);
+  } else {
+    c.pat = Math.max(0.05, c.pat - 0.35); c.mood = 'mad';
+    saySeat(i, r.strWrong ? (c.order.kind === 'usual' ? '濃さがちがう!' : '濃さがちがうわよ') : 'これじゃない〜', 'mad');
+    sfx.bad(); shake(i); setTimeout(() => { if (G.seats[i] === c && !c.leaving) { c.mood = 'ok'; renderSeat(i); } }, 1200);
+  }
+  renderSeat(i); renderHud();
+}
+function angry(i, force) {
+  const c = G.seats[i];
+  G.nightStats.mad++; G.stats.mad++;
+  sfx.mad(); buzz(120);
+  if (c && c.reg) { loseHeart(`${c.name}を怒らせちゃった…`); }
+  else if (force) loseHeart('お客さんを怒らせちゃった…');
+}
+function loseHeart(msg) {
+  G.heart--; renderHud();
+  $('#hHeart').classList.remove('shake'); void $('#hHeart').offsetWidth; $('#hHeart').classList.add('shake');
+  if (G.heart <= 0) { G.endMsg = msg; setTimeout(gameOver, 900); G.running = false; }
+}
+
+// ---------- ママの頼みごと ----------
+function newReq() {
+  const seated = G.seats.map((c, i) => [c, i]).filter(([c]) => c && !c.leaving);
+  const types = ['drink', 'clap', 'wash'];
+  if (seated.length) types.push('talk', 'talk');
+  const regs = seated.filter(([c]) => c.reg && !c.ban.includes('highball') && c.reg.id !== 'sho' && !c.water);
+  if (regs.length && G.night >= 2) types.push('water');
+  const type = pick(types);
+  let r;
+  if (type === 'drink') {
+    const d = pick(['oolong', 'highball', 'tequila', 'sour', 'gintonic', 'mizuwari']);
+    const s = DR[d].soft || DR[d].nostr ? 0 : pick([1, 2, 3]);
+    r = { type, drink: d, str: s, text: `ママにも一杯ちょうだい。${orderText(d, s)}ね`, time: 16, hint: '作ってママをタップ' };
+  } else if (type === 'talk') {
+    const [c, i] = pick(seated);
+    r = { type, seat: i, cust: c, text: `${c.name}の話し相手してあげて!`, time: 13, hint: `${c.name}を長押し` };
+  } else if (type === 'clap') {
+    r = { type, need: 12, n: 0, text: 'カラオケ入ったわよ!手拍子で盛り上げて!', time: 7, btn: '手拍子👏' };
+  } else if (type === 'wash') {
+    r = { type, need: 8, n: 0, text: 'グラスがないわ!洗い物お願い!', time: 9, btn: '洗う🫧' };
+  } else {
+    const [c, i] = pick(regs);
+    c.water = true; c.pat = Math.max(c.pat, 0.7);
+    r = { type, seat: i, cust: c, text: `${c.name}は飲みすぎ!次はお水にして!`, time: 18, hint: 'お水=水だけ' };
+    renderSeat(i);
+  }
+  r.left = r.time; G.req = r; sfx.mama(); renderReq();
+}
+function mamaDone(ok, line) {
+  const r = G.req; if (!r) return;
+  G.req = null;
+  if (ok) { G.yen += 1000; G.nightStats.yen += 1000; G.stats.mamaOk++; mama(line || pick(['ありがと♡ 助かるわ', 'あら気が利くじゃない', 'さすがうちの子!'])); sfx.ok(); toast('ママの頼み +¥1000'); }
+  else { mama(line || 'もう!頼んだのに〜'); sfx.mad(); loseHeart('ママの頼みごとを忘れちゃった…'); }
+  if (r.type === 'water' && r.cust) { r.cust.water = false; const i = G.seats.indexOf(r.cust); if (i >= 0) renderSeat(i); }
+  G.mamaT = P().mama * rnd(0.8, 1.2);
+  renderReq(); renderHud();
+}
+function serveMama() {
+  const r = G.req; if (!r || r.type !== 'drink') return;
+  const d = glassDrink(); if (!d) return;
+  const ok = d === r.drink && (DR[d].soft || DR[d].nostr || G.glass.n === r.str);
+  clearGlass();
+  if (ok) mamaDone(true, 'んー、おいしい!わかってるわね');
+  else { sfx.bad(); mama(`ちがうわよ、${orderText(r.drink, r.str)}!`); r.left = Math.max(1.5, r.left - 3); $('#mamaAv').classList.add('shake'); setTimeout(() => $('#mamaAv').classList.remove('shake'), 400); }
+}
+function actTap() {
+  const r = G.req; if (!r || (r.type !== 'clap' && r.type !== 'wash')) return;
+  r.n++; sfx.tap(); renderReq();
+  if (r.n >= r.need) mamaDone(true, r.type === 'clap' ? '盛り上がったわ〜!' : 'ピカピカね、ありがと');
+}
+
+// ---------- 長押しで話し相手 ----------
+let press = null;
+function seatDown(i, e) {
+  initAudio();
+  press = { i, t0: performance.now(), done: false };
+  try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+}
+function seatUp(i) {
+  if (!press || press.i !== i) return;
+  const dt = performance.now() - press.t0, done = press.done; press = null; renderSeat(i);
+  if (!done && dt < 500) serveTo(i);
+}
+function pressTick() {
+  if (!press) return;
+  const c = G.seats[press.i]; const el = document.querySelector(`.seat[data-i="${press.i}"] .ring`);
+  const dt = (performance.now() - press.t0) / 1000;
+  if (!c || c.leaving || press.done) return;
+  if (dt > 0.25 && el) el.style.background = `conic-gradient(rgba(255,79,163,.75) ${Math.min(1, dt / 1.3) * 360}deg,transparent 0)`;
+  if (dt >= 1.3) {
+    press.done = true; if (el) el.style.background = '';
+    const r = G.req;
+    if (r && r.type === 'talk' && r.cust === c) { c.pat = 1; c.mood = 'happy'; saySeat(press.i, 'もう〜聞いてよ〜♡', 'say'); mamaDone(true, 'いい接客ね!'); setTimeout(() => { if (G.seats.includes(c) && !c.leaving) { c.mood = 'ok'; renderSeat(G.seats.indexOf(c)); } }, 1200); }
+    else { c.pat = Math.min(1, c.pat + 0.15); saySeat(press.i, pick(['え、なに〜?', 'いま忙しくない?', 'ふふ、ありがと']), 'say'); }
+    renderSeat(press.i);
+  }
+}
+
+// ---------- 描画 ----------
+function renderHud() {
+  const tm = 21 * 60 + Math.min(1, G.t / NIGHT_LEN) * 8 * 60;
+  const h = Math.floor(tm / 60) % 24, m = Math.floor(tm % 60 / 10) * 10;
+  $('#hNight').textContent = G.night + '日目';
+  $('#hClock').textContent = `${h}:${String(m).padStart(2, '0')}`;
+  $('#hYen').textContent = '¥' + G.yen.toLocaleString();
+  $('#hHeart').innerHTML = '♥'.repeat(Math.max(0, G.heart)) + '<i>' + '♥'.repeat(Math.max(0, MAX_HEART - G.heart)) + '</i>';
+}
+function renderSeats() {
+  const p = P();
+  $('#seats').innerHTML = [0, 1, 2, 3].map((i) => `<div class="seat${i >= p.seats ? ' closed' : ''}" data-i="${i}"></div>`).join('');
+  document.querySelectorAll('.seat').forEach((el) => {
+    const i = +el.dataset.i;
+    el.addEventListener('pointerdown', (e) => seatDown(i, e));
+    el.addEventListener('pointerup', () => seatUp(i));
+    el.addEventListener('pointercancel', () => { press = null; renderSeat(i); });
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+  for (let i = 0; i < 4; i++) renderSeat(i);
+}
+function renderSeat(i) {
+  const el = document.querySelector(`.seat[data-i="${i}"]`); if (!el) return;
+  const c = G.seats[i];
+  el.classList.toggle('empty', !c);
+  el.classList.toggle('talkT', !!(c && G.req && G.req.type === 'talk' && G.req.cust === c));
+  if (!c) { el.innerHTML = `<div class="stool"></div>`; return; }
+  const w = c.say ? { main: c.say.t, sub: '', cls: c.say.cls } : wantText(c);
+  el.innerHTML = `${c.water ? '<span class="water">お水!</span>' : ''}
+    <div class="bub ${w.cls || ''}">${esc(w.main)}${w.sub ? `<small>${esc(w.sub)}</small>` : ''}</div>
+    <div class="face">${face(c.look, c.mood, c.tint)}<div class="ring"></div></div>
+    <div class="nm">${esc(c.name)}</div>${c.reg && G.seen[c.reg.id] ? '<span class="reg">常連</span>' : ''}
+    <div class="pat"><i style="width:${c.pat * 100}%;background:${patCol(c.pat)}"></i></div>`;
+}
+const patCol = (p) => p > 0.5 ? '#6bdc8c' : p > 0.25 ? '#ffb347' : '#e8433a';
+function saySeat(i, t, cls) { const c = G.seats[i]; if (!c) return; c.say = { t, cls }; c.sayT = 1.4; renderSeat(i); }
+function shake(i) { const el = document.querySelector(`.seat[data-i="${i}"]`); if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+function fly(i, t) {
+  const el = document.querySelector(`.seat[data-i="${i}"]`); if (!el) return;
+  const bar = $('#bar').getBoundingClientRect(), r = el.getBoundingClientRect();
+  const f = document.createElement('div'); f.className = 'fly'; f.textContent = t;
+  f.style.left = (r.left - bar.left + r.width / 2) + 'px'; f.style.top = (r.top - bar.top + 70) + 'px';
+  $('#bar').appendChild(f); setTimeout(() => f.remove(), 1000);
+}
+function renderGlass() {
+  const g = G.glass, d = resolve(g);
+  const parts = [g.sp && SPIRITS[g.sp] + '×' + g.n, g.mx && MIXERS[g.mx], g.lemon && 'レモン'].filter(Boolean);
+  $('#gName').textContent = !d ? 'からっぽ' : d === 'mystery' ? '謎のお酒' : DR[d].n + (DR[d].soft || DR[d].nostr ? '' : '(' + STR[g.n] + ')');
+  $('#gSub').textContent = parts.length ? parts.join(' + ') : 'お酒と割り物を入れてね';
+  $('#gview').classList.toggle('ready', !!d && d !== 'mystery');
+  $('#gfill').style.height = Math.min(100, (g.sp ? 20 + g.n * 12 : 0) + (g.mx ? 40 : 0)) + '%';
+  $('#gfill').style.background = g.mx === 'oolong' ? '#8a4a1a' : g.sp === 'whisky' ? '#e8a43a' : g.mx === 'water' && !g.sp ? '#bfe6ff' : '#f3efd0';
+  $('#lemon').classList.toggle('on', g.lemon);
+  document.querySelectorAll('.ing.sp').forEach((b) => { const k = b.dataset.k; b.querySelector('.cnt').style.display = g.sp === k ? '' : 'none'; b.querySelector('.cnt').textContent = g.n; });
+  document.querySelectorAll('.ing.mx').forEach((b) => { b.style.outline = g.mx === b.dataset.k ? '3px solid #9ff4ea' : ''; });
+  document.querySelectorAll('.seat').forEach((el) => el.classList.toggle('can', !!d && !!G.seats[+el.dataset.i]));
+  $('#mamaAv').classList.toggle('target', !!d && !!G.req && G.req.type === 'drink');
+}
+function renderReq() {
+  const r = G.req, p = $('#mamaTxt'), a = $('#act');
+  if (r) { p.textContent = r.text; p.classList.add('req'); $('#mamaBar').style.display = 'block'; }
+  else { p.classList.remove('req'); $('#mamaBar').style.display = 'none'; }
+  if (r && r.btn) { a.style.display = 'block'; a.innerHTML = `${r.btn}<small>${r.n}/${r.need}</small>`; } else a.style.display = 'none';
+  $('#hint').textContent = r && r.hint ? 'ママ:' + r.hint : 'お客さんをタップで出す/からっぽでタップすると好みを聞ける';
+  for (let i = 0; i < 4; i++) { const el = document.querySelector(`.seat[data-i="${i}"]`); if (el) el.classList.toggle('talkT', !!(r && r.type === 'talk' && G.seats[i] === r.cust)); }
+  $('#mamaAv').classList.toggle('target', !!glassDrink() && !!r && r.type === 'drink');
+}
+function mama(t) { if (!G.req) { $('#mamaTxt').textContent = t; $('#mamaTxt').classList.remove('req'); } else toast('ママ「' + t + '」'); }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = 'none'; }, 1500); }
+function showOv(s) { $(s).classList.add('on'); }
+function hideOv(s) { $(s).classList.remove('on'); }
+
+// ---------- 材料ボタン ----------
+$('#ings').innerHTML =
+  Object.entries(SPIRITS).map(([k, n]) => `<button class="ing sp" data-k="${k}">${n}<small>押すほど濃く</small><span class="cnt" style="display:none">1</span></button>`).join('') +
+  Object.entries(MIXERS).map(([k, n]) => `<button class="ing mx" data-k="${k}">${n}<small>割り物</small></button>`).join('');
+document.querySelectorAll('.ing').forEach((b) => b.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); initAudio(); if (!G || !G.running || G.paused) return;
+  b.classList.contains('sp') ? addSpirit(b.dataset.k) : addMixer(b.dataset.k);
+}));
+$('#lemon').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!G || !G.running) return; G.glass.lemon = !G.glass.lemon; sfx.mix(); renderGlass(); });
+$('#trash').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!G || !G.running) return; clearGlass(); sfx.tap(); });
+$('#act').addEventListener('pointerdown', (e) => { e.preventDefault(); if (G && G.running && !G.paused) actTap(); });
+$('#mamaAv').addEventListener('pointerdown', (e) => { e.preventDefault(); if (G && G.running && !G.paused) serveMama(); });
+
+// ---------- 進行 ----------
+function update(dt) {
+  if (!G || !G.running || G.paused) return;
+  G.t += dt;
+  const p = P();
+  const closing = G.t >= NIGHT_LEN;
+  if (!closing) {
+    G.spawnT -= dt;
+    if (G.spawnT <= 0) { spawn(); G.spawnT = p.spawn * rnd(0.7, 1.3); }
+    if (!G.req) { G.mamaT -= dt; if (G.mamaT <= 0) newReq(); }
+  }
+  if (G.req) {
+    const r = G.req; r.left -= dt;
+    $('#mamaBar i').style.width = Math.max(0, r.left / r.time * 100) + '%';
+    if (r.type === 'talk' && (!G.seats.includes(r.cust) || r.cust.leaving)) { G.req = null; G.mamaT = 4; renderReq(); }
+    else if (r.type === 'water' && (!G.seats.includes(r.cust))) { G.req = null; G.mamaT = 4; renderReq(); }
+    else if (r.left <= 0) mamaDone(false);
+  }
+  for (let i = 0; i < 4; i++) {
+    const c = G.seats[i]; if (!c) continue;
+    const el = document.querySelector(`.seat[data-i="${i}"] .pat i`);
+    if (c.say) { c.sayT -= dt; if (c.sayT <= 0) { c.say = null; renderSeat(i); } }
+    if (c.reveal > 0) { c.reveal -= dt; if (c.reveal <= 0) renderSeat(i); }
+    if (c.leaving) { c.leaving -= dt; if (c.leaving <= 0) { G.seats[i] = null; renderSeat(i); renderGlass(); } continue; }
+    const talking = press && press.i === i && !press.done;
+    if (!talking) c.pat -= dt / c.patTime;
+    if (el) { el.style.width = Math.max(0, c.pat * 100) + '%'; el.style.background = patCol(c.pat); }
+    if (c.pat <= 0) {
+      c.mood = 'mad'; c.leaving = 1.4; saySeat(i, c.reg ? 'もう帰る!' : '遅いから帰るね', 'mad');
+      if (G.req && G.req.cust === c && G.req.type === 'water') { G.req = null; G.mamaT = 4; renderReq(); }
+      angry(i, false);
+    }
+  }
+  pressTick();
+  renderHud();
+  if (closing && G.running && G.seats.every((c) => !c || c.leaving)) endNight();
+  else if (closing && G.t > NIGHT_LEN + 12) endNight();
+}
+function endNight() {
+  if (!G.running) return;
+  G.running = false; G.req = null; renderReq(); sfx.bell();
+  const s = G.nightStats;
+  const gain = G.heart < MAX_HEART ? 1 : 0; G.heart = Math.min(MAX_HEART, G.heart + 1);
+  $('#nKick').textContent = '朝5時、閉店';
+  $('#nTitle').textContent = `${G.night}日目おつかれさま`;
+  $('#nStats').innerHTML = `<div><b>¥${s.yen.toLocaleString()}</b><span>今夜の売上</span></div><div><b>${s.served}杯</b><span>出したお酒</span></div><div><b>${s.usual}回</b><span>「いつもの」正解</span></div><div><b>${s.mad}人</b><span>怒らせた</span></div>`;
+  $('#nQuote').textContent = 'ママ「' + (s.mad === 0 ? '完璧じゃない!明日もよろしくね' : s.usual >= 3 ? '常連さんの顔、覚えてきたわね' : '明日はもっと常連さんの好み覚えるのよ') + (gain ? '(評判が1つ回復)' : '') + '」';
+  $('#nNext').textContent = `${G.night + 1}日目を開店する`;
+  renderHud(); showOv('#nightOv');
+}
+function gameOver() {
+  G.running = false;
+  const best = Math.max(store.get('best', 0), G.yen); store.set('best', best);
+  $('#oTitle').textContent = `${G.night}日目で閉店`;
+  $('#oStats').innerHTML = `<div><b>¥${G.yen.toLocaleString()}</b><span>合計売上</span></div><div><b>¥${best.toLocaleString()}</b><span>自己ベスト</span></div><div><b>${G.stats.served}杯</b><span>出したお酒</span></div><div><b>${G.stats.usual}回</b><span>「いつもの」正解</span></div>`;
+  $('#oQuote').textContent = 'ママ「' + G.endMsg + ' …また一からやり直しね」';
+  showOv('#overOv');
+}
+function startGame() {
+  initAudio(); sfx.bell();
+  $('#title').classList.remove('on'); $('#game').classList.add('on'); $('#yk-back').style.display = 'none';
+  hideOv('#overOv'); newGame();
+}
+function toTitle() {
+  if (G) G.running = false;
+  ['#overOv', '#menuOv', '#nightOv'].forEach(hideOv);
+  $('#game').classList.remove('on'); $('#title').classList.add('on');
+  if (/\/games\//.test(location.pathname)) $('#yk-back').style.display = 'block';
+  showBest();
+}
+function showBest() { const b = store.get('best', 0); $('#bestTxt').textContent = b ? `自己ベスト ¥${b.toLocaleString()}` : ''; }
+showBest();
+if (/\/games\//.test(location.pathname)) $('#yk-back').style.display = 'block'; else $('#ruleLink').style.display = 'none';
+
+$('#startBtn').addEventListener('click', startGame);
+$('#nNext').addEventListener('click', startNight);
+$('#oRetry').addEventListener('click', startGame);
+$('#oTitleBtn').addEventListener('click', toTitle);
+$('#menuBtn').addEventListener('click', () => { if (G) G.paused = true; showOv('#menuOv'); });
+$('#mClose').addEventListener('click', () => { hideOv('#menuOv'); if (G) G.paused = false; });
+$('#mQuit').addEventListener('click', toTitle);
+$('#mMute').addEventListener('click', () => { initAudio(); setMute(!muted); });
+$('#muteT').addEventListener('click', () => { initAudio(); setMute(!muted); });
+$('#oShare').addEventListener('click', async () => {
+  const text = `二丁目 店子ラッシュで${G.night}日目まで働いて、売上¥${G.yen.toLocaleString()}!「いつもの」正解${G.stats.usual}回🍸`;
+  const url = location.href.split('#')[0];
+  try { if (navigator.share) { await navigator.share({ title: '二丁目 店子ラッシュ', text, url }); return; } await navigator.clipboard.writeText(text + ' ' + url); toast('コピーしました'); }
+  catch (e) { if (e && e.name !== 'AbortError') toast('シェアできませんでした'); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.running && !G.paused) { G.paused = true; showOv('#menuOv'); } });
+
+let last = performance.now();
+function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+window.__G = () => G; // 確認用
+})();
+</script>
+</body>
+</html>

@@ -18,3 +18,4 @@
 | 二丁目 呑ませバトル | games/nomase | three.js製。ソースは dev/nomase(build.mjs で1ファイルに書き出し) |
 | 二丁目終電ダッシュ | games/shuuden | React(CDN)製の1ファイル |
 | 二丁目ギリギリ瓶ビール | games/bin | 素のJavaScript+canvasの1ファイル(ライブラリなし) |
+| 二丁目 店子ラッシュ | games/miseko | 素のJavaScript+DOMの1ファイル(ライブラリなし) |
