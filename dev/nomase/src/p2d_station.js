@@ -291,7 +291,7 @@ const ST_INFO_TEX = canvasTex(256, 96, (g) => {
     bx(OUT, h.x0 - 0.2, h.x1 + 0.2, ST_F2 - 0.02, ST_F2 + 0.02, southEnd ? h.z1 - 0.2 : h.z0, southEnd ? h.z1 : h.z0 + 0.2, 0xf0c018);
   }
   // ホームの柱・屋根・ベンチ・自販機・駅名標・のりば案内
-  const ROOF = 13.6;
+  const ROOF = ST_F2 + ST_CEIL; // 1階と同じ天井の高さ
   const cols = [[-136, -50], [-136, -35], [-136, 0], [-136, 35], [-136, 50]];
   for (const [x, z] of cols) solid(x - 0.35, x + 0.35, ST_F2, ROOF, z - 0.35, z + 0.35, 0xe8e8ec, 'pillar', OUT);
   for (const V of ST_VPLATS) { const cx = (V.x0 + V.x1) / 2; for (let z = -50; z <= 50; z += 16.6) bx(OUT, cx - 0.35, cx + 0.35, ST_F2, ROOF, z - 0.35, z + 0.35, 0xe8e8ec); }
@@ -302,18 +302,21 @@ const ST_INFO_TEX = canvasTex(256, 96, (g) => {
     for (let k = 0; k < 2; k++) bx(OUT, r.x0 + k * (r.x1 - r.x0 - 0.2), r.x0 + k * (r.x1 - r.x0 - 0.2) + 0.2, ROOF - 0.6, ROOF, -62, 62, 0x5a5e68);
   }
   // 大屋根(ホールの上)
-  bx(OUT, -183, -121, 17.4, 17.7, H.z0, H.z1, 0x6a6e78);
-  for (let x = -180; x < -121; x += 6) bx(GLOW, x - 0.6, x + 0.6, 17.38, 17.72, H.z0 + 2, H.z1 - 2, 0xdfe9f2);
-  for (let z = H.z0; z <= H.z1; z += 9.2) for (const x of [-183, -121]) bx(OUT, x - 0.3, x + 0.3, ST_F2, 17.4, z - 0.3, z + 0.3, 0x6a6e78);
-  for (let z = H.z0; z <= H.z1; z += 9.2) bx(OUT, -183, -121, 16.6, 17.4, z - 0.1, z + 0.1, 0x4a4e58);
+  const BR = ROOF + 3.4;
+  bx(OUT, -183, -121, BR, BR + 0.3, H.z0, H.z1, 0x6a6e78);
+  for (let x = -180; x < -121; x += 6) bx(GLOW, x - 0.6, x + 0.6, BR - 0.02, BR + 0.32, H.z0 + 2, H.z1 - 2, 0xdfe9f2);
+  for (let z = H.z0; z <= H.z1; z += 9.2) for (const x of [-183, -121]) bx(OUT, x - 0.3, x + 0.3, ST_F2, BR, z - 0.3, z + 0.3, 0x6a6e78);
+  for (let z = H.z0; z <= H.z1; z += 9.2) bx(OUT, -183, -121, BR - 0.8, BR, z - 0.1, z + 0.1, 0x4a4e58);
+  // 屋根の当たり(カメラが屋根の上に出ないように)
+  addVol(ST_PLAT.x0 - 1, ST_PLAT.x1 + 1, ST_PLAT.z0, ST_PLAT.z1, ROOF + 0.3, ROOF - 0.6, 'ceil');
   for (const [x, z] of [[-139.3, -28], [-139.3, -44], [-139.3, 28], [-139.3, 44]]) { solid(x - 0.4, x + 0.4, ST_F2, ST_F2 + 0.5, z - 1.6, z + 1.6, 0x3a6ad8, 'bench', OUT); bx(OUT, x - 0.4, x - 0.3, ST_F2 + 0.5, ST_F2 + 1.1, z - 1.6, z + 1.6, 0x3a6ad8); }
   solid(-140.6, -139.6, ST_F2, ST_F2 + 1.9, -7, -5.9, 0xd8302a, 'vend', OUT); quad('vend', -139.58, ST_F2 + 1.15, -6.45, 1, 0, 0.9, 1.2, null);
   for (const z of [-26, 26, -54, 54]) for (const x of [-136]) {
-    bx(OUT, x - 0.03, x + 0.03, ST_F2 + 3.6, ROOF - 0.6, z - 0.03, z + 0.03, 0x8a8e96);
-    for (const s of [1, -1]) quad('stName', x + s * 0.04, ST_F2 + 3.0, z, s, 0, 4.2, 1.3, null);
+    bx(OUT, x - 0.03, x + 0.03, ST_F2 + 5.2, ROOF - 0.6, z - 0.03, z + 0.03, 0x8a8e96);
+    for (const s of [1, -1]) quad('stName', x + s * 0.04, ST_F2 + 4.6, z, s, 0, 4.2, 1.3, null);
   }
-  for (const V of ST_VPLATS) for (const z of [-30, 30]) { const x = (V.x0 + V.x1) / 2; for (const s of [1, -1]) quad('stName', x + s * 0.04, ST_F2 + 3.0, z, s, 0, 4.2, 1.3, null); bx(OUT, x - 0.03, x + 0.03, ST_F2 + 2.35, ROOF - 0.6, z - 0.03, z + 0.03, 0x8a8e96); }
-  for (const z of [-5, 5, -42, 42]) { for (const s of [1, -1]) quad('stLine', -136, ST_F2 + 4.15, z + s * 0.04, 0, s, 3.4, 1.15, z < 0 ? [0, 0.5, 1, 1] : [0, 0, 1, 0.5]); bx(OUT, -136.03, -135.97, ST_F2 + 4.7, ROOF - 0.6, z - 0.03, z + 0.03, 0x8a8e96); }
+  for (const V of ST_VPLATS) for (const z of [-30, 30]) { const x = (V.x0 + V.x1) / 2; for (const s of [1, -1]) quad('stName', x + s * 0.04, ST_F2 + 4.6, z, s, 0, 4.2, 1.3, null); bx(OUT, x - 0.03, x + 0.03, ST_F2 + 5.2, ROOF - 0.6, z - 0.03, z + 0.03, 0x8a8e96); }
+  for (const z of [-5, 5, -42, 42]) { for (const s of [1, -1]) quad('stLine', -136, ST_F2 + 5.6, z + s * 0.04, 0, s, 3.4, 1.15, z < 0 ? [0, 0.5, 1, 1] : [0, 0, 1, 0.5]); bx(OUT, -136.03, -135.97, ST_F2 + 6.1, ROOF - 0.6, z - 0.03, z + 0.03, 0x8a8e96); }
   // 業者用の通路(ホームの南の端 → 線路の上の細い通路 → 鉄の階段 → 裏路地)
   const C = ST_CATWALK, S2 = ST_STAIR2;
   addVol(C.x0, C.x1, C.z0, C.z1, ST_F2, ST_F2 - 0.4, 'deck');

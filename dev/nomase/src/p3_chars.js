@@ -28,9 +28,9 @@ const LOOKS = {
   megane: { name: 'メガネ先輩', shirt: 0x3a5aa8, skin: 0xffe0c8, hair: 0x1a1a22, style: 'glasses', bw: 0.95 },
 };
 const PLAYABLE = ['normal', 'gachi', 'hosomacho', 'suit', 'drag'];
-const CPU_ROSTER = [['gachi', 'ガチムチ兄さん'], ['maegami', '前髪くん'], ['mama', 'ミミママ'], ['hige', 'ヒゲ熊さん'], ['suit', 'スーツ部長'], ['hosomacho', '筋トレ大学生'], ['drag', 'ドラァグのルル'], ['megane', 'メガネ先輩']];
-const SLOT_COLORS = [0x37f0ff, 0xff6a6a, 0xc49bff, 0xff8ad8, 0x9ad86a, 0x6a9aff, 0xffd24d, 0xff9a3a];
-const lookDef = (look, slot, name) => ({ ...(LOOKS[look] || LOOKS.normal), look: LOOKS[look] ? look : 'normal', color: SLOT_COLORS[slot % 8], name: name || (LOOKS[look] || LOOKS.normal).name });
+const CPU_ROSTER = [['gachi', 'ガチムチ兄さん'], ['maegami', '前髪くん'], ['mama', 'ミミママ'], ['hige', 'ヒゲ熊さん'], ['suit', 'スーツ部長'], ['hosomacho', '筋トレ大学生'], ['drag', 'ドラァグのルル'], ['megane', 'メガネ先輩'], ['gachi', 'タンクトップ兄貴'], ['maegami', '韓国風くん']];
+const SLOT_COLORS = [0x37f0ff, 0xff6a6a, 0xc49bff, 0xff8ad8, 0x9ad86a, 0x6a9aff, 0xffd24d, 0xff9a3a, 0x4affc0, 0xe0e0e0];
+const lookDef = (look, slot, name) => ({ ...(LOOKS[look] || LOOKS.normal), look: LOOKS[look] ? look : 'normal', color: SLOT_COLORS[slot % SLOT_COLORS.length], name: name || (LOOKS[look] || LOOKS.normal).name });
 
 const CAPS = { leg: new THREE.CapsuleGeometry(0.14, 0.3, 4, 8), arm: new THREE.CapsuleGeometry(0.11, 0.36, 4, 8) };
 function makeChar(o) {

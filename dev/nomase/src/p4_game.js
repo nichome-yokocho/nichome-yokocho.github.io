@@ -187,17 +187,18 @@ function applyFx(ev) {
 // ---------------------------------------------------------------------
 //  試合の開始・終了
 // ---------------------------------------------------------------------
-// 最初の4か所(ビル2・御苑1・新宿駅1)は人間に毎回ランダムで割り当てる。残りとCPU用の4か所はCPUへ
+// 最初の4か所(ビル2・御苑1・新宿駅1)は人間に毎回ランダムで割り当てる。残りとCPU用の6か所はCPUへ
 const SPAWNS = [{ x: 0, z: -58, yaw: 0 }, { x: 0, z: 58, yaw: Math.PI }, { x: -40, z: 150, yaw: Math.PI / 2 }, { x: -120, z: 0, yaw: Math.PI / 2 },
-  { x: -60, z: -20, yaw: Math.PI / 2 }, { x: 54, z: 15, yaw: -Math.PI / 2 }, { x: 30, z: 150, yaw: Math.PI }, { x: 41, z: 200, yaw: Math.PI }];
+  { x: -60, z: -20, yaw: Math.PI / 2 }, { x: 54, z: 15, yaw: -Math.PI / 2 }, { x: 30, z: 150, yaw: Math.PI }, { x: 41, z: 200, yaw: Math.PI },
+  { x: 28, z: -60, yaw: 0 }, { x: -4, z: 190, yaw: Math.PI }];
 const shuffled = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function spawnOrder(slots) {
-  const main = shuffled([0, 1, 2, 3]), extra = shuffled([4, 5, 6, 7]);
+  const main = shuffled([0, 1, 2, 3]), extra = shuffled([4, 5, 6, 7, 8, 9]);
   const hum = slots.filter((s) => s.human).length, rest = shuffled(main.slice(hum).concat(extra));
   let h = 0, c = 0;
   return slots.map((s) => (s.human ? main[h++] : rest[c++]));
 }
-const MAX_FIGHTERS = 8, MAX_HUMANS = 4;
+const MAX_FIGHTERS = 10, MAX_HUMANS = 4;
 function clearMatch() {
   for (const f of G.fighters) f.dispose();
   for (const p of G.projs) scene.remove(p.mesh);
