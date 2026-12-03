@@ -324,7 +324,7 @@ function showSqInfo(n, x, y) {
   const [t, sub, d] = sqText(n);
   const extra = [];
   if (G.hearts.includes(n.id)) extra.push('💖 レインボーハートが落ちている!');
-  const tp = G.traps.find((t) => t.node === n.id); if (tp) extra.push(`🍌 ${G.players[tp.owner].name}のバナナの皮がしかけてある`);
+  const tp = G.traps.find((t) => t.node === n.id); if (tp) extra.push(`🍾 ${G.players[tp.owner].name}がシャンパンをこぼしてある(通るとすべる)`);
   const here = G.players.filter((q) => q.node === n.id); if (here.length) extra.push('👤 ' + here.map((q) => q.name).join('・') + 'がいる');
   const el = $('#sqinfo');
   el.innerHTML = `<div class="sqh"><canvas width="16" height="16"></canvas><div><b>${esc(t)}</b><small>${esc(sub)}</small></div></div><p>${esc(d)}</p>${extra.map((e) => `<p class="ex">${esc(e)}</p>`).join('')}`;
@@ -603,7 +603,7 @@ function moveOptions(p) {
 }
 async function chooseDir(p, opts) {
   const list = opts.map((to) => ({ to, label: branchLabel(p.node, to) }));
-  if (p.drunk) { await wait(300); const to = pick(list).to; toast(`🥴 千鳥足…${branchLabel(p.node, to)}方面へフラフラ`); return to; }
+  if (p.drunk) { await wait(300); const to = pick(list).to; toast(`🍶 飲まされすぎて…${branchLabel(p.node, to)}方面へフラフラ`); return to; }
   if (p.cpu) {
     const tg = targetFor(p);
     let best = list[0].to, bd = 1e9; for (const o of list) { const d = DIST[o.to][tg] + Math.random() * .5; if (d < bd) { bd = d; best = o.to; } }
@@ -667,7 +667,7 @@ async function passEvents(p, last) {
     removeTrap(tr);
     if (!hasOmamori(p)) {
       sfx.bad(); actors.players[p.i].jump = .4;
-      await modal({ title: 'バナナの皮ですべった!', img: '🍌', sub: `${G.players[tr.owner].name}のしかけ`, text: `${p.name}はツルッとすべって、ここで止まってしまった!`, fx: '移動おしまい', fxc: 'm', cpu: p.cpu, cpuMs: 1300, cpuName: p.name });
+      await modal({ title: 'こぼれたシャンパンですべった!', img: '🍾', sub: `${G.players[tr.owner].name}のしかけ`, text: `${p.name}はツルッとすべって、ここで止まってしまった!`, fx: '移動おしまい', fxc: 'm', cpu: p.cpu, cpuMs: 1300, cpuName: p.name });
       p.left = 0; return true;
     }
   }
@@ -894,7 +894,7 @@ async function battle(p, q) {
   st.pa = winner === p ? 'jump' : 'sad'; st.pb = winner === q ? 'jump' : 'sad';
   $('#bvs').textContent = `${winner.name}の勝ち!`;
   let res;
-  if (hasOmamori(loser)) res = `${loser.name}のおまもりが守った!`;
+  if (hasOmamori(loser)) res = `${loser.name}の花園神社のおまもりが守った!`;
   else if (loser.hearts > 0 && !inPark) { loser.hearts--; winner.hearts++; res = `${winner.name}が${loser.name}からレインボーハートをうばった!`; sfx.heart(); }
   else { const v = Math.min(5000, Math.max(0, loser.money)); loser.money -= v; winner.money += v; res = `${winner.name}が${yen(v)}をうばった!`; sfx.coin(); }
   msg(res); renderBar();
@@ -902,7 +902,7 @@ async function battle(p, q) {
   st.run = false; box.classList.remove('on'); ctl.innerHTML = '';
   if (winner.hearts >= G.need && !G.unlocked) await unlock(winner);
 }
-function hasOmamori(q) { const i = q.cards.indexOf('omamori'); if (i >= 0) { q.cards.splice(i, 1); renderBar(); toast(`${q.name}のおまもりが妨害を防いだ!`); return true; } return false; }
+function hasOmamori(q) { const i = q.cards.indexOf('omamori'); if (i >= 0) { q.cards.splice(i, 1); renderBar(); toast(`${q.name}の花園神社のおまもりが意地悪を防いだ!`); return true; } return false; }
 
 // ---- おせっかいおばさん ----
 async function auntAppear() {
@@ -935,17 +935,20 @@ async function auntAct(p) {
   return false;
 }
 
-// ---- バナナの皮 ----
+// ---- こぼれシャンパン(しかけ) ----
 let bananaTex = null;
 function addTrap(node, owner) {
   if (!bananaTex) {
-    const c = document.createElement('canvas'); c.width = 12; c.height = 9; const x = c.getContext('2d');
-    x.fillStyle = '#3a2a10'; [[1, 5, 10, 3], [0, 6, 1, 2], [11, 6, 1, 2], [4, 1, 4, 5], [5, 0, 2, 1]].forEach((r) => x.fillRect(...r));
-    x.fillStyle = '#ffe14a'; [[2, 5, 8, 2], [1, 7, 2, 1], [9, 7, 2, 1], [5, 2, 2, 4]].forEach((r) => x.fillRect(...r));
-    x.fillStyle = '#fff6b0'; x.fillRect(3, 5, 3, 1); x.fillStyle = '#8a6a20'; x.fillRect(5, 1, 2, 1);
+    const c = document.createElement('canvas'); c.width = 14; c.height = 8; const x = c.getContext('2d');
+    x.fillStyle = '#c89a20'; [[0, 5, 14, 3]].forEach((r) => x.fillRect(...r));
+    x.fillStyle = '#ffe680'; [[1, 5, 12, 2], [0, 6, 1, 1], [13, 6, 1, 1]].forEach((r) => x.fillRect(...r));
+    x.fillStyle = '#fffbe0'; [[3, 5, 2, 1], [8, 6, 1, 1], [10, 5, 1, 1]].forEach((r) => x.fillRect(...r));
+    x.fillStyle = '#2a3a4a'; [[3, 1, 6, 3], [9, 2, 3, 1], [11, 0, 1, 5]].forEach((r) => x.fillRect(...r));
+    x.fillStyle = '#d8f0ff'; [[4, 2, 4, 1], [9, 2, 2, 0]].forEach((r) => x.fillRect(...r));
+    x.fillStyle = '#ffd84a'; x.fillRect(4, 3, 4, 1);
     bananaTex = tex(c);
   }
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: bananaTex, alphaTest: .5 })); s.scale.set(1.1, .82, 1); s.center.set(.5, .1);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: bananaTex, alphaTest: .5 })); s.scale.set(1.3, .74, 1); s.center.set(.5, .1);
   s.position.set(N[node].wx + .45, .25, N[node].wz + .45); scene.add(s);
   G.traps.push({ node, owner, s });
 }
@@ -977,28 +980,28 @@ async function useCard(p, k, ti) {
   }
   if (k === 'banana') {
     if (!G.traps.some((t) => t.node === p.node)) addTrap(p.node, p.i);
-    toast(`${N[p.node].name || N[p.node].area}にバナナの皮をしかけた!`); return {};
+    toast(`${N[p.node].name || N[p.node].area}にシャンパンをこぼしておいた!`); return {};
   }
   if (k === 'takari') {
     let got = 0;
     for (const o of G.players) { if (o === p || hasOmamori(o)) continue; const v = Math.min(2000, Math.max(0, o.money)); o.money -= v; p.money += v; got += v; }
-    sfx.coin(); renderBar(); toast(`みんなから${yen(got)}たかった!`); return {};
+    sfx.coin(); renderBar(); toast(`シャンパンコール!みんなから${yen(got)}集まった!`); return {};
   }
   if (!q) return {};
   if (hasOmamori(q)) return {};
   if (k === 'fuki') {
     const far = N.filter((n) => !n.park && n.id !== HJ && DIST[q.node][n.id] >= 18 && DIST[q.node][n.id] < 1e8);
     const id = pick(far.length ? far : N.filter((n) => !n.park)).id;
-    G.focus = q; await warpTo(q, id, `${q.name}は「${N[id].area}」までふきとばされた!`); await wait(700); G.focus = null;
+    G.focus = q; await warpTo(q, id, `${q.name}は「${N[id].area}」のあたりまで強制アフターで連れ出された!`); await wait(700); G.focus = null;
   }
   if (k === 'mayoi') {
-    G.focus = q; sfx.bad(); toast(`${q.name}は道に迷った…`); await wait(400);
+    G.focus = q; sfx.bad(); toast(`${q.name}は仲通りで迷子に…`); await wait(400);
     const save = G.cur; await moveBack(q, 8); G.cur = save; await wait(500); G.focus = null;
   }
-  if (k === 'chidori') { q.drunk = 1; sfx.bad(); toast(`${q.name}は千鳥足に…次の番は行き先が選べない`); }
+  if (k === 'chidori') { q.drunk = 1; sfx.bad(); toast(`${q.name}に飲ませコール!次の番は酔って行き先が選べない`); }
   if (k === 'cthief' && q.cards.length) { const c = q.cards.splice(ri(0, q.cards.length - 1), 1)[0]; renderBar(); sfx.good(); toast(`${q.name}の「${CARDS[c].n}」をうばった!`); await giveCard(p, c); }
-  if (k === 'dota') { q.skip++; sfx.bad(); toast(`${q.name}は次の番お休み!`); }
-  if (k === 'ex') { q.ex = 2; sfx.bad(); toast(`${q.name}は元カレのことで頭がいっぱい…`); }
+  if (k === 'dota') { q.skip++; sfx.bad(); toast(`${q.name}は既読スルーされて落ちこみ中…次の番お休み!`); }
+  if (k === 'ex') { q.ex = 2; sfx.bad(); toast(`${q.name}は元カレとばったり…気まずくて足が重い`); }
   if (k === 'scan') { const v = Math.min(5000, Math.max(0, q.money)); q.money -= v; p.money += v; sfx.coin(); toast(`${q.name}から${yen(v)}うばった!`); }
   if (k === 'thief') { if (q.hearts > 0) { q.hearts--; p.hearts++; sfx.heart(); toast(`${q.name}のハートをうばった!`); if (p.hearts >= G.need && !G.unlocked) await unlock(p); } }
   if (k === 'push') { if (G.aunt === p.i) { G.aunt = q.i; toast(`おばさんを${q.name}に押し付けた!`); } }
