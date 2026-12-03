@@ -11,6 +11,10 @@ export const LOOKS = {
   drag:  { n: 'ドラァグ', skin: '#f3c7b0', hair: '#ff3d9a', style: 'wig', shirt: '#9a3ad8', pants: '#9a3ad8', dress: 1, lips: '#d01848', blush: 1 },
   kuma:  { n: 'クマ系', skin: '#d29a6a', hair: '#2a1a12', style: 'buzz', shirt: '#4a7a3a', pants: '#3a2a1a', beard: '#3a2414', tank: 1 },
   aunt:  { n: 'おばさん', skin: '#f0c8a8', hair: '#8a5ab0', style: 'perm', shirt: '#e85a7a', pants: '#e85a7a', dress: 1, lips: '#b03050', glasses: 1, pearl: 1 },
+  npc1:  { n: 'お客さん', skin: '#f0c39c', hair: '#2a1a12', style: 'short', shirt: '#ff7a3a', pants: '#3a4a6a' },
+  npc2:  { n: 'お客さん', skin: '#e8b090', hair: '#c8a060', style: 'spiky', shirt: '#ffffff', pants: '#2a2a3a' },
+  npc3:  { n: 'お客さん', skin: '#d29a6a', hair: '#1a1a1a', style: 'buzz', shirt: '#3fd07a', pants: '#2a3050', tank: 1 },
+  npc4:  { n: 'お客さん', skin: '#f6d2b4', hair: '#ff9ad8', style: 'bangs', shirt: '#7a5aff', pants: '#2a2a3a' },
   neon:  { n: 'マダム・ネオン', skin: '#f6cdb8', hair: '#ff3d9a', style: 'wig', shirt: '#ffd23a', pants: '#ffd23a', dress: 1, lips: '#d01848', blush: 1, crown: 1 },
 };
 export const PLAYER_LOOKS = ['gachi', 'hoso', 'mae', 'suit', 'drag', 'kuma'];
@@ -51,6 +55,7 @@ export function person(ctx, x, y, look, pose) {
   if (st === 'buzz') { px(x - 4, y - 26, 8, 2, H); px(x - 5, y - 25, 1, 3, H); px(x + 4, y - 25, 1, 3, H); }
   if (st === 'short') { px(x - 5, y - 27, 10, 3, H); px(x - 5, y - 24, 1, 3, H); px(x + 4, y - 24, 1, 3, H); }
   if (st === 'side') { px(x - 5, y - 27, 10, 3, H); px(x - 5, y - 24, 2, 2, H); px(x + 4, y - 24, 1, 3, H); px(x - 2, y - 27, 1, 1, '#3a3a3a'); }
+  if (st === 'spiky') { for (let i = -5; i < 5; i += 2) px(x + i, y - 28, 1, 1, H); px(x - 5, y - 27, 10, 3, H); px(x - 5, y - 24, 1, 2, H); px(x + 4, y - 24, 1, 2, H); }
   if (st === 'bangs') { px(x - 5, y - 28, 10, 4, H); px(x - 4, y - 24, 6, 1, H); px(x - 5, y - 24, 1, 5, H); px(x + 4, y - 24, 1, 5, H); }
   if (st === 'wig') { px(x - 6, y - 31, 12, 2, H); px(x - 7, y - 29, 14, 4, H); px(x - 7, y - 25, 3, 10, H); px(x + 4, y - 25, 3, 10, H); }
   if (st === 'perm') { for (const [dx, dy] of [[-6, -27], [-3, -30], [1, -30], [4, -27], [-6, -24], [4, -24]]) px(x + dx, y + dy, 3, 3, H); px(x - 4, y - 28, 8, 3, H); }
@@ -146,14 +151,46 @@ export function squareCanvas(type, extra) {
   if (extra === 'owned') {}
   return c;
 }
-// ビルの壁の模様(1マス=幅2×高さ2.4の窓まわり)
+// ビルの壁の模様(32×32 = 幅2×高さ2.4、窓2つ×1階)
 export function facadeCanvas(kind) {
-  const c = mk(16, 16); C = c.getContext('2d');
-  const W = { office: ['#c8ccd4', '#5a9ad8', '#9ac8f0'], glass: ['#3a5a7a', '#6ab0d8', '#a8e0ff'], apart: ['#e8dcc8', '#6a7a8a', '#b8c0c8'], brick: ['#a86a4a', '#4a5a6a', '#8a9aa8'], white: ['#f0f0ec', '#7aa0c0', '#b8d0e0'], neon: ['#3a2a3a', '#ffd88a', '#ff7ad0'], pink: ['#f0b8d0', '#7a5a8a', '#ffe0f0'], dark: ['#4a4e5a', '#ffe7a8', '#8ab0d0'] }[kind];
-  px(0, 0, 16, 16, W[0]);
-  if (kind === 'glass') { px(0, 0, 16, 16, W[1]); for (let x = 0; x < 16; x += 4) px(x, 0, 1, 16, W[0]); px(0, 7, 16, 1, W[0]); px(1, 1, 2, 5, W[2]); px(9, 9, 2, 5, W[2]); }
-  else if (kind === 'neon') { px(2, 3, 5, 5, W[1]); px(9, 3, 5, 5, W[1]); px(1, 10, 6, 4, W[2]); px(9, 10, 5, 3, '#2fe0d0'); }
-  else { px(2, 3, 5, 6, W[1]); px(9, 3, 5, 6, W[1]); px(2, 3, 2, 3, W[2]); px(9, 3, 2, 3, W[2]); px(0, 12, 16, 1, 'rgba(0,0,0,.15)'); if (kind === 'apart') { px(1, 10, 14, 2, '#c8bca8'); } }
+  const c = mk(32, 32); C = c.getContext('2d');
+  const W = { office: ['#c8ccd4', '#4a8ac8', '#9ac8f0', '#a8acb4'], glass: ['#2a4a6a', '#5aa0d0', '#a8e0ff', '#1a3a5a'], apart: ['#e8dcc8', '#5a6a7a', '#b8c8d8', '#c8bca8'], brick: ['#a86a4a', '#3a4a5a', '#8aa0b8', '#8a5a3a'], white: ['#f0f0ec', '#6a90b0', '#b8d0e0', '#d0d0cc'], neon: ['#3a2a3a', '#ffd88a', '#ff7ad0', '#2a1a2a'], pink: ['#f0b8d0', '#6a4a7a', '#ffe0f0', '#d898b8'], dark: ['#4a4e5a', '#ffe7a8', '#8ab0d0', '#3a3e48'] }[kind];
+  px(0, 0, 32, 32, W[0]);
+  px(0, 30, 32, 2, W[3]); px(0, 0, 32, 1, W[3]);
+  if (kind === 'glass') { px(0, 1, 32, 29, W[1]); for (let x = 0; x < 32; x += 8) px(x, 0, 1, 32, W[3]); px(0, 15, 32, 1, W[3]); px(2, 3, 3, 9, W[2]); px(18, 18, 3, 9, W[2]); px(10, 4, 1, 8, 'rgba(255,255,255,.4)'); }
+  else {
+    for (const wx of [3, 18]) {
+      px(wx - 1, 6, 13, 16, W[3]); px(wx, 7, 11, 14, W[1]); px(wx, 7, 4, 6, W[2]); px(wx + 5, 7, 1, 14, W[3]); px(wx, 13, 11, 1, W[3]);
+      if (kind === 'apart') { px(wx - 1, 21, 13, 3, '#d8ccb8'); px(wx - 1, 21, 13, 1, '#a89c88'); }
+      if (kind === 'neon') { px(wx, 7, 11, 14, W[1 + ((wx >> 3) & 1)]); }
+    }
+    if (kind === 'office' || kind === 'white') px(14, 24, 4, 3, '#9a9ea8');
+  }
+  return c;
+}
+// 1階の店先(32×16、4種類を横に並べた帳)
+export function storeCanvas() {
+  const c = mk(128, 16); C = c.getContext('2d');
+  const AW = ['#e8433a', '#2f9a8a', '#3a6ad0', '#e8a030'];
+  for (let i = 0; i < 4; i++) {
+    const o = i * 32;
+    px(o, 0, 32, 16, '#3a3a40'); px(o, 0, 32, 4, AW[i]); for (let k = 0; k < 32; k += 4) px(o + k, 3, 2, 1, '#fff');
+    px(o + 2, 5, 20, 10, '#fff2c8'); px(o + 2, 5, 20, 1, '#9a9a9a'); px(o + 12, 5, 1, 10, '#8a8a8a');
+    for (let k = 0; k < 6; k++) px(o + 3 + k * 3, 11 + (k % 2), 2, 3, ['#ff7a7a', '#7ac8ff', '#ffe14a', '#7ae08a'][k % 4]);
+    px(o + 24, 5, 6, 11, '#6a5a4a'); px(o + 25, 6, 4, 9, '#c8e8ff'); px(o + 28, 10, 1, 1, '#333');
+  }
+  return c;
+}
+// 看板(もじった店名)
+export function brandCanvas(text, bg, fg, w) {
+  w = w || 64; const c = mk(w, 16); C = c.getContext('2d');
+  px(0, 0, w, 16, '#222'); px(1, 1, w - 2, 14, bg);
+  C.fillStyle = fg; C.font = `bold ${text.length > 7 ? 10 : 12}px "DotGothic16", sans-serif`; C.textAlign = 'center'; C.textBaseline = 'middle'; C.fillText(text, w / 2, 8.5, w - 4);
+  return c;
+}
+export function sparkleCanvas(col) {
+  const c = mk(7, 7); C = c.getContext('2d');
+  px(3, 0, 1, 7, col); px(0, 3, 7, 1, col); px(2, 2, 3, 3, col); px(3, 3, 1, 1, '#fff');
   return c;
 }
 export function groundCanvas(kind) {

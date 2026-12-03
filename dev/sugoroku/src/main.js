@@ -2,8 +2,8 @@
 //  新宿ゲイライフ双六(ドット絵3D版)
 // ============================================================
 import * as THREE from 'three';
-import { J, ROADS, BRIDGE, PARADISE, STATIONS, DRAGS, SHOPS, SCALE as S, areaOf, LIFE, BLUE, RED, STAR, SKULL, CARDS, CARD_POOL, PCOL, CPU_NAMES } from './data.js';
-import { LOOKS, PLAYER_LOOKS, personCanvas, heartCanvas, tex, portrait, person } from './pix.js';
+import { J, ROADS, PARK, SHINJUKU3, STATIONS, DRAGS, SHOPS, SCALE as S, areaOf, LIFE, BLUE, RED, STAR, SKULL, CARDS, CARD_POOL, PCOL, CPU_NAMES } from './data.js';
+import { LOOKS, PLAYER_LOOKS, personCanvas, heartCanvas, tex, portrait, person, sparkleCanvas, squareCanvas } from './pix.js';
 import { buildWorld } from './world.js';
 
 const $ = (s) => document.querySelector(s);
@@ -22,39 +22,39 @@ const yen = (n) => (n < 0 ? '-' : '') + '¥' + Math.abs(Math.round(n)).toLocaleS
 // =====================================================================
 //  マス目(グラフ)
 // =====================================================================
-const N = [], JID = {}, ROADLIST = [], PARLIST = [];
-let BRIDGELINE = null, BR0 = -1;
+const N = [], JID = {}, ROADLIST = [], PARKLIST = [];
+const isParkKey = (k) => k === 'HJ' || k === 'GOAL' || /^Y\d$/.test(k);
 function addNode(x, y, ex) { const n = Object.assign({ id: N.length, x, y, wx: x * S, wz: y * S, adj: [], adjAll: [] }, ex || {}); N.push(n); return n; }
-for (const [k, v] of Object.entries(J)) JID[k] = addNode(v[0], v[1], { j: k, name: v[2], par: k[0] === 'R' || k === 'GOAL' }).id;
-function link(a, b, active) { if (!N[a].adjAll.includes(b)) { N[a].adjAll.push(b); N[b].adjAll.push(a); } if (active && !N[a].adj.includes(b)) { N[a].adj.push(b); N[b].adj.push(a); } }
-function addRoad([a, b, w, wp, under], fl) {
+for (const [k, v] of Object.entries(J)) JID[k] = addNode(v[0], v[1], { j: k, name: v[2], park: isParkKey(k) }).id;
+function link(a, b) { if (!N[a].adj.includes(b)) { N[a].adj.push(b); N[b].adj.push(a); N[a].adjAll.push(b); N[b].adjAll.push(a); } }
+function addRoad([a, b, w, wp, under], park) {
   const pts = [[J[a][0], J[a][1]], ...(wp || []), [J[b][0], J[b][1]]];
-  const rd = { pts, w, under, par: !!(fl.par || fl.br) }; (fl.par || fl.br ? PARLIST : ROADLIST).push(rd);
+  const rd = { pts, w, under, park }; (park ? PARKLIST : ROADLIST).push(rd);
   const seg = []; let L = 0;
   for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); L += d; }
-  const n = Math.max(1, Math.round(L / (fl.par || fl.br ? 62 : 46)));
-  let prev = JID[a], first = true;
+  const n = Math.max(1, Math.round(L / (park ? 62 : 46)));
+  let prev = JID[a];
   for (let k = 1; k < n; k++) {
     let t = L * k / n, i = 0; while (t > seg[i]) { t -= seg[i]; i++; }
     const f = t / seg[i], x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f;
-    const nd = addNode(x, y, { par: !!fl.par, br: !!fl.br });
-    if (fl.br && first) { BR0 = nd.id; link(prev, nd.id, false); } else link(prev, nd.id, true);
-    first = false; prev = nd.id;
+    const nd = addNode(x, y, { park });
+    link(prev, nd.id); prev = nd.id;
   }
-  link(prev, JID[b], true);
+  link(prev, JID[b]);
   return rd;
 }
-ROADS.forEach((r) => addRoad(r, {}));
-BRIDGELINE = addRoad(BRIDGE, { br: 1 });
-PARADISE.forEach((r) => addRoad(r, { par: 1 }));
-const GOAL = JID.GOAL;
+ROADS.forEach((r) => addRoad(r, false));
+PARK.forEach((r) => addRoad(r, true));
+const GOAL = JID.GOAL, HJ = JID.HJ, Y6 = JID.Y6;
+const SJ3 = SHINJUKU3.map((k) => JID[k]);
 (function assignTypes() {
   let seed = 20261203; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  for (const n of N) { n.area = areaOf(n.x, n.y); n.type = null; }
+  for (const n of N) { n.area = n.park ? '代々木公園' : areaOf(n.x, n.y); n.type = null; }
   for (const [k, nm] of Object.entries(STATIONS)) { const n = N[JID[k]]; n.type = 'station'; n.name = nm; }
+  N[HJ].type = 'station'; N[HJ].name = '原宿駅';
   for (const k of DRAGS) N[JID[k]].type = 'drag';
   N[GOAL].type = 'goal';
-  for (const n of N) if ((n.par || n.br) && !n.type) { const x = r(); n.type = n.br ? (x < .7 ? 'star' : 'event') : (x < .58 ? 'star' : x < .85 ? 'skull' : 'event'); }
+  for (const n of N) if (n.park && !n.type) { const x = r(); n.type = x < .55 ? 'star' : x < .82 ? 'skull' : 'card'; }
   for (const [area, names, prices] of SHOPS) {
     const cand = N.filter((n) => !n.type && n.area === area && !n.j).sort(() => r() - .5);
     names.forEach((nm, i) => { const n = cand[i]; if (n) { n.type = 'shop'; n.name = nm; n.price = prices[i]; n.owner = -1; } });
@@ -64,7 +64,7 @@ const GOAL = JID.GOAL;
   spread('cshop', 'なんでも屋', 5, 320); spread('warp', 'マンホール', 6, 380);
   for (const n of free()) { const x = r(); n.type = x < .32 ? 'blue' : x < .56 ? 'red' : x < .88 ? 'event' : 'card'; }
 })();
-const STN = Object.keys(STATIONS).map((k) => JID[k]);
+const STN = Object.keys(STATIONS).map((k) => JID[k]); // 新宿側の駅(原宿駅は含めない)
 const WARPS = N.filter((n) => n.type === 'warp').map((n) => n.id);
 let DIST = [];
 function bfs(from) { const d = new Array(N.length).fill(1e9); d[from] = 0; const q = [from]; while (q.length) { const a = q.shift(); for (const b of N[a].adj) if (d[b] > d[a] + 1) { d[b] = d[a] + 1; q.push(b); } } return d; }
@@ -156,23 +156,20 @@ $('#bgmT').addEventListener('click', () => { initAudio(); setBgm(!bgmOn); });
 //  3Dの準備
 // =====================================================================
 let renderer, scene, camera, W3 = null, PIXF = 2, VW = 0, VH = 0;
-const actors = { players: [], hearts: [], aunt: null, hl: null, arrows: [], drags: [] };
+const actors = { players: [], hearts: [], aunt: null, arrows: [], drags: [], bursts: [] };
 const texCache = {};
 const ptex = (look, pose) => { const k = look + pose; return texCache[k] || (texCache[k] = tex(personCanvas(look, pose))); };
+let sparkTex = null;
 function init3D() {
   if (renderer) return;
   renderer = new THREE.WebGLRenderer({ canvas: $('#cv'), antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(1);
   scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(34, 1, 0.5, 700);
-  W3 = buildWorld(scene, { nodes: N, roads: ROADLIST, paradiseRoads: PARLIST.filter((r) => r !== BRIDGELINE), bridgeRoad: BRIDGELINE });
+  camera = new THREE.PerspectiveCamera(40, 1, 0.3, 1500);
+  W3 = buildWorld(scene, { nodes: N, roads: ROADLIST, parkRoads: PARKLIST });
   // ショーステージのドラァグクイーン
   for (const k of DRAGS) { const n = N[JID[k]]; const s = sprite(ptex('neon', 'stand'), 1.6); s.position.set(n.wx + 1.2, 0.1, n.wz - .6); scene.add(s); actors.drags.push(s); }
-  // 着地の光
-  const hl = new THREE.Group();
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.15, .12, 4, 20), new THREE.MeshBasicMaterial({ color: '#fff6a0' })); ring.rotation.x = Math.PI / 2; ring.position.y = .3; hl.add(ring);
-  const col = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 14, 12, 1, true), new THREE.MeshBasicMaterial({ color: '#fff6c0', transparent: true, opacity: .3, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); col.position.y = 7; hl.add(col);
-  hl.visible = false; scene.add(hl); actors.hl = { g: hl, t: 0, ring, col };
+  sparkTex = ['#fff6a0', '#ff9ad8', '#9af0ff', '#ffffff'].map((c) => tex(sparkleCanvas(c)));
   // 分かれ道の矢印
   const arrG = new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(.7, 0), new THREE.Vector2(-.4, -.55), new THREE.Vector2(-.4, .55)]));
   for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(arrG, new THREE.MeshBasicMaterial({ color: '#ffe14a', side: THREE.DoubleSide, depthTest: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = 5; m.visible = false; scene.add(m); actors.arrows.push(m); }
@@ -181,7 +178,7 @@ function init3D() {
 function sprite(t, h) { const m = new THREE.SpriteMaterial({ map: t, alphaTest: .5 }); const s = new THREE.Sprite(m); const a = t.image.width / t.image.height; s.scale.set(h * a, h, 1); s.center.set(.5, .03); return s; }
 function resize3D() {
   const r = $('#view').getBoundingClientRect(); VW = r.width; VH = r.height;
-  PIXF = Math.max(2, Math.round(Math.min(VW, VH) / 210));
+  PIXF = Math.max(1.5, Math.min(VW, VH) / 260);
   renderer.setSize(Math.ceil(VW / PIXF), Math.ceil(VH / PIXF), false);
   camera.aspect = VW / VH; camera.updateProjectionMatrix();
   placeTop();
@@ -189,68 +186,201 @@ function resize3D() {
 function placeTop() { const r = $('#view').getBoundingClientRect(), pb = $('#pbar').getBoundingClientRect(); const top = pb.bottom - r.top + 6; $('#info').style.top = top + 'px'; $('#vtop').style.top = top + 'px'; }
 window.addEventListener('resize', () => { if (renderer && $('#game').classList.contains('on')) resize3D(); });
 
-// ---- カメラ ----
-const cam = { x: 46, z: 30, yaw: 0, pitch: .9, dist: 22, tx: 46, tz: 30, tyaw: 0, tpitch: .9, tdist: 22, level: 0, zoom: 1, follow: true };
-const LEVELS = [{ d: 30, p: 1.0 }, { d: 60, p: 1.1 }, { d: 0, p: 1.22 }];
-function setLevel(l) { cam.level = l; $('#bZoom').classList.toggle('on', l > 0); }
-function updateCam(dt) {
-  const p = G && G.players[G.cur];
-  const L = LEVELS[cam.level];
-  if (cam.level === 2) {
-    const cx = G && G.unlocked ? 62 : 48, cz = 33;
-    cam.tx = cx; cam.tz = cz; cam.tpitch = L.p;
-    const portraitV = VW < VH;
-    const span = portraitV ? 62 : (G && G.unlocked ? 128 : 96);
-    const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(17)) * camera.aspect);
-    cam.tdist = Math.min(260, (span / 2) / Math.tan(hfov / 2) * .95);
-    if (portraitV && !cam.userYaw) cam.tyaw = -Math.PI / 2;
-  } else {
-    if (cam.follow && p) { cam.tx = p.ax; cam.tz = p.az; }
-    cam.tdist = L.d * cam.zoom; cam.tpitch = Math.max(cam.tpitch, .55); if (!cam.dragging) cam.tpitch += (L.p - cam.tpitch) * Math.min(1, dt * 1.5);
-    if (cam.level !== 2 && cam.tyaw === -Math.PI / 2 && !cam.userYaw) cam.tyaw = 0;
+// ---- 着地したマスがはじけるように光る ----
+function burstAt(id, col) {
+  const n = N[id]; if (!n || !scene) return;
+  const g = new THREE.Group(); g.position.set(n.wx, .26, n.wz);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.85, 1.05, 24), new THREE.MeshBasicMaterial({ color: col || '#fff6a0', transparent: true, side: THREE.DoubleSide, depthWrite: false })); ring.rotation.x = -Math.PI / 2; g.add(ring);
+  const sparks = [];
+  for (let i = 0; i < 16; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkTex[i % sparkTex.length], transparent: true, depthWrite: false })); s.scale.setScalar(.55);
+    const a = i / 16 * Math.PI * 2 + Math.random() * .3; s.position.set(Math.cos(a) * .95, .05, Math.sin(a) * .95);
+    s.userData = { vx: Math.cos(a) * (2.2 + Math.random() * 1.6), vz: Math.sin(a) * (2.2 + Math.random() * 1.6), vy: 2.5 + Math.random() * 2.5 };
+    g.add(s); sparks.push(s);
   }
+  scene.add(g); actors.bursts.push({ g, ring, sparks, t: 0, id });
+}
+function updateBursts(dt) {
+  for (let i = actors.bursts.length - 1; i >= 0; i--) {
+    const b = actors.bursts[i]; b.t += dt;
+    const k = b.t / .9;
+    b.ring.scale.setScalar(1 + k * 1.8); b.ring.material.opacity = Math.max(0, 1 - k);
+    for (const s of b.sparks) { const u = s.userData; u.vy -= 9 * dt; s.position.x += u.vx * dt; s.position.z += u.vz * dt; s.position.y = Math.max(.05, s.position.y + u.vy * dt); s.material.opacity = Math.max(0, 1 - k); }
+    const m = W3.sq[b.id]; if (m) { const bounce = b.t < .5 ? 1 + Math.sin(b.t / .5 * Math.PI) * .35 : 1; m.scale.set(bounce, 1 + (bounce - 1) * 2, bounce); }
+    if (k >= 1) { scene.remove(b.g); b.g.traverse((o) => { if (o.material) o.material.dispose(); if (o.geometry && o.geometry.type === 'RingGeometry') o.geometry.dispose(); }); actors.bursts.splice(i, 1); }
+  }
+}
+const highlight = (id, col) => burstAt(id, col);
+
+// ---- カメラ ----
+// level 0:いまの人を追う / 1:引き / 2:全体(1と2は見回しモード:2本指でずらせる)
+const cam = { x: 46, z: 30, yaw: 0, pitch: .78, dist: 17, tx: 46, tz: 30, tyaw: 0, tpitch: .78, tdist: 17, level: 0, zoom: 1, follow: true, cut: null };
+const BASE = [17, 48, 0];
+function overviewFit() {
+  const un = G && G.unlocked;
+  const x0 = -10, x1 = 1830, y0 = -10, y1 = un ? 2260 : 1330;
+  cam.tx = (x0 + x1) / 2 * S; cam.tz = (y0 + y1) / 2 * S; cam.tyaw = 0; cam.tpitch = 1.22;
+  const vf = THREE.MathUtils.degToRad(camera.fov), hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
+  const w = (x1 - x0) * S, h = (y1 - y0) * S;
+  return Math.min(900, Math.max(w / 2 / Math.tan(hf / 2), h * Math.sin(1.22) / 2 / Math.tan(vf / 2)) * 1.02);
+}
+function setLevel(l) {
+  cam.level = l; cam.zoom = 1;
+  $('#bZoom').classList.toggle('on', l > 0);
+  if (l === 0) { cam.follow = true; cam.tpitch = Math.min(cam.tpitch, 1.1); if (cam.tpitch > .95) cam.tpitch = .78; }
+  if (l === 1) { cam.follow = false; cam.tpitch = 1.0; }
+  if (l === 2) { cam.follow = false; BASE[2] = overviewFit(); }
+  if (l === 1) { const p = G && G.players[G.cur]; if (p) { cam.tx = p.ax; cam.tz = p.az; } }
+}
+function updateCam(dt) {
+  if (cam.cut) { cutFrame(); return; }
+  const p = G && G.players[G.cur];
+  if (cam.level === 0 && cam.follow && p) { cam.tx = p.ax; cam.tz = p.az; }
+  cam.tdist = BASE[cam.level] * cam.zoom * (cam.level ? 1 : .35 + .65 * Math.min(1, Math.max(0, (cam.tpitch - .12) / .6)));
   const k = 1 - Math.exp(-dt * 5);
   cam.x += (cam.tx - cam.x) * k; cam.z += (cam.tz - cam.z) * k; cam.dist += (cam.tdist - cam.dist) * k; cam.pitch += (cam.tpitch - cam.pitch) * k;
-  let dy = cam.tyaw - cam.yaw; cam.yaw += dy * k;
+  cam.yaw += (cam.tyaw - cam.yaw) * k;
   const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-  camera.position.set(cam.x + Math.sin(cam.yaw) * cam.dist * cp, cam.dist * sp, cam.z + Math.cos(cam.yaw) * cam.dist * cp);
-  camera.lookAt(cam.x, 0.8, cam.z);
-  scene.fog.near = cam.dist * .9 + 30; scene.fog.far = cam.dist * 2.4 + 90;
+  // 低い角度では目線の高さに近づけて前を見る
+  const low = Math.max(0, (.55 - cam.pitch) / .43), eye = .9 + low * 1.4;
+  camera.position.set(cam.x + Math.sin(cam.yaw) * cam.dist * cp, Math.max(.7, cam.dist * sp + low * 1.2), cam.z + Math.cos(cam.yaw) * cam.dist * cp);
+  camera.lookAt(cam.x - Math.sin(cam.yaw) * low * 4, eye, cam.z - Math.cos(cam.yaw) * low * 4);
+  scene.fog.near = cam.dist * .9 + 40; scene.fog.far = cam.dist * 2.6 + 130;
 }
 function project(x, y, z) { const v = new THREE.Vector3(x, y, z).project(camera); return { x: (v.x + 1) / 2 * VW, y: (1 - v.y) / 2 * VH, ok: v.z < 1 && v.z > -1 }; }
-// ドラッグで回す、2本指で寄る/引く
+
+// ---- 操作:1本指=回す/上下、2本指=つまんで寄る・引く(見回しモードはずらす)、タップ=マスの内容 ----
 const ptrs = new Map(); let drag = null;
+const panBy = (dx, dy) => { const s = cam.dist * .0022 * (50 / Math.max(30, VH / 10)); const c = Math.cos(cam.yaw), si = Math.sin(cam.yaw); cam.tx -= (dx * c + dy * si) * s; cam.tz -= (-dx * si + dy * c) * s; };
+$('#view').addEventListener('contextmenu', (e) => e.preventDefault());
 $('#view').addEventListener('pointerdown', (e) => {
-  if (e.target.closest('button,.ar')) return;
+  if (e.target.closest('button,.ar,#sqinfo')) return;
+  if (cam.cut) return;
   initAudio(); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, yaw: cam.tyaw, pitch: cam.tpitch, moved: false };
-  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; drag = { pinch: Math.hypot(a.x - b.x, a.y - b.y), zoom: cam.zoom }; }
+  hideSqInfo();
+  if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, yaw: cam.tyaw, pitch: cam.tpitch, moved: false, t0: performance.now(), pan: (e.button === 2 || e.shiftKey) && cam.level > 0, lx: e.clientX, ly: e.clientY };
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; drag = { pinch: Math.hypot(a.x - b.x, a.y - b.y), zoom: cam.zoom, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, moved: true }; }
 });
 window.addEventListener('pointermove', (e) => {
   if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (!drag) return;
-  if (drag.pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; cam.zoom = Math.max(.55, Math.min(1.8, drag.zoom * drag.pinch / Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)))); return; }
+  if (drag.pinch && ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    cam.zoom = Math.max(cam.level ? .25 : .35, Math.min(cam.level ? 2.2 : 2.6, drag.zoom * drag.pinch / Math.max(20, Math.hypot(a.x - b.x, a.y - b.y))));
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    if (cam.level > 0) panBy(mx - drag.mx, my - drag.my);
+    drag.mx = mx; drag.my = my; return;
+  }
+  if (ptrs.size !== 1) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (Math.hypot(dx, dy) > 6) { drag.moved = true; cam.dragging = true; cam.userYaw = true; }
-  if (drag.moved) { cam.tyaw = drag.yaw - dx * 0.008; cam.tpitch = Math.max(.5, Math.min(1.38, drag.pitch + dy * 0.004)); }
+  if (Math.hypot(dx, dy) > 7) { drag.moved = true; }
+  if (!drag.moved) return;
+  if (drag.pan) { panBy(e.clientX - drag.lx, e.clientY - drag.ly); drag.lx = e.clientX; drag.ly = e.clientY; return; }
+  cam.tyaw = drag.yaw - dx * 0.008; cam.tpitch = Math.max(.12, Math.min(1.45, drag.pitch + dy * 0.004));
 });
-const endPtr = (e) => { ptrs.delete(e.pointerId); if (!ptrs.size) { drag = null; cam.dragging = false; } };
+const endPtr = (e) => {
+  if (!ptrs.has(e.pointerId)) return;
+  const d = drag; ptrs.delete(e.pointerId);
+  if (d && !d.moved && !d.pinch && !ptrs.size && e.type === 'pointerup' && performance.now() - d.t0 < 450) tapAt(e.clientX, e.clientY);
+  if (!ptrs.size) drag = null; else if (ptrs.size === 1 && drag && drag.pinch) drag = null;
+};
 window.addEventListener('pointerup', endPtr); window.addEventListener('pointercancel', endPtr);
-$('#view').addEventListener('wheel', (e) => { cam.zoom = Math.max(.55, Math.min(1.8, cam.zoom * (e.deltaY > 0 ? 1.1 : .9))); }, { passive: true });
-$('#bZoom').addEventListener('click', () => { setLevel((cam.level + 1) % 3); cam.follow = true; });
-$('#bMe').addEventListener('click', () => { setLevel(0); cam.follow = true; cam.zoom = 1; cam.tyaw = 0; cam.userYaw = false; });
+$('#view').addEventListener('wheel', (e) => { if (cam.cut) return; cam.zoom = Math.max(.3, Math.min(2.4, cam.zoom * (e.deltaY > 0 ? 1.1 : .9))); }, { passive: true });
+$('#bZoom').addEventListener('click', () => { if (cam.cut) return; setLevel((cam.level + 1) % 3); });
+$('#bMe').addEventListener('click', () => { if (cam.cut) return; cam.tyaw = 0; cam.tpitch = .78; setLevel(0); });
 $('#bBgm').addEventListener('click', () => { initAudio(); setBgm(!bgmOn); });
 $('#bMenu').addEventListener('click', async () => {
-  const v = await modal({ title: 'メニュー', img: '⚙️', text: `いまは${G.round}ターン目。ハート${G.need}個で虹の楽園への道が開きます。\n画面をドラッグすると街をぐるっと回せます。2本指で寄る・引く。`, btns: [{ t: 'ゲームにもどる', v: 0, pri: 1 }, { t: 'タイトルへもどる', s: 'いまのゲームはおしまい', v: 1 }] });
+  const v = await modal({ title: 'メニュー', img: '⚙️', text: `いまは${G.round}ターン目。ハートを${G.need}個集めると、新宿駅から原宿駅行きの電車に乗れるようになります。\n\n・1本指で回す/上下(下げると目線の高さ)\n・2本指でつまむと寄る・引く\n・🔍で引き→全体。見回し中は2本指でずらせる\n・マスをタップすると内容が見られる\n・📍でいまの人にもどる`, btns: [{ t: 'ゲームにもどる', v: 0, pri: 1 }, { t: 'タイトルへもどる', s: 'いまのゲームはおしまい', v: 1 }] });
   if (v === 1) location.reload();
 });
 
+// ---- マスのタップ ----
+const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.2);
+const SQ_INFO = {
+  blue: ['青マス', 'お金がもらえる。'], red: ['赤マス', 'お金が減ったり、戻されたり。'], event: ['!マス', 'ゲイあるあるの出来事が起きる。良いことも悪いことも。'],
+  card: ['カードマス', 'カードを1枚もらえる。'], cshop: ['なんでも屋', 'カードを1枚買える。'], warp: ['マンホール', '地下道を通って、別のマンホールへワープ。'],
+  drag: ['ショーステージ', 'マダム・ネオンのショー。ルーレットで何かが起きる。'], star: ['星マス', '大きく良いことが起きる(代々木公園だけ)。'], skull: ['ドクロマス', '大きく悪いことが起きる(代々木公園だけ)。'],
+  goal: ['メインステージ', 'レインボーマインドのメインステージ。ハートをそろえて一番乗りしたら優勝!'],
+};
+function sqText(n) {
+  if (n.type === 'shop') return [n.name, `${n.area}のお店・${yen(n.price)}`, n.owner >= 0 ? `オーナー:${G.players[n.owner].name}。ほかの人が止まるとチャージ${yen(Math.round(n.price * .3 / 100) * 100)}。` : '空き店舗。止まると買える。'];
+  if (n.type === 'station') {
+    if (n.id === HJ) return ['原宿駅', '駅マス', '代々木公園の入口。新宿駅(西口・東口・南口)へもどる電車に乗れる。'];
+    if (SJ3.includes(n.id)) return [n.name, '駅マス・運賃¥1,000', `ほかの駅へ電車でワープ。ハートを${G.need}個持っていれば、原宿駅行き(代々木公園)に乗れる。` + (G.unlocked ? '' : '(まだ準備中)')];
+    return [n.name, '駅マス・運賃¥1,000', '電車に乗って、ほかの駅へワープできる。'];
+  }
+  const d = SQ_INFO[n.type] || ['マス', '']; return [d[0], n.area, d[1]];
+}
+function tapAt(cx, cy) {
+  if (!G || cam.cut) return;
+  const r = $('#view').getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), camera);
+  const hit = new THREE.Vector3(); if (!ray.ray.intersectPlane(plane, hit)) return;
+  let best = null, bd = 1.5 * Math.max(1, cam.dist / 30);
+  for (const n of N) { if (n.park && !G.unlocked) continue; const d = Math.hypot(n.wx - hit.x, n.wz - hit.z); if (d < bd) { bd = d; best = n; } }
+  if (best) showSqInfo(best, cx - r.left, cy - r.top);
+}
+function showSqInfo(n, x, y) {
+  const [t, sub, d] = sqText(n);
+  const extra = [];
+  if (G.hearts.includes(n.id)) extra.push('💖 レインボーハートが落ちている!');
+  const here = G.players.filter((q) => q.node === n.id); if (here.length) extra.push('👤 ' + here.map((q) => q.name).join('・') + 'がいる');
+  const el = $('#sqinfo');
+  el.innerHTML = `<div class="sqh"><canvas width="16" height="16"></canvas><div><b>${esc(t)}</b><small>${esc(sub)}</small></div></div><p>${esc(d)}</p>${extra.map((e) => `<p class="ex">${esc(e)}</p>`).join('')}`;
+  el.querySelector('canvas').getContext('2d').drawImage(squareCanvas(n.type), 0, 0, 16, 16);
+  el.style.display = 'block';
+  const w = el.offsetWidth, h = el.offsetHeight;
+  el.style.left = Math.max(6, Math.min(VW - w - 6, x - w / 2)) + 'px'; el.style.top = Math.max(6, Math.min(VH - h - 6, y - h - 18)) + 'px';
+  sfx.tap(); burstAt(n.id, '#ffffff');
+  clearTimeout(showSqInfo.t); showSqInfo.t = setTimeout(hideSqInfo, 4500);
+}
+function hideSqInfo() { const el = $('#sqinfo'); if (el) el.style.display = 'none'; }
+
+// ---- ムービー(上下に黒帯、スキップできる) ----
+const V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+const INTRO = [
+  { from: [8, 34, 58], to: [26, 30, 56], look: [20, 8, 24], look2: [22, 10, 24], ms: 3400, cap: '西新宿 — 都庁と高層ビルの街' },
+  { from: [49, 2.6, 37], to: [48.5, 2.8, 26], look: [43, 1.6, 31], look2: [43, 1.6, 28], ms: 3000, cap: '新宿駅 — ここからすべてが始まる' },
+  { from: [46.25, 3, 31], to: [46.25, 3.2, 24.5], look: [46.25, 3, 14], look2: [46.25, 3.4, 12], ms: 3000, cap: '歌舞伎町 — 眠らない街' },
+  { from: [59, 2.2, 43], to: [66, 2.4, 43], look: [63, 1.4, 34], look2: [68, 1.6, 34], ms: 3200, cap: '新宿二丁目 — 虹色の夜が待っている' },
+  { from: [58, 9, 67], to: [80, 9, 67], look: [70, 0, 55], look2: [76, 0, 55], ms: 3000, cap: '新宿御苑 — 都会のオアシス' },
+  { from: [46, 55, 95], to: [46, 90, 80], look: [46, 0, 33], look2: [46, 0, 30], ms: 3400, cap: 'レインボーハートを集めて、代々木公園のレインボーマインドへ!' },
+];
+const PARKCUT = [
+  { from: [47, 3.2, 81], to: [42, 3, 80.3], look: [34, 2.4, 80], look2: [33, 2.2, 80], ms: 3000, cap: '代々木公園 — レインボーマインド開催中!' },
+  { from: [29, 8, 94], to: [25, 6.5, 92], look: [16.5, 1, 83], look2: [16, 1, 82], ms: 3000, cap: '公園の中は虹色の人でいっぱい' },
+  { from: [21, 7, 91], to: [21, 5, 97.5], look: [21, 2.4, 111], look2: [21, 3.4, 111], ms: 3400, cap: 'メインステージ — ここがゴール!' },
+];
+function playCut(shots) {
+  return new Promise((res) => {
+    const el = $('#cut'); el.classList.add('on'); $('#game').classList.add('cutting'); $('#cutcap').textContent = '';
+    hideSqInfo(); $('#labels').innerHTML = '';
+    let skip = false;
+    const sk = $('#cutskip'); sk.onclick = () => { skip = true; };
+    cam.cut = { shots, i: 0, t0: performance.now(), done: () => { cam.cut = null; el.classList.remove('on'); $('#game').classList.remove('cutting'); res(); }, skip: () => skip };
+    $('#cutcap').textContent = shots[0].cap; $('#cutcap').classList.remove('show'); void $('#cutcap').offsetWidth; $('#cutcap').classList.add('show');
+  });
+}
+function cutFrame() {
+  const c = cam.cut; const sh = c.shots[c.i]; const now = performance.now();
+  let k = Math.min(1, (now - c.t0) / sh.ms); const e = k * k * (3 - 2 * k);
+  camera.position.copy(V3(sh.from).lerp(V3(sh.to), e)); camera.lookAt(V3(sh.look).lerp(V3(sh.look2 || sh.look), e));
+  scene.fog.near = 60; scene.fog.far = 220;
+  if (c.skip()) { const p = G && G.players[G.cur]; if (p) { cam.x = cam.tx = p.ax; cam.z = cam.tz = p.az; } c.done(); return; }
+  if (k >= 1) {
+    c.i++;
+    if (c.i >= c.shots.length) { c.done(); return; }
+    c.t0 = now; const cap = $('#cutcap'); cap.textContent = c.shots[c.i].cap; cap.classList.remove('show'); void cap.offsetWidth; cap.classList.add('show');
+  }
+}
+
 // ---- ラベル(地名・分かれ道) ----
-const AREA_LABELS = [['西新宿', 470, 300], ['歌舞伎町', 990, 150], ['新大久保', 640, 40], ['東新宿', 1460, 200], ['新宿三丁目', 1010, 470], ['新宿二丁目', 1400, 650], ['新宿御苑', 1560, 1000], ['中央公園', 165, 520], ['代々木', 640, 1260], ['新宿駅', 770, 640], ['都庁', 400, 470], ['虹の楽園', 2200, 600]];
+const AREA_LABELS = [['西新宿', 470, 300], ['歌舞伎町', 990, 150], ['新大久保', 640, 40], ['東新宿', 1460, 200], ['新宿三丁目', 1010, 470], ['新宿二丁目', 1400, 650], ['新宿御苑', 1560, 1000], ['中央公園', 165, 520], ['代々木', 640, 1260], ['新宿駅', 770, 640], ['都庁', 400, 470], ['代々木公園', 400, 1760], ['原宿', 900, 1500]];
 function updateLabels() {
   const L = $('#labels'); let h = '';
-  if (cam.level >= 1) for (const [t, x, y] of AREA_LABELS) { if (t === '虹の楽園' && !G.unlocked && cam.level < 2) continue; const p = project(x * S, 3, y * S); if (p.ok) h += `<span class="big" style="left:${p.x}px;top:${p.y}px">${t === '虹の楽園' && !G.unlocked ? '???' : t}</span>`; }
-  else for (const n of N) if ((n.type === 'station' || n.type === 'shop' || n.type === 'drag' || n.type === 'goal') && Math.hypot(n.wx - cam.x, n.wz - cam.z) < 13 && (!n.par || G.unlocked)) { const p = project(n.wx, 0, n.wz); if (p.ok) h += `<span style="left:${p.x}px;top:${p.y + 18}px;font-size:11px">${esc(n.type === 'drag' ? 'ショーステージ' : n.type === 'shop' ? n.name + (n.owner >= 0 ? '(' + G.players[n.owner].name + ')' : '') : n.name)}</span>`; }
+  if (cam.cut) { L.innerHTML = ''; return; }
+  if (cam.level >= 1) for (const [t, x, y] of AREA_LABELS) { if ((t === '代々木公園' || t === '原宿') && !G.unlocked && cam.level < 2) continue; const p = project(x * S, 3, y * S); if (p.ok) h += `<span class="big" style="left:${p.x}px;top:${p.y}px">${t === '代々木公園' && !G.unlocked ? '代々木公園(準備中)' : t}</span>`; }
+  else for (const n of N) if ((n.type === 'station' || n.type === 'shop' || n.type === 'drag' || n.type === 'goal') && Math.hypot(n.wx - cam.x, n.wz - cam.z) < 13 * Math.max(1, cam.zoom) && (!n.park || G.unlocked)) { const p = project(n.wx, 0, n.wz); if (p.ok) h += `<span style="left:${p.x}px;top:${p.y + 18}px;font-size:11px">${esc(n.type === 'drag' ? 'ショーステージ' : n.type === 'shop' ? n.name + (n.owner >= 0 ? '(' + G.players[n.owner].name + ')' : '') : n.name)}</span>`; }
   if (G.choice) G.choice.opts.forEach((o, i) => { const a = actors.arrows[i]; const p = project(a.position.x, .4, a.position.z); h += `<span class="ar" data-to="${o.to}" style="left:${p.x}px;top:${p.y}px">${esc(o.label)}</span>`; });
   L.innerHTML = h;
   L.querySelectorAll('.ar').forEach((el) => el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (G.choice) G.choice.done(+el.dataset.to); }));
@@ -286,6 +416,7 @@ async function startGame() {
   cam.x = cam.tx = N[start].wx; cam.z = cam.tz = N[start].wz; setLevel(0);
   resize3D(); renderBar();
   $('#loading').classList.remove('on');
+  await playCut(INTRO);
   run();
 }
 const heartTex = [null, null];
@@ -299,7 +430,7 @@ function heartActor(id) {
 }
 function dropHeart(near) {
   const occ = new Set(G.players.map((p) => p.node).concat(G.hearts));
-  const cand = N.filter((n) => ['blue', 'red', 'event', 'card'].includes(n.type) && !n.par && !n.br && !occ.has(n.id));
+  const cand = N.filter((n) => ['blue', 'red', 'event', 'card'].includes(n.type) && !n.park && !occ.has(n.id));
   let pool;
   if (near != null) pool = cand.filter((n) => DIST[near][n.id] >= 2 && DIST[near][n.id] <= 6);
   else pool = cand.filter((n) => { const m = Math.min(...G.players.map((p) => DIST[p.node][n.id])); return m >= 5 && m <= 16; });
@@ -323,7 +454,7 @@ function renderBar() {
   $('#pbar').querySelectorAll('[data-h]').forEach((el) => { const c = document.createElement('canvas'); c.width = 15; c.height = 14; c.getContext('2d').drawImage(hc, 0, 0); el.appendChild(c); });
   const p = G.players[G.cur], n = N[p.node];
   placeTop();
-  $('#info').innerHTML = `<b>${G.round}ターン目</b>${G.unlocked ? ' 🌈楽園オープン' : ''}<br>📍${esc(n.area)}${n.name ? '・' + esc(n.name) : ''}`;
+  $('#info').innerHTML = `<b>${G.round}ターン目</b>${G.unlocked ? ' 🌈レインボーマインド開催中' : ''}<br>📍${esc(n.area)}${n.name ? '・' + esc(n.name) : ''}`;
 }
 function setMsg(t, sub) { $('#msg').innerHTML = esc(t) + (sub ? `<small>${esc(sub)}</small>` : ''); }
 function setActs(btns) {
@@ -369,7 +500,7 @@ function fxText(fx) {
 // =====================================================================
 async function run() {
   await wait(400);
-  await modal(Object.assign({ title: '新宿へようこそ!', text: `私はショーステージの女王、マダム・ネオンよ♡\n新宿のどこかに「レインボーハート」が2つ現れるわ。誰かが取ると、また別の場所に現れる。\nハートを${G.need}個集めた子が出たら、「虹の楽園」への道が開くの。ハート${G.need}個を持って楽園のゴールに一番乗りした子が優勝よ!\n画面はドラッグでぐるっと回せるわ。`, btns: [{ t: 'はじめる', v: 0, pri: 1 }], cpu: G.players.every((p) => p.cpu), cpuMs: 2500 }, NEON));
+  await modal(Object.assign({ title: '新宿へようこそ!', text: `私はショーステージの女王、マダム・ネオンよ♡\n新宿のどこかに「レインボーハート」が2つ現れるわ。誰かが取ると、また別の場所に現れる。\n誰かがハートを${G.need}個集めたら、代々木公園で「レインボーマインド」が始まるわ。ハート${G.need}個を持っている子は、新宿駅(西口・東口・南口)から原宿駅行きの電車に乗れる。メインステージに一番乗りした子が優勝よ!\n画面は指で回せるし、マスをタップすると中身が見られるわ。`, btns: [{ t: 'はじめる', v: 0, pri: 1 }], cpu: G.players.every((p) => p.cpu), cpuMs: 2500 }, NEON));
   while (!G.over) {
     const p = G.players[G.cur];
     renderBar();
@@ -386,6 +517,7 @@ async function turn(p) {
   await banner(`${p.name}の番`, p.cpu ? 'CPU' : '', p.color);
   if (p.skip > 0) { p.skip--; renderBar(); await modal({ title: '1回休み', look: p.look, pose: 'sad', text: `${p.name}はお休み中…`, cpu: true, cpuMs: 1100 }); return; }
   if (G.aunt === p.i) { const stop = await auntAct(p); if (stop || G.over) return; }
+  if (canRide(p) && SJ3.includes(p.node)) { if (await askRide(p)) return; }
   let rolls = 1, plus = 0, used = false;
   if (G.unlocked && p.hearts < G.need) plus += 2;
   while (true) {
@@ -395,7 +527,7 @@ async function turn(p) {
       break;
     }
     const usable = p.cards.filter((k) => !CARDS[k].auto);
-    setMsg(`${p.name}の番`, used ? 'カードを使ったよ。サイコロをふろう' : plus ? `追い上げボーナス:出た目+${plus}` : '画面をドラッグすると街を回せる');
+    setMsg(`${p.name}の番`, used ? 'カードを使ったよ。サイコロをふろう' : plus ? `追い上げボーナス:出た目+${plus}` : 'マスをタップすると内容が見られる');
     const v = await setActs([{ t: rolls > 1 ? 'サイコロ(2回)' : 'サイコロ', s: plus ? `+${plus}` : '', cls: 'roll', v: 'roll' }, { t: `カード ${p.cards.length}`, s: used ? '使用ずみ' : '使う', cls: 'cardb', v: 'card', dis: used || !usable.length }]);
     if (v === 'roll') break;
     const k = await modal({ title: 'カードを使う', img: '🃏', text: '1ターンに1枚まで。', btns: usable.map((c) => ({ t: `${CARDS[c].ic} ${CARDS[c].n}`, s: CARDS[c].d, v: c })).concat([{ t: 'やめる', v: null }]) });
@@ -410,14 +542,10 @@ async function turn(p) {
   let total = plus;
   for (let i = 0; i < rolls; i++) total += await diceBlock(p, p.ex > 0);
   if (p.ex > 0) { p.ex--; renderBar(); }
-  // サイコロのあとに全体を見られる
+  // サイコロのあとは🔍で見回してから進める
   if (!p.cpu) {
-    setMsg(`${total}マス進む`, '引きで見ると、ハートや道がわかるよ');
-    while (true) {
-      const v = await setActs([{ t: `${total}マス進む`, cls: 'go', v: 'go' }, { t: '引きで見る', cls: 'view', v: 1 }, { t: '全体を見る', cls: 'view', v: 2 }]);
-      if (v === 'go') break;
-      setLevel(cam.level === v ? 0 : v);
-    }
+    setMsg(`${total}マス進む`, '🔍で見回せる(引き→全体)');
+    await setActs([{ t: `${total}マス進む`, cls: 'go', v: 'go' }]);
     setLevel(0);
   }
   setMsg(`${p.name}:${total}マス進む`);
@@ -454,8 +582,10 @@ function tween(p, to, ms) {
     f();
   });
 }
+const canRide = (p) => G.unlocked && p.hearts >= G.need;
 function targetFor(p) {
-  if (G.unlocked && p.hearts >= G.need) return GOAL;
+  if (N[p.node].park) return canRide(p) || p.hearts >= G.need ? GOAL : HJ;
+  if (canRide(p)) return SJ3.slice().sort((a, b) => DIST[p.node][a] - DIST[p.node][b])[0];
   let best = -1, bd = 1e9; for (const k of G.hearts) { const d = DIST[p.node][k]; if (d < bd) { bd = d; best = k; } }
   return best >= 0 ? best : p.node;
 }
@@ -467,8 +597,6 @@ function branchLabel(from, to) {
 function moveOptions(p) {
   let opts = N[p.node].adj.filter((x) => x !== p.prev);
   if (!opts.length) opts = N[p.node].adj.slice();
-  if (p.hearts < G.need) opts = opts.filter((x) => x !== BR0);
-  if (!opts.length) opts = N[p.node].adj.filter((x) => x !== BR0);
   return opts;
 }
 async function chooseDir(p, opts) {
@@ -505,7 +633,6 @@ async function moveBack(p, n) {
   for (let i = 0; i < n; i++) {
     let to;
     if (p.trail.length >= 2) { p.trail.pop(); to = p.trail[p.trail.length - 1]; } else to = pick(N[p.node].adj);
-    if (to === BR0 && p.hearts < G.need && N[p.node].par) to = p.node;
     p.prev = -1; p.node = to; sfx.step(); await tween(p, to, 200);
     if (await passEvents(p, false)) return;
   }
@@ -532,30 +659,46 @@ async function passEvents(p, last) {
     if (p.hearts >= G.need && !G.unlocked) await unlock(p);
     if (G.aunt < 0 && G.round >= 2) await auntAppear();
   }
-  if (p.node === GOAL) { G.over = true; G.winner = p; p.left = 0; return true; }
+  if (p.node === GOAL) {
+    if (p.hearts >= G.need) { G.over = true; G.winner = p; p.left = 0; return true; }
+    sfx.bad(); await say('ハートが足りない!', `${p.name}、ハートが${G.need}個ないとステージには上がれないわ。広場の入口からやり直しよ!`, '中央広場の入口へ', p);
+    await warpTo(p, Y6); p.left = 0; return true;
+  }
+  if (!last && canRide(p) && SJ3.includes(p.node)) { if (await askRide(p)) { p.left = 0; return true; } }
   if (G.aunt === p.i && !last) { const other = G.players.find((q) => q !== p && q.node === p.node); if (other) await handAunt(p, other, 'すれちがいざまに'); }
   return false;
 }
-// 虹の楽園への道が開く
+// 代々木公園でレインボーマインドが始まる
 async function unlock(p) {
   G.unlocked = true;
-  link(JID.C2E, BR0, true); computeDist();
-  W3.fence.visible = false; W3.bridge.visible = true; W3.paradise.visible = true;
-  const ids = N.filter((n) => n.br || n.par).map((n) => n.id).sort((a, b) => N[a].x - N[b].x);
+  W3.closed.visible = false; W3.event.visible = true; W3.park.visible = true;
+  const ids = N.filter((n) => n.park).map((n) => n.id).sort((a, b) => N[b].y - N[a].y);
   ids.forEach((id) => { W3.sq[id].scale.setScalar(.01); });
   sfx.fan(); renderBar();
-  cam.follow = false; cam.tx = 92; cam.tz = 30; setLevel(1); cam.level = 1;
-  await wait(600);
-  for (const id of ids) { W3.sq[id].scale.setScalar(1); if (Math.random() < .5) sfx.tap(); await wait(55); }
-  await modal(Object.assign({ title: '虹の楽園への道が開いた!', text: `${p.name}がハートを${G.need}個そろえたわ!\n新宿御苑前駅の東に、虹の楽園への橋がかかったわよ。楽園は良いマスがたくさん…でも悪いマスは超キツいわ。\nハート${G.need}個を持っている子だけが橋を渡れる。楽園の奥の「レインボーゲート」に一番乗りした子が優勝!\nまだそろってない子には追い上げボーナス(サイコロ+2)をあげる♡`, cpu: p.cpu, cpuMs: 3000, cpuName: p.name }, NEON));
-  cam.follow = true; setLevel(0);
+  cam.follow = false; cam.tx = 24; cam.tz = 92; cam.tyaw = 0; cam.level = 1; cam.zoom = 1.6; cam.tpitch = 1.05; $('#bZoom').classList.add('on');
+  await wait(700);
+  for (const id of ids) { W3.sq[id].scale.setScalar(1); if (Math.random() < .5) sfx.tap(); await wait(45); }
+  await modal(Object.assign({ title: 'レインボーマインド開幕!', text: `${p.name}がハートを${G.need}個そろえたわ!\n代々木公園で「レインボーマインド」が始まったわよ。\nハート${G.need}個を持っている子は、新宿駅(西口・東口・南口)のマスで原宿駅行きの電車に乗れる。通りかかるだけでも乗れるわ。\n公園は星マスとドクロマスばかり。メインステージに一番乗りした子が優勝!\nまだそろってない子には追い上げボーナス(サイコロ+2)をあげる♡`, cpu: p.cpu, cpuMs: 3000, cpuName: p.name }, NEON));
+  setLevel(0);
 }
-
+// 新宿駅から原宿駅へ
+async function askRide(p) {
+  const v = await modal({ title: '原宿駅行きに乗る?', img: '🚃', sub: N[p.node].name, text: `ハートが${G.need}個そろっているから、原宿駅行きの電車に乗れる。代々木公園のメインステージを目指そう!(運賃無料・このターンはおしまい)`, btns: [{ t: '乗る', v: 1, pri: 1 }, { t: 'まだ乗らない', v: 0 }], two: true, cpu: p.cpu, cpuPick: 1, cpuMs: 1200, cpuName: p.name });
+  if (!v) return false;
+  await rideToPark(p); return true;
+}
+async function rideToPark(p) {
+  sfx.warp(); toast('原宿駅に到着!');
+  const a = actors.players[p.i]; a.warp = 1; await wait(500);
+  p.node = HJ; p.prev = -1; p.trail = [HJ]; p.ax = N[HJ].wx; p.az = N[HJ].wz; a.warp = 0;
+  cam.x = cam.tx = p.ax; cam.z = cam.tz = p.az; renderBar();
+  if (!G.parkShown) { G.parkShown = true; await playCut(PARKCUT); }
+  highlight(HJ, '#ff9ad8'); actors.players[p.i].jump = .6;
+}
 // ---- 止まったマス ----
-function highlight(id) { const h = actors.hl; h.g.visible = true; h.g.position.set(N[id].wx, 0, N[id].wz); h.t = 2.2; }
 async function land(p) {
   const n = N[p.node];
-  highlight(n.id); renderBar();
+  highlight(n.id, { blue: '#9af0ff', red: '#ff7a7a', star: '#ffe14a', skull: '#c08aff', goal: '#ff9ad8' }[n.type] || '#fff6a0'); renderBar();
   await wait(300);
   const t = n.type;
   if (t === 'blue') {
@@ -573,11 +716,11 @@ async function land(p) {
     await applyFx(p, e[2]);
   } else if (t === 'star') {
     const e = pick(STAR); sfx.fan(); actors.players[p.i].jump = .5;
-    await modal({ title: e[0], look: p.look, pose: 'jump', bg: '#7a5a10', sub: '楽園の星マス', text: e[1], fx: fxText(e[2]), fxc: 'p', cpu: p.cpu, cpuMs: 1500, cpuName: p.name });
+    await modal({ title: e[0], look: p.look, pose: 'jump', bg: '#7a5a10', sub: '公園の星マス', text: e[1], fx: fxText(e[2]), fxc: 'p', cpu: p.cpu, cpuMs: 1500, cpuName: p.name });
     await applyFx(p, e[2]);
   } else if (t === 'skull') {
     const e = pick(SKULL); sfx.bad();
-    await modal({ title: e[0], look: p.look, pose: 'sad', bg: '#2a1a3a', sub: '楽園のドクロマス', text: e[1], fx: fxText(e[2]), fxc: 'm', cpu: p.cpu, cpuMs: 1500, cpuName: p.name });
+    await modal({ title: e[0], look: p.look, pose: 'sad', bg: '#2a1a3a', sub: '公園のドクロマス', text: e[1], fx: fxText(e[2]), fxc: 'm', cpu: p.cpu, cpuMs: 1500, cpuName: p.name });
     await applyFx(p, e[2]);
   } else if (t === 'card') {
     const k = pick(CARD_POOL); sfx.good();
@@ -632,6 +775,12 @@ async function cardShop(p) {
   if (v) { p.money -= CARDS[v].price; sfx.coin(); await giveCard(p, v); }
 }
 async function station(p, n) {
+  if (n.id === HJ) {
+    const v = await modal({ title: '原宿駅', img: '🚉', sub: '駅マス', text: '新宿駅へもどる電車に乗れる(運賃¥1,000)。', btns: [{ t: '乗らない', v: null }].concat(SJ3.map((id) => ({ t: `${N[id].name}へ`, v: id, dis: p.money < 1000 }))), cpu: p.cpu, cpuPick: canRide(p) || p.hearts >= G.need ? null : SJ3[0], cpuMs: 1200, cpuName: p.name });
+    if (v != null) { p.money -= 1000; renderBar(); await warpTo(p, v, `${N[v].name}に着いた!`); }
+    return;
+  }
+  if (canRide(p) && SJ3.includes(n.id)) { if (await askRide(p)) return; }
   const fare = 1000, others = STN.filter((id) => id !== n.id);
   let cpuPick = null;
   if (p.cpu && p.money >= fare + 2000) { const tg = targetFor(p); let bd = DIST[n.id][tg] - 4; for (const id of others) if (DIST[id][tg] < bd) { bd = DIST[id][tg]; cpuPick = id; } }
@@ -650,9 +799,10 @@ async function dragShow(p) {
   }, NEON));
   if (pickI === 0) { G.players.forEach((q) => { q.money += 3000; }); sfx.coin(); await say('ご祝儀タイム', 'みんなにご祝儀よ♡', '全員+¥3,000', p); }
   if (pickI === 1) {
-    const pos = shuffle(G.players.map((q) => q.node));
-    sfx.warp(); G.players.forEach((q, i) => { q.node = pos[i]; q.prev = -1; q.trail = [q.node]; q.ax = N[q.node].wx; q.az = N[q.node].wz; });
-    await say('シャッフル!', '全員の場所を入れかえちゃった!', '', p);
+    const who = G.players.filter((q) => !N[q.node].park);
+    const pos = shuffle(who.map((q) => q.node));
+    sfx.warp(); who.forEach((q, i) => { q.node = pos[i]; q.prev = -1; q.trail = [q.node]; q.ax = N[q.node].wx; q.az = N[q.node].wz; });
+    await say('シャッフル!', who.length < G.players.length ? '新宿にいる子の場所を入れかえちゃった!(公園にいる子はそのまま)' : '全員の場所を入れかえちゃった!', '', p);
   }
   if (pickI === 2) { await say('パレード!', `${p.name}、パレードの山車に乗っていきなさい!`, '10マス進む', p); await moveFwd(p, 10); }
   if (pickI === 3) {
@@ -704,7 +854,8 @@ async function battle(p, q) {
   $('#bvs').textContent = 'VS'; box.classList.add('on');
   const sr = $('#bstage').getBoundingClientRect(); cv.width = 160; cv.height = Math.max(120, Math.round(160 * sr.height / Math.max(1, sr.width)));
   loop(); sfx.fan();
-  const prize = q.hearts > 0 ? 'レインボーハート1個' : '¥5,000';
+  const inPark = N[p.node].park;
+  const prize = q.hearts > 0 && !inPark ? 'レインボーハート1個' : '¥5,000';
   const msg = (t) => { $('#bmsg').innerHTML = esc(t).replace(/\n/g, '<br>'); };
   const ctl = $('#bctl');
   msg(`鉢合わせバトル!\n決めポーズで勝負よ!勝ったら${q.name}から${prize}をもらえる。\n💪マッスルは😉ウインクに、😉ウインクは🤗ハグに、🤗ハグは💪マッスルに勝つ!`);
@@ -732,7 +883,7 @@ async function battle(p, q) {
   $('#bvs').textContent = `${winner.name}の勝ち!`;
   let res;
   if (hasOmamori(loser)) res = `${loser.name}のおまもりが守った!`;
-  else if (loser.hearts > 0) { loser.hearts--; winner.hearts++; res = `${winner.name}が${loser.name}からレインボーハートをうばった!`; sfx.heart(); }
+  else if (loser.hearts > 0 && !inPark) { loser.hearts--; winner.hearts++; res = `${winner.name}が${loser.name}からレインボーハートをうばった!`; sfx.heart(); }
   else { const v = Math.min(5000, Math.max(0, loser.money)); loser.money -= v; winner.money += v; res = `${winner.name}が${yen(v)}をうばった!`; sfx.coin(); }
   msg(res); renderBar();
   if (p.cpu && q.cpu) await wait(1800 * cpuSpeed()); else await okBtn('OK');
@@ -775,7 +926,7 @@ async function auntAct(p) {
 // ---- カード ----
 async function chooseTarget(p, k) {
   const others = G.players.filter((q) => q !== p);
-  return modal({ title: `${CARDS[k].n}を誰に?`, img: CARDS[k].ic, btns: others.map((q) => ({ t: q.name, s: `ハート${q.hearts}個・${yen(q.money)}${G.aunt === q.i ? '・おばさん付き' : ''}`, v: q.i, dis: (CARDS[k].heart && q.hearts === 0) || (CARDS[k].aunt && G.aunt !== p.i) })).concat([{ t: 'やめる', v: null }]) });
+  return modal({ title: `${CARDS[k].n}を誰に?`, img: CARDS[k].ic, btns: others.map((q) => ({ t: q.name, s: `ハート${q.hearts}個・${yen(q.money)}${G.aunt === q.i ? '・おばさん付き' : ''}`, v: q.i, dis: (CARDS[k].heart && q.hearts === 0) || (CARDS[k].aunt && G.aunt !== p.i) || (k === 'swap' && (N[q.node].park || N[p.node].park)) })).concat([{ t: 'やめる', v: null }]) });
 }
 async function useCard(p, k, ti) {
   const c = CARDS[k]; p.cards.splice(p.cards.indexOf(k), 1); renderBar();
@@ -785,13 +936,14 @@ async function useCard(p, k, ti) {
   if (k === 'edr') return { plus: 4 };
   if (k === 'train') {
     let dest;
-    if (p.cpu) { const tg = targetFor(p); dest = STN.slice().sort((a, b) => DIST[a][tg] - DIST[b][tg])[0]; }
-    else dest = await modal({ title: 'どの駅へ?', img: '🚃', btns: STN.filter((id) => id !== p.node).map((id) => ({ t: N[id].name, s: N[id].area + (G.hearts.some((h) => DIST[id][h] <= 5) ? ' 💖近い!' : ''), v: id })) });
-    await warpTo(p, dest, `${N[dest].name}へ!`); return 'end';
+    if (p.cpu) { if (canRide(p)) dest = HJ; else { const tg = targetFor(p); dest = STN.slice().sort((a, b) => DIST[a][tg] - DIST[b][tg])[0]; } }
+    else dest = await modal({ title: 'どの駅へ?', img: '🚃', btns: (canRide(p) && p.node !== HJ ? [{ t: '原宿駅', s: '代々木公園・レインボーマインド', v: HJ }] : []).concat(STN.filter((id) => id !== p.node).map((id) => ({ t: N[id].name, s: N[id].area + (G.hearts.some((h) => DIST[id][h] <= 5) ? ' 💖近い!' : ''), v: id }))) });
+    if (dest === HJ) await rideToPark(p); else await warpTo(p, dest, `${N[dest].name}へ!`);
+    return 'end';
   }
   if (k === 'sensor') {
     const h = G.hearts.slice().sort((a, b) => DIST[p.node][a] - DIST[p.node][b])[0];
-    const near = N.filter((n) => !n.par && !n.br && DIST[n.id][h] === 3 && !G.hearts.includes(n.id));
+    const near = N.filter((n) => !n.park && DIST[n.id][h] === 3 && !G.hearts.includes(n.id));
     const dest = near.length ? pick(near).id : h;
     await warpTo(p, dest, 'ハートの近くへワープ!'); return {};
   }
@@ -817,10 +969,9 @@ function cpuCard(p) {
   if (has('thief') && leader.hearts > 0 && (leader.hearts >= p.hearts || leader.hearts >= G.need - 1)) return { card: 'thief', target: leader.i };
   if (has('push') && G.aunt === p.i) return { card: 'push', target: leader.i };
   if (leader.hearts >= G.need - 1 && leader.skip === 0) { if (has('dota')) return { card: 'dota', target: leader.i }; if (has('ex') && !leader.ex) return { card: 'ex', target: leader.i }; }
-  if (has('swap') && G.unlocked && leader.hearts >= G.need && (N[leader.node].par || N[leader.node].br) && !N[p.node].par && p.hearts >= G.need) return { card: 'swap', target: leader.i };
-  if (has('sensor') && dist > 10 && !(G.unlocked && p.hearts >= G.need)) return { card: 'sensor' };
+  if (has('sensor') && dist > 10 && p.hearts < G.need && !N[p.node].park) return { card: 'sensor' };
   if (dist > 9 && has('taxi')) return { card: 'taxi' };
-  if (dist > 18 && has('train')) return { card: 'train' };
+  if ((dist > 18 || (canRide(p) && !N[p.node].park && dist > 6)) && has('train')) return { card: 'train' };
   if (dist > 6 && dist <= 14 && has('edr') && Math.random() < .6) return { card: 'edr' };
   if (has('scan') && Math.random() < .3) { const rich = others.slice().sort((a, b) => b.money - a.money)[0]; return { card: 'scan', target: rich.i }; }
   return null;
@@ -849,9 +1000,9 @@ async function finish() {
   sfx.fan(); setLevel(0);
   if (w) { G.cur = w.i; highlight(w.node); actors.players[w.i].jump = 3; await banner('ゴール!', `${w.name}の優勝`, w.color); }
   const html = `<ol class="rank">${rank.map((p, i) => `<li><i style="background:${p.color}"></i><span>${i + 1}位 ${esc(p.name)}</span><em>💖${p.hearts}・${yen(p.money)}</em></li>`).join('')}</ol>`;
-  const v = await modal(Object.assign({ title: w ? `${w.name}の優勝!` : '時間切れ!', text: w ? `レインボーゲートに一番乗りしたのは${w.name}!\n今夜の新宿の主役はあなたよ♡` : 'ハートの数とお金で順位を決めたわ。', html, btns: [{ t: 'もう一度遊ぶ', v: 1, pri: 1 }, { t: '結果をシェア', v: 2 }, { t: 'タイトルへ', v: 3 }] }, NEON));
+  const v = await modal(Object.assign({ title: w ? `${w.name}の優勝!` : '時間切れ!', text: w ? `レインボーマインドのメインステージに一番乗りしたのは${w.name}!\n今夜の新宿の主役はあなたよ♡` : 'ハートの数とお金で順位を決めたわ。', html, btns: [{ t: 'もう一度遊ぶ', v: 1, pri: 1 }, { t: '結果をシェア', v: 2 }, { t: 'タイトルへ', v: 3 }] }, NEON));
   if (v === 2) {
-    const text = `新宿ゲイライフ双六で${w ? w.name + 'が虹の楽園のゴールに一番乗り!' : '遊んだ!'}(${G.round}ターン)🌈`;
+    const text = `新宿ゲイライフ双六で${w ? w.name + 'がレインボーマインドのメインステージに一番乗り!' : '遊んだ!'}(${G.round}ターン)🌈`;
     try { if (navigator.share) await navigator.share({ title: '新宿ゲイライフ双六', text, url: location.href.split('#')[0] }); else { await navigator.clipboard.writeText(text + ' ' + location.href.split('#')[0]); toast('コピーしました'); } } catch (e) {}
     return finish();
   }
@@ -866,6 +1017,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
   if (G && renderer && $('#game').classList.contains('on')) {
     const t = now / 1000;
+    if (cam.cut) { updateCam(dt); renderer.render(scene, camera); updateLabels(); requestAnimationFrame(frame); return; }
     // コマ
     const groups = {};
     G.players.forEach((q) => { const k = q.moving ? 'm' + q.i : q.node; (groups[k] = groups[k] || []).push(q); });
@@ -888,9 +1040,10 @@ function frame(now) {
     for (const h of actors.hearts) { const u = h.userData; u.t += dt; u.s.position.y = 1.9 + Math.sin(u.t * 3) * .25; const bl = (u.t % 3) > 2.85; if (u.blink !== bl) { u.blink = bl; u.s.material.map = heartTex[bl ? 1 : 0]; } }
     // ショーステージの人
     actors.drags.forEach((s, i) => { s.position.y = .1 + Math.abs(Math.sin(t * 2 + i)) * .15; });
-    // 着地の光
-    const hl = actors.hl; if (hl.t > 0) { hl.t -= dt; hl.ring.scale.setScalar(1 + Math.sin(t * 10) * .12); hl.col.material.opacity = Math.min(.35, hl.t * .3); if (hl.t <= 0) hl.g.visible = false; }
-    // 楽園のマスがポンと出る
+    // 着地のはじける光
+    updateBursts(dt);
+    // レインボーマインドの観客
+    if (W3.event.visible) for (const c of W3.crowd) { const u = c.userData; const j = Math.sin(t * 5 + u.ph); c.position.y = Math.max(0, j) * .35; const tx = j > .6 ? u.jump : u.stand; if (c.material.map !== tx) { c.material.map = tx; c.material.needsUpdate = true; } }
     updateCam(dt);
     renderer.render(scene, camera);
     updateLabels();
@@ -901,4 +1054,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 $('#startBtn').addEventListener('click', startGame);
-window.__G = () => G; window.__N = N; window.__cam = cam; window.__battle = (a, b) => battle(G.players[a], G.players[b]); // 確認用
+window.__G = () => G; window.__N = N; window.__cam = cam; window.__battle = (a, b) => battle(G.players[a], G.players[b]); window.__ride = (i) => { G.parkShown = false; return rideToPark(G.players[i]); }; window.__unl = () => { G.unlocked = true; W3.closed.visible = false; W3.event.visible = true; W3.park.visible = true; }; // 確認用

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#121626">
-<meta name="description" content="新宿の街を歩き回ってレインボーハートを集め、現れた虹の楽園のゴールを目指すドット絵のすごろく。最大4人(CPUあり)。">
+<meta name="description" content="新宿の街を歩き回ってレインボーハートを集め、代々木公園のレインボーマインドのメインステージを目指すドット絵のすごろく。最大4人(CPUあり)。">
 <meta property="og:title" content="新宿ゲイライフ双六">
-<meta property="og:description" content="レインボーハートを集めて、虹の楽園のゴールへ。新宿が舞台のドット絵すごろく。">
+<meta property="og:description" content="レインボーハートを集めて、代々木公園のレインボーマインドへ。新宿が舞台のドット絵すごろく。">
 <title>新宿ゲイライフ双六</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 56 8 32a12 12 0 0 1 24-14 12 12 0 0 1 24 14z' fill='%23ff4a6a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -104,6 +104,24 @@ canvas.pxim,.pxim{image-rendering:pixelated;image-rendering:crisp-edges}
 .ab.dir{background:#3a5aa8;color:#fff;font-size:15px}
 .ab:disabled{opacity:.4}
 
+/* ---- マスの内容 ---- */
+#sqinfo{position:absolute;display:none;z-index:6;max-width:250px;padding:8px 10px;background:rgba(20,24,58,.95);border:3px solid #fffaf0;border-radius:6px;box-shadow:4px 4px 0 rgba(0,0,0,.45);font-size:13px;line-height:1.45}
+#sqinfo .sqh{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+#sqinfo .sqh canvas{width:32px;height:32px;image-rendering:pixelated;flex:none}
+#sqinfo b{display:block;font-weight:400;font-size:16px}
+#sqinfo small{display:block;color:var(--mute);font-size:11px}
+#sqinfo p{margin:0}
+#sqinfo p.ex{color:#ffd0e0;margin-top:3px}
+/* ---- ムービー ---- */
+#cut{position:absolute;inset:0;z-index:15;display:none;pointer-events:none}
+#cut.on{display:block}
+#game.cutting .pbar,#game.cutting .info,#game.cutting .vtop,#game.cutting #labels,#game.cutting .panel{visibility:hidden}
+#cut::before,#cut::after{content:'';position:absolute;left:0;right:0;height:12%;background:#000}
+#cut::before{top:0}#cut::after{bottom:0}
+#cutcap{position:absolute;left:0;right:0;bottom:14%;text-align:center;padding:0 16px;font-size:clamp(16px,4.6vw,22px);color:#fff;text-shadow:2px 2px 0 #14183a,-1px -1px 0 #14183a;opacity:0}
+#cutcap.show{animation:cap 3s steps(10) forwards}
+@keyframes cap{0%{opacity:0;transform:translateY(8px)}15%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+#cutskip{position:absolute;right:10px;top:calc(12% + 8px);pointer-events:auto;padding:6px 12px;border:2px solid #fff;border-radius:14px;background:rgba(0,0,0,.55);color:#fff;font-size:13px}
 /* ---- モーダル ---- */
 .ov{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(6,8,24,.45);padding:max(10px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}
 .ov.on{display:flex}
@@ -161,7 +179,7 @@ canvas.pxim,.pxim{image-rendering:pixelated;image-rendering:crisp-edges}
   <div class="sw">
     <div class="logo"><small>SHINJUKU GAY LIFE</small><h1>新宿ゲイライフ<br>双六</h1></div>
     <canvas id="hero" width="96" height="48"></canvas>
-    <p class="lead">新宿の街に現れる「レインボーハート」を集めると、<br>どこかに「虹の楽園」への道が現れる。<br>楽園のゴールに一番乗りした人が優勝!</p>
+    <p class="lead">新宿の街に現れる「レインボーハート」を集めると、<br>代々木公園で「レインボーマインド」が開幕。<br>新宿駅から電車で原宿へ。メインステージに一番乗りした人が優勝!</p>
     <div class="card pbox">
       <h2>プレイヤー<span style="font-size:12px;color:var(--mute);margin-left:6px">最大4人・CPUも入れられる</span></h2>
       <div id="slots"></div>
@@ -194,13 +212,15 @@ canvas.pxim,.pxim{image-rendering:pixelated;image-rendering:crisp-edges}
     <div class="pbar" id="pbar"></div>
     <div class="info" id="info"></div>
     <div class="vtop" id="vtop">
-      <button class="vb" id="bZoom" aria-label="ズーム">🔍</button>
+      <button class="vb" id="bZoom" aria-label="見回す(引き→全体)">🔍</button>
       <button class="vb" id="bMe" aria-label="いまの人へ">📍</button>
       <button class="vb" id="bBgm" aria-label="BGM">♪</button>
       <button class="vb" id="bMenu" aria-label="メニュー">≡</button>
     </div>
     <div class="banner" id="banner"><b></b><span></span></div>
     <div id="dblock"></div>
+    <div id="sqinfo"></div>
+    <div id="cut"><div id="cutcap"></div><button id="cutskip">スキップ ▶▶</button></div>
   </div>
   <div class="panel">
     <div id="msg"></div>
