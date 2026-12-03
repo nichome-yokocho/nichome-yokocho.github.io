@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#17112e">
 <meta name="description" content="二丁目のゲイバーの店子になって、常連さんの好みを覚えて素早くお酒を作る。怒らせたら閉店。">
 <meta property="og:title" content="二丁目 店子ラッシュ">
-<meta property="og:description" content="常連さんの「いつもの」を覚えて、素早くお酒を作る反射ゲーム。">
+<meta property="og:description" content="常連さんの「いつもの」を覚えて、素早くお酒を作るドット絵のバー経営ゲーム。">
 <title>二丁目 店子ラッシュ</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M14 10h36L34 34v18h10v4H20v-4h10V34z' fill='%232fb5a8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#17112e;--bg2:#211845;--ink:#f6efe4;--mute:#c3b8da;--red:#e8433a;--amber:#ffb347;--pink:#ff4fa3;--teal:#2fb5a8;--line:#3a2e6a}
+:root{color-scheme:dark;--bg:#120c22;--bg2:#211845;--ink:#f6efe4;--mute:#c3b8da;--red:#e8433a;--amber:#ffb347;--pink:#ff4fa3;--teal:#2fe0d0;--line:#3a2e6a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
@@ -22,132 +22,114 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 
 /* タイトル */
 #title{overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));background:radial-gradient(120% 55% at 50% 0%,#14465a 0%,var(--bg) 70%)}
-.logo{text-align:center;margin:28px 0 4px}
-.logo small{display:block;color:var(--teal);font:400 15px/1 "Dela Gothic One",sans-serif;letter-spacing:.2em;margin-bottom:8px}
-.logo h1{margin:0;font:400 clamp(36px,12vw,56px)/1.05 "Dela Gothic One",sans-serif;color:#fff;text-shadow:0 0 14px rgba(47,181,168,.9),0 4px 0 #0d3a3a}
-.lead{color:var(--mute);font-weight:700;text-align:center;margin:12px 0 16px;font-size:15px}
-.card{background:rgba(33,24,69,.92);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
-.card h2{margin:0 0 8px;font:400 18px/1.2 "Dela Gothic One",sans-serif}
+.logo{text-align:center;margin:26px 0 6px}
+.logo small{display:block;color:var(--teal);font:400 16px/1 "DotGothic16",sans-serif;letter-spacing:.2em;margin-bottom:8px;text-shadow:0 0 8px var(--teal)}
+.logo h1{margin:0;font:400 clamp(40px,13vw,60px)/1.05 "DotGothic16",sans-serif;color:#fff;text-shadow:0 0 12px #ff4fa3,0 0 2px #fff,4px 4px 0 #5a1a4a}
+#titleCv{display:block;width:100%;max-width:384px;margin:10px auto 0;image-rendering:pixelated;border-radius:8px;border:2px solid var(--line)}
+.lead{color:var(--mute);font-weight:700;text-align:center;margin:12px 0 14px;font-size:15px}
+.card{background:rgba(33,24,69,.92);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font:400 18px/1.2 "DotGothic16",sans-serif;color:var(--teal)}
 .card ul{margin:0;padding-left:1.2em;color:var(--mute);font-size:14px;font-weight:700}
 .card li b{color:var(--ink)}
-.recipe{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px;font-weight:700}
+.recipe{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px;font-weight:700;margin:0}
 .recipe dt{color:var(--amber)}
 .recipe dd{margin:0;color:var(--mute)}
-.start{display:block;width:100%;min-height:62px;border:0;border-radius:18px;background:var(--teal);color:#06201e;font:400 22px/1 "Dela Gothic One",sans-serif;box-shadow:0 5px 0 #187268}
-.start:active{transform:translateY(3px);box-shadow:0 2px 0 #187268}
+.start{display:block;width:100%;min-height:62px;border:0;border-radius:12px;background:var(--pink);color:#fff;font:400 24px/1 "DotGothic16",sans-serif;box-shadow:0 5px 0 #8a2a5a}
+.start:active{transform:translateY(3px);box-shadow:0 2px 0 #8a2a5a}
 .best{text-align:center;color:var(--mute);font-weight:700;font-size:14px;margin:10px 0 0}
 .links{display:flex;justify-content:center;gap:16px;margin-top:10px;font-weight:700;font-size:14px}
 .links a,.links button{color:var(--mute);background:none;border:0;text-decoration:underline;padding:6px}
 
 /* ゲーム */
-#game{background:#120d22}
-.hud{display:flex;align-items:center;gap:8px;padding:max(6px,env(safe-area-inset-top)) 8px 6px;background:#17112e;border-bottom:1px solid var(--line);font-weight:900}
-.hud .night{font:400 15px/1 "Dela Gothic One",sans-serif;color:var(--teal)}
-.hud .clock{font:400 18px/1 "Dela Gothic One",sans-serif}
-.hud .yen{flex:1;text-align:right;color:var(--amber)}
-.hearts{color:var(--red);letter-spacing:-1px;font-size:17px}
-.hearts i{font-style:normal;color:#4a3a6e}
-.ib{flex:none;width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:#211845;font-size:17px}
+#game{background:#0b0716}
+.hud{display:flex;align-items:center;gap:8px;padding:max(6px,env(safe-area-inset-top)) 8px 6px;background:#150e2a;border-bottom:2px solid #2a1f52;font-family:"DotGothic16",sans-serif}
+.hud .night{color:var(--teal);font-size:15px}
+.hud .clock{font-size:19px}
+.hud .yen{flex:1;text-align:right;color:var(--amber);font-size:17px}
+.hearts{color:#ff4f6a;font-size:16px;letter-spacing:-1px}
+.hearts i{font-style:normal;color:#3a2e5a}
+.ib{flex:none;width:38px;height:38px;border-radius:8px;border:2px solid #2a1f52;background:#211845;font-size:17px}
+.stagewrap{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0b0716}
+.stage{position:relative;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#ovl{position:absolute;inset:0}
+.cb{position:absolute;transform:translate(-50%,-100%);min-width:56px;max-width:86px;background:#fff;color:#2a1630;border:2px solid #2a1630;border-radius:6px;padding:3px 4px 4px;text-align:center;font:400 12px/1.2 "DotGothic16",sans-serif;box-shadow:2px 2px 0 rgba(0,0,0,.45);cursor:pointer}
+.cb:active{z-index:2}
+.cb::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top-color:#2a1630;border-bottom:0}
+.cb small{display:block;font-size:10px;color:#6a4a7a;margin-top:1px}
+.cb .pt{display:block;height:4px;background:#d8d0e0;margin-top:3px;border-radius:2px;overflow:hidden}
+.cb .pt i{display:block;height:100%;width:100%;background:#4ac46a}
+.cb.usual{background:#fff3b0}
+.cb.say{background:#e2fbf6}
+.cb.mad{background:#ffd0cc}
+.cb.talkT{outline:3px solid var(--pink);outline-offset:1px}
+.cb .wt{position:absolute;top:-10px;right:-6px;background:#3fd0e0;color:#06201e;font-size:10px;border:2px solid #2a1630;border-radius:5px;padding:0 3px}
+.cb .rg{position:absolute;top:-10px;left:-6px;background:var(--teal);color:#06201e;font-size:10px;border:2px solid #2a1630;border-radius:5px;padding:0 3px}
+#mb{position:absolute;transform:translate(-50%,0);width:max-content;max-width:180px;background:#ffe1f0;color:#2a1630;border:2px solid #8a1a52;border-radius:6px;padding:3px 7px 4px;font:400 12.5px/1.3 "DotGothic16",sans-serif;box-shadow:2px 2px 0 rgba(0,0,0,.5);display:none;cursor:pointer;z-index:3}
+#mb.chat{background:#fff;border-color:#2a1630}
+#mb b{display:block;font-weight:400;font-size:10px;color:#b0306a}
+#mb .tb{display:block;height:4px;background:#f0b8d8;margin-top:3px;overflow:hidden;border-radius:2px}
+#mb .tb i{display:block;height:100%;background:#e0287a}
+.fly{position:absolute;pointer-events:none;font:400 15px/1 "DotGothic16",sans-serif;color:var(--amber);text-shadow:2px 2px 0 #000;animation:fly 1s ease-out forwards;white-space:nowrap;z-index:4}
+@keyframes fly{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-40px);opacity:0}}
 
-.mama{position:relative;display:flex;gap:8px;align-items:center;padding:8px 10px;background:linear-gradient(#2a1240,#1d1238);border-bottom:1px solid var(--line);min-height:78px}
-.mama .av{flex:none;width:54px;height:54px;border-radius:50%;border:2px solid var(--pink);background:#3a1840;overflow:hidden;position:relative}
-.mama .av.target{box-shadow:0 0 0 3px #fff,0 0 16px var(--pink);cursor:pointer}
-.mama .msg{flex:1}
-.mama .msg p{margin:0;background:#fff;color:#2a1630;border-radius:4px 14px 14px 14px;padding:6px 10px;font-weight:900;font-size:14px;line-height:1.4}
-.mama .msg p.req{background:#ffe1f0;outline:2px solid var(--pink)}
-.mama .tbar{height:5px;border-radius:3px;background:#0d0a1f;margin-top:5px;overflow:hidden;display:none}
-.mama .tbar i{display:block;height:100%;width:100%;background:var(--pink)}
-#act{flex:none;display:none;min-width:84px;min-height:54px;border:0;border-radius:14px;background:var(--pink);color:#fff;font:400 15px/1.15 "Dela Gothic One",sans-serif;box-shadow:0 4px 0 #9a2a62;padding:4px 8px}
-#act:active{transform:translateY(2px);box-shadow:0 2px 0 #9a2a62}
-#act small{display:block;font:900 11px/1 "Zen Kaku Gothic New",sans-serif;margin-top:3px}
-
-.bar{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;background:radial-gradient(90% 70% at 50% 35%,#2e2058 0%,#1a1236 80%);overflow:hidden}
-.shelf{position:absolute;left:0;right:0;height:56px;display:flex;align-items:flex-end;gap:5px;padding:0 8px;border-bottom:5px solid #3b2a1c;box-shadow:0 10px 12px -6px rgba(255,179,71,.2);opacity:.75}
-.shelf i{display:block;flex:none;border-radius:4px 4px 2px 2px;position:relative}
-.shelf i::before{content:"";position:absolute;left:30%;right:30%;top:-12px;height:13px;background:inherit;border-radius:2px}
-.bar::before{content:"BAR 灯";position:absolute;right:12px;top:8px;z-index:1;font:400 18px/1 "Dela Gothic One",sans-serif;color:#9ff4ea;text-shadow:0 0 10px var(--teal);opacity:.8}
-.seats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0 6px 8px;align-items:end}
-.seat{position:relative;display:flex;flex-direction:column;align-items:center;min-height:186px;justify-content:flex-end;border-radius:14px;border:2px solid transparent;padding:4px 2px 6px;transition:background .15s}
-.seat.closed{opacity:.25}
-.seat.empty .stool{opacity:.9}
-.seat.can{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
-.seat.talkT{border-color:var(--pink);background:rgba(255,79,163,.12)}
-.bub{position:relative;width:100%;background:#fff;color:#2a1630;border-radius:12px;padding:5px 4px;text-align:center;font-weight:900;font-size:13px;line-height:1.25;margin-bottom:6px;min-height:38px;display:flex;flex-direction:column;justify-content:center}
-.bub::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
-.bub small{display:block;font-weight:700;font-size:10.5px;color:#7a5a86;line-height:1.25;margin-top:2px}
-.bub.usual{background:#fff6cc}.bub.usual::after{border-top-color:#fff6cc}
-.bub.say{background:#e9f7f5}.bub.say::after{border-top-color:#e9f7f5}
-.bub.mad{background:#ffd6d2}.bub.mad::after{border-top-color:#ffd6d2}
-.face{width:68px;height:68px;position:relative}
-.face svg{width:100%;height:100%;display:block}
-.nm{font-weight:900;font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.reg{position:absolute;top:2px;left:2px;background:var(--teal);color:#06201e;border-radius:6px;padding:1px 4px;font-size:10px;font-weight:900}
-.pat{width:86%;height:6px;border-radius:3px;background:#0d0a1f;overflow:hidden;margin-top:3px}
-.pat i{display:block;height:100%;width:100%;background:#6bdc8c;border-radius:3px}
-.water{position:absolute;top:2px;right:2px;background:#3fd0e0;color:#06201e;font-size:10px;font-weight:900;border-radius:6px;padding:1px 4px}
-.ring{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;pointer-events:none}
-.stool{width:40px;height:52px;margin-top:4px;background:linear-gradient(#5a3a2a,#5a3a2a) 50% 10px/6px 42px no-repeat;position:relative}
-.stool::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;border-radius:12px;background:#b0261c}
-.counter{height:16px;background:linear-gradient(#8a5530,#5a3218);border-top:2px solid #c98a55}
-.fly{position:absolute;pointer-events:none;font-weight:900;font-size:16px;color:var(--amber);text-shadow:0 2px 0 #000;animation:fly 1s ease-out forwards;white-space:nowrap}
-@keyframes fly{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-46px);opacity:0}}
-
-.make{background:#17112e;border-top:1px solid var(--line);padding:8px 8px max(10px,env(safe-area-inset-bottom))}
-.glass{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.gview{flex:1;display:flex;align-items:center;gap:8px;background:#0d0a1f;border:2px solid var(--line);border-radius:14px;padding:4px 10px;min-height:50px}
+.make{background:#150e2a;border-top:2px solid #2a1f52;padding:6px 8px max(10px,env(safe-area-inset-bottom))}
+.glass{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.gview{flex:1;display:flex;align-items:center;gap:8px;background:#0b0716;border:2px solid #2a1f52;border-radius:8px;padding:3px 8px;min-height:46px}
 .gview.ready{border-color:var(--amber)}
-.gicon{flex:none;width:28px;height:38px;position:relative;border:2px solid #cfe3ff;border-top:0;border-radius:0 0 6px 6px;overflow:hidden;opacity:.85}
-.gicon i{position:absolute;left:0;right:0;bottom:0;background:#e8a43a;transition:height .15s}
-.gname{line-height:1.2}
-.gname b{display:block;font-size:16px}
-.gname span{font-size:12px;color:var(--mute);font-weight:700}
-.side{flex:none;min-width:58px;min-height:50px;border-radius:14px;border:2px solid var(--line);background:#211845;font-weight:900;font-size:14px;line-height:1.1}
-.side.on{background:#4a5a10;border-color:#d8ee5a;color:#fff}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.ing{min-height:52px;border-radius:13px;border:0;font-weight:900;font-size:14px;line-height:1.15;padding:2px;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.45)}
-.ing:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
-.ing small{display:block;font-size:10px;opacity:.85;font-weight:700}
+.gname{line-height:1.2;font-family:"DotGothic16",sans-serif}
+.gname b{display:block;font-weight:400;font-size:16px}
+.gname span{font-size:11.5px;color:var(--mute)}
+#act{flex:none;display:none;min-width:92px;min-height:46px;border:0;border-radius:8px;background:var(--pink);color:#fff;font:400 15px/1.1 "DotGothic16",sans-serif;box-shadow:0 4px 0 #8a2a5a}
+#act:active{transform:translateY(2px);box-shadow:0 2px 0 #8a2a5a}
+#act small{display:block;font-size:11px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.ing{min-height:50px;border-radius:8px;border:2px solid rgba(0,0,0,.4);font:400 12.5px/1.15 "DotGothic16",sans-serif;padding:2px 0;white-space:nowrap;letter-spacing:-.04em;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.5)}
+.ing:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.5)}
+.ing small{display:block;font-size:10px;opacity:.8}
 .ing.sp{background:#7a4a1e;color:#fff2dc}
 .ing.mx{background:#1d5a6a;color:#e2fbff}
-.ing .cnt{position:absolute;right:4px;top:3px;background:var(--amber);color:#2a1606;border-radius:8px;font-size:11px;padding:0 5px}
-.hint{text-align:center;color:var(--mute);font-size:11.5px;font-weight:700;margin-top:6px}
+.ing.lm{background:#6a7a10;color:#fbffd0}
+.ing.tr{background:#3a2e52;color:#e8e0ff}
+.ing .cnt{position:absolute;right:3px;top:2px;background:var(--amber);color:#2a1606;border-radius:5px;font-size:11px;padding:0 4px}
+.ing.on{outline:3px solid #9ff4ea}
+.hint{text-align:center;color:var(--mute);font-size:11.5px;font-weight:700;margin-top:5px}
 
 .ov{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(8,5,18,.75);padding:max(12px,env(safe-area-inset-top)) 10px 0}
 .ov.on{display:flex}
-.sheet{width:100%;max-width:480px;max-height:100%;overflow-y:auto;background:#211845;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom));animation:up .35s ease-out}
+.sheet{width:100%;max-width:480px;max-height:100%;overflow-y:auto;background:#211845;border:2px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom));animation:up .35s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
-.kicker{margin:0;text-align:center;color:var(--teal);font:400 17px/1.2 "Dela Gothic One",sans-serif}
-.big2{margin:4px 0 10px;text-align:center;font:400 clamp(28px,8vw,38px)/1.2 "Dela Gothic One",sans-serif}
+.kicker{margin:0;text-align:center;color:var(--teal);font:400 17px/1.2 "DotGothic16",sans-serif}
+.big2{margin:4px 0 10px;text-align:center;font:400 clamp(28px,8vw,36px)/1.2 "DotGothic16",sans-serif}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
-.stats div{background:#17112e;border-radius:12px;padding:8px;text-align:center}
-.stats b{display:block;font:400 20px/1.2 "Dela Gothic One",sans-serif;color:var(--amber)}
+.stats div{background:#17112e;border-radius:8px;padding:8px;text-align:center}
+.stats b{display:block;font:400 20px/1.2 "DotGothic16",sans-serif;color:var(--amber)}
 .stats span{font-size:12px;color:var(--mute);font-weight:700}
-.quote{background:#ffe1f0;color:#2a1630;border-radius:14px;padding:10px 12px;font-weight:900;margin:0 0 12px;font-size:15px}
-.btn{display:block;width:100%;min-height:56px;border:0;border-radius:16px;background:var(--teal);color:#06201e;font:400 19px/1.2 "Dela Gothic One",sans-serif;box-shadow:0 4px 0 #187268}
+.quote{background:#ffe1f0;color:#2a1630;border-radius:8px;padding:10px 12px;font-weight:900;margin:0 0 12px;font-size:15px}
+.btn{display:block;width:100%;min-height:56px;border:0;border-radius:10px;background:var(--pink);color:#fff;font:400 20px/1.2 "DotGothic16",sans-serif;box-shadow:0 4px 0 #8a2a5a}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.sub{min-height:48px;border-radius:14px;border:2px solid var(--line);background:#17112e;font-weight:900;font-size:15px}
-.memo{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:5px}
-.memo li{display:flex;gap:8px;align-items:center;background:#17112e;border-radius:12px;padding:6px 8px;font-size:13px;font-weight:700;color:var(--mute)}
-.memo li b{color:var(--ink)}
-.memo .face{width:40px;height:40px;flex:none}
-#toast{position:fixed;left:50%;bottom:30%;transform:translateX(-50%);background:#fff;color:#1a1030;font-weight:900;padding:8px 16px;border-radius:20px;z-index:40;display:none}
+.sub{min-height:48px;border-radius:10px;border:2px solid var(--line);background:#17112e;font-weight:900;font-size:15px}
+#toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);background:#fff;color:#1a1030;font:400 15px/1.3 "DotGothic16",sans-serif;padding:8px 14px;border-radius:8px;border:2px solid #2a1630;z-index:40;display:none;max-width:90%;text-align:center}
 #yk-back{position:fixed;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));z-index:30;display:none;padding:6px 10px;border-radius:14px;background:rgba(10,8,24,.78);border:1px solid #352a66;color:#f4f1ea;font:700 12px/1 'Hiragino Sans',sans-serif;text-decoration:none}
 .shake{animation:shake .35s}
-@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes shake{25%{transform:translate(-55%,-100%)}75%{transform:translate(-45%,-100%)}}
+.hearts.shake{animation:shk .35s}
+@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 </style>
 </head>
 <body>
 
 <section id="title" class="screen on">
   <div class="logo"><small>二丁目 BAR 灯</small><h1>店子<br>ラッシュ</h1></div>
-  <p class="lead">今夜からあなたはゲイバーの店子。<br>常連さんの「いつもの」を覚えて、素早くお酒を作ろう。<br>常連さんを怒らせすぎたら、お店は閉店。</p>
+  <canvas id="titleCv" width="192" height="100"></canvas>
+  <p class="lead">今夜からあなたはゲイバーの店子。<br>常連さんの「いつもの」を覚えて、素早くお酒を作ろう。<br>怒らせすぎたら、お店は閉店。</p>
   <div class="card">
     <h2>遊び方</h2>
     <ul>
-      <li><b>お酒を作る</b>:下のボタンでお酒と割り物を入れる。お酒は押した回数で 1回=薄め/2回=ふつう/3回=濃いめ</li>
-      <li><b>出す</b>:できたらお客さんをタップ</li>
-      <li><b>常連さんの好みを覚える</b>:はじめての時に教えてくれる。次からは「いつもの!」としか言わない。NGなお酒を出すと激怒</li>
-      <li><b>ママの頼みごと</b>:ママの吹き出しがピンクになったら最優先で</li>
+      <li><b>お酒を作る</b>:下のボタンを押すと、店子がそのサーバーまで歩いて注ぐ。お酒は押した回数で 1回=薄め/2回=ふつう/3回=濃いめ</li>
+      <li><b>出す</b>:できたらお客さんをタップ。店子が運んでくれる</li>
+      <li><b>常連さんの好みを覚える</b>:はじめての時だけ教えてくれる。次からは「いつもの!」。NGなお酒を出すと激怒</li>
+      <li><b>ママの頼みごと</b>:ママが近寄ってきたら最優先で</li>
     </ul>
   </div>
   <div class="card">
@@ -167,20 +149,16 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
     <span class="hearts" id="hHeart"></span>
     <button class="ib" id="menuBtn" aria-label="メニュー">≡</button>
   </div>
-  <div class="mama">
-    <div class="av" id="mamaAv"></div>
-    <div class="msg"><p id="mamaTxt">いらっしゃい</p><div class="tbar" id="mamaBar"><i></i></div></div>
-    <button id="act"></button>
-  </div>
-  <div class="bar" id="bar">
-    <div class="seats" id="seats"></div>
-    <div class="counter"></div>
+  <div class="stagewrap" id="wrap">
+    <div class="stage" id="stage">
+      <canvas id="cv" width="192" height="200"></canvas>
+      <div id="ovl"><div id="mb"></div></div>
+    </div>
   </div>
   <div class="make">
     <div class="glass">
-      <div class="gview" id="gview"><div class="gicon"><i id="gfill" style="height:0"></i></div><div class="gname"><b id="gName">からっぽ</b><span id="gSub">お酒と割り物を入れてね</span></div></div>
-      <button class="side" id="lemon">🍋<br>レモン</button>
-      <button class="side" id="trash">捨てる</button>
+      <div class="gview" id="gview"><div class="gname"><b id="gName">からっぽ</b><span id="gSub">ボタンを押すと店子が作りに行くよ</span></div></div>
+      <button id="act"></button>
     </div>
     <div class="grid" id="ings"></div>
     <div class="hint" id="hint">お客さんをタップで出す</div>
@@ -227,150 +205,308 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// ---------- お酒 ----------
-const SPIRITS = { whisky: 'ウイスキー', shochu: '焼酎', gin: 'ジン', tequila: 'テキーラ' };
-const MIXERS = { soda: 'ソーダ', oolong: 'ウーロン茶', tonic: 'トニック', water: '水' };
+// ================= お酒 =================
+const ING = [ // 左から順にサーバーが並ぶ(ボタンも同じ順)
+  { k: 'whisky', n: 'ウイスキー', kind: 'sp', col: '#c9791a' },
+  { k: 'shochu', n: '焼酎', kind: 'sp', col: '#dfe9f0' },
+  { k: 'gin', n: 'ジン', kind: 'sp', col: '#3a9a6a' },
+  { k: 'tequila', n: 'テキーラ', kind: 'sp', col: '#e8d070' },
+  { k: 'lemon', n: 'レモン', kind: 'lm', col: '#ffe14a' },
+  { k: 'soda', n: 'ソーダ', kind: 'mx', col: '#cfe8ff' },
+  { k: 'oolong', n: 'ウーロン茶', kind: 'mx', col: '#8a4a1a' },
+  { k: 'tonic', n: 'トニック', kind: 'mx', col: '#e8f4ff' },
+  { k: 'water', n: '水', kind: 'mx', col: '#7ac8ff' },
+];
+const INGK = Object.fromEntries(ING.map((x, i) => [x.k, Object.assign({ i }, x)]));
+const STX = [14, 34, 54, 74, 96, 118, 138, 158, 178];   // サーバーのx座標
+const SEATX = [44, 82, 120, 158];                          // いすのx座標
 const DR = {
-  highball:  { n: 'ハイボール',   sp: 'whisky',  mx: 'soda',   price: 800 },
-  mizuwari:  { n: '水割り',       sp: 'whisky',  mx: 'water',  price: 800 },
-  oolonghai: { n: 'ウーロンハイ', sp: 'shochu',  mx: 'oolong', price: 700 },
-  sour:      { n: 'レモンサワー', sp: 'shochu',  mx: 'soda',   lemon: true, price: 700 },
-  gintonic:  { n: 'ジントニック', sp: 'gin',     mx: 'tonic',  price: 900 },
-  tequila:   { n: 'テキーラ',     sp: 'tequila', mx: null,     price: 1000, nostr: true },
-  oolong:    { n: 'ウーロン茶',   sp: null,      mx: 'oolong', price: 400, soft: true },
-  water:     { n: 'お水',         sp: null,      mx: 'water',  price: 0, soft: true },
+  highball:  { n: 'ハイボール',   sp: 'whisky',  mx: 'soda',   price: 800, col: '#f0b850' },
+  mizuwari:  { n: '水割り',       sp: 'whisky',  mx: 'water',  price: 800, col: '#e0a040' },
+  oolonghai: { n: 'ウーロンハイ', sp: 'shochu',  mx: 'oolong', price: 700, col: '#8a4a1a' },
+  sour:      { n: 'レモンサワー', sp: 'shochu',  mx: 'soda',   lemon: true, price: 700, col: '#fff3a0' },
+  gintonic:  { n: 'ジントニック', sp: 'gin',     mx: 'tonic',  price: 900, col: '#e0f4ff' },
+  tequila:   { n: 'テキーラ',     sp: 'tequila', mx: null,     price: 1000, nostr: true, col: '#e8d070' },
+  oolong:    { n: 'ウーロン茶',   sp: null,      mx: 'oolong', price: 400, soft: true, col: '#7a3a10' },
+  water:     { n: 'お水',         sp: null,      mx: 'water',  price: 0, soft: true, col: '#bfe6ff' },
 };
 const STR = ['', '薄め', 'ふつう', '濃いめ'];
 const ALC = Object.keys(DR).filter((k) => !DR[k].soft);
-const recipeHTML = Object.values(DR).map((d) => `<dt>${d.n}</dt><dd>${[d.sp && SPIRITS[d.sp], d.mx && MIXERS[d.mx], d.lemon && 'レモン'].filter(Boolean).join(' + ')}${d.nostr ? '(1回でOK)' : ''}</dd>`).join('');
+const recipeHTML = Object.values(DR).map((d) => `<dt>${d.n}</dt><dd>${[d.sp && INGK[d.sp].n, d.mx && INGK[d.mx].n, d.lemon && 'レモン'].filter(Boolean).join(' + ')}${d.nostr ? '(1回でOK)' : ''}</dd>`).join('');
 $('#recipeList').innerHTML = recipeHTML; $('#recipeList2').innerHTML = recipeHTML;
 function resolve(g) {
   if (!g.sp && !g.mx && !g.lemon) return null;
-  for (const [id, d] of Object.entries(DR)) {
-    if (d.sp === g.sp && d.mx === g.mx && !!d.lemon === g.lemon) return id;
-  }
+  for (const [id, d] of Object.entries(DR)) if (d.sp === g.sp && d.mx === g.mx && !!d.lemon === g.lemon) return id;
   return 'mystery';
 }
 function orderText(drink, str) { const d = DR[drink]; return d.n + (d.soft || d.nostr ? '' : (str === 2 ? '' : STR[str])); }
 
-// ---------- お客さん ----------
+// ================= 人 =================
 const REGULARS = [
   { id: 'ken', name: 'ケンさん', look: 'gachi', usual: ['highball', 3], intro: 'いつもこれ。覚えといて!' },
   { id: 'mitsuru', name: 'ミツルくん', look: 'maegami', usual: ['sour', 1], ban: ['tequila'], intro: 'テキーラだけは絶対ムリ…' },
-  { id: 'bucho', name: '部長', look: 'suit', usual: ['mizuwari', 2], ban: ['gintonic'], intro: 'ジンは苦手なんだよ' },
-  { id: 'lulu', name: 'ルル姐さん', look: 'drag', usual: ['tequila', 2], ban: ['highball', 'sour'], intro: '炭酸はドレスがきつくなるからNGよ' },
-  { id: 'kuma', name: 'ヒゲ熊さん', look: 'kuma', usual: ['oolonghai', 3], intro: '濃いめな。薄いと泣くぞ' },
-  { id: 'yu', name: 'ユウくん', look: 'student', usual: ['gintonic', 2], ban: ['highball', 'mizuwari'], intro: 'ウイスキーは苦くて無理です!' },
-  { id: 'sho', name: 'ショウちゃん', look: 'normal', usual: ['oolong', 0], ban: ALC, intro: 'お酒飲めないの。絶対お酒は出さないで' },
-  { id: 'taka', name: 'タカさん', look: 'glasses', usual: ['highball', 1], intro: '明日早いから薄めでね' },
+  { id: 'lulu', name: 'ルル姐さん', look: 'drag', usual: ['tequila', 2], ban: ['highball', 'sour'], intro: '炭酸はドレスがきつくなるからNG' },
+  { id: 'sho', name: 'ショウちゃん', look: 'normal', usual: ['oolong', 0], ban: ALC, intro: 'お酒は飲めないの。絶対出さないで' },
 ];
-const ONE_LOOKS = ['gachi', 'maegami', 'suit', 'student', 'normal', 'glasses', 'kuma'];
+const ONE_LOOKS = ['suit', 'student', 'glasses', 'kuma', 'gachi2', 'normal2'];
 const ONE_NAMES = ['一見さん', '観光の人', '会社帰りの人', 'はじめての人', '友だち連れ'];
+const LOOKS = {
+  gachi:   { skin: '#c98a5a', hair: '#1e130c', style: 'buzz', shirt: '#e8433a', pants: '#2a3050', tank: 1 },
+  gachi2:  { skin: '#b8784a', hair: '#1e130c', style: 'buzz', shirt: '#2a2a2a', pants: '#3a4a6a', tank: 1 },
+  maegami: { skin: '#f1c9a5', hair: '#5a3a22', style: 'bangs', shirt: '#a8d8ff', pants: '#3a3a5a' },
+  drag:    { skin: '#f3c7b0', hair: '#ff3d9a', style: 'wig', shirt: '#9a3ad8', pants: '#9a3ad8', dress: 1, lips: '#d01848', blush: 1 },
+  normal:  { skin: '#eabb94', hair: '#6a4a2a', style: 'short', shirt: '#6a5acd', pants: '#2a2a3a' },
+  normal2: { skin: '#e8b090', hair: '#a06a3a', style: 'short', shirt: '#4a9a6a', pants: '#2a2a3a' },
+  suit:    { skin: '#e8b88f', hair: '#141414', style: 'side', shirt: '#24305e', pants: '#24305e', tie: 1 },
+  kuma:    { skin: '#d29a6a', hair: '#2a1a12', style: 'buzz', shirt: '#6a3a2a', pants: '#3a2a1a', beard: '#3a2414' },
+  student: { skin: '#f0c39c', hair: '#3a2a1a', style: 'spiky', shirt: '#ffb347', pants: '#3a4a6a' },
+  glasses: { skin: '#e6b48a', hair: '#8a8a8a', style: 'short', shirt: '#2fa598', pants: '#333', glasses: 1 },
+  mama:    { skin: '#f6cdb8', hair: '#2a0a1a', style: 'updo', shirt: '#ff4fa3', pants: '#ff4fa3', dress: 1, lips: '#d01848', blush: 1 },
+  me:      { skin: '#f0c39c', hair: '#121212', style: 'short', shirt: '#f4f4f4', pants: '#1a1a1a', vest: '#1a1a1a' },
+};
 
-// ---------- 顔(SVG) ----------
-const SK = { gachi: '#c98a5a', maegami: '#f1c9a5', suit: '#e8b88f', drag: '#f3c7b0', kuma: '#d29a6a', student: '#f0c39c', normal: '#eabb94', glasses: '#e6b48a', mama: '#f6cdb8' };
-function face(look, mood, tint) {
-  const s = SK[look] || '#eabb94';
-  const cloth = tint || { gachi: '#e8433a', maegami: '#a8d8ff', suit: '#24305e', drag: '#9a3ad8', kuma: '#4a7a3a', student: '#ffb347', normal: '#6a5acd', glasses: '#2fb5a8', mama: '#ff4fa3' }[look];
-  let back = '', hair = '', extra = '';
-  if (look === 'drag' || look === 'mama') back = `<circle cx="30" cy="27" r="22" fill="${look === 'mama' ? '#7a2a5a' : '#ff6ac1'}"/>`;
-  if (look === 'gachi' || look === 'kuma') hair = `<path d="M13 26 Q14 11 30 11 Q46 11 47 26 Q42 17 30 17 Q18 17 13 26Z" fill="#2a1a12"/>`;
-  if (look === 'maegami') hair = `<path d="M11 30 Q10 9 30 9 Q50 9 49 30 Q46 22 42 23 Q36 26 30 22 Q24 26 18 23 Q14 22 11 30Z" fill="#5a3a22"/>`;
-  if (look === 'suit') hair = `<path d="M12 27 Q12 10 30 10 Q48 10 48 25 Q40 15 24 18 Q16 20 12 27Z" fill="#141414"/>`;
-  if (look === 'student') hair = `<path d="M12 27 L14 14 L19 18 L22 9 L27 15 L31 8 L35 15 L40 9 L42 17 L46 13 L48 27 Q40 18 30 18 Q20 18 12 27Z" fill="#3a2a1a"/>`;
-  if (look === 'normal') hair = `<path d="M12 28 Q11 10 30 10 Q49 10 48 28 Q44 18 30 19 Q18 18 12 28Z" fill="#6a4a2a"/>`;
-  if (look === 'glasses') { hair = `<path d="M12 26 Q13 11 30 11 Q47 11 48 26 Q45 16 30 16 Q16 16 12 26Z" fill="#888"/>`; extra += `<g fill="none" stroke="#222" stroke-width="1.6"><circle cx="23.5" cy="30" r="4.6"/><circle cx="36.5" cy="30" r="4.6"/><path d="M28 30h4"/></g>`; }
-  if (look === 'drag' || look === 'mama') hair = `<path d="M11 30 Q8 8 30 7 Q52 8 49 30 Q46 15 30 15 Q14 15 11 30Z" fill="${look === 'mama' ? '#2a0a1a' : '#ff3d9a'}"/>`;
-  if (look === 'kuma') extra += `<path d="M14 32 Q16 50 30 51 Q44 50 46 32 Q42 42 30 42 Q18 42 14 32Z" fill="#3a2414"/>`;
-  const ey = mood === 'mad' ? `<path d="M20 25 L27 27.5 M40 25 L33 27.5" stroke="#2a1a12" stroke-width="2.2" stroke-linecap="round"/>` : (look === 'gachi' || look === 'kuma' ? `<path d="M19 25h8M33 25h8" stroke="#2a1a12" stroke-width="2.6" stroke-linecap="round"/>` : `<path d="M20 25.5h6M34 25.5h6" stroke="#3a2a1a" stroke-width="1.4" stroke-linecap="round"/>`);
-  const eyes = mood === 'happy' ? `<path d="M20.5 30 q3 -3 6 0 M33.5 30 q3 -3 6 0" stroke="#1a1010" stroke-width="2" fill="none" stroke-linecap="round"/>` : `<circle cx="23.5" cy="30" r="2" fill="#1a1010"/><circle cx="36.5" cy="30" r="2" fill="#1a1010"/>`;
-  const lash = (look === 'drag' || look === 'mama') ? `<path d="M20 28l-2-2M22 27.5l-1-2.5M38 27.5l1-2.5M40 28l2-2" stroke="#000" stroke-width="1.2"/><circle cx="19" cy="35" r="3" fill="#ff7aa8" opacity=".55"/><circle cx="41" cy="35" r="3" fill="#ff7aa8" opacity=".55"/>` : '';
-  const lips = (look === 'drag' || look === 'mama') ? '#d01848' : '#7a3a2a';
-  const mouth = mood === 'mad' ? `<path d="M25 41 q5 -4 10 0" stroke="${lips}" stroke-width="2.4" fill="none" stroke-linecap="round"/>` : mood === 'happy' ? `<path d="M24 38 q6 7 12 0Z" fill="${lips}"/>` : `<path d="M25.5 39 q4.5 3 9 0" stroke="${lips}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
-  const steam = mood === 'mad' ? `<path d="M48 10 q3 -3 0 -6 M53 13 q3 -3 0 -6" stroke="#ff5a4a" stroke-width="2" fill="none"/>` : '';
-  const body = look === 'suit' ? `<path d="M6 60 Q8 47 30 46 Q52 47 54 60Z" fill="${cloth}"/><path d="M26 47 L30 60 L34 47Z" fill="#fff"/><path d="M29 49h2l1 9-2 2-2-2z" fill="#c8202a"/>` :
-    look === 'gachi' ? `<path d="M2 60 Q4 44 30 44 Q56 44 58 60Z" fill="${s}"/><path d="M12 60 Q14 48 22 47 L38 47 Q46 48 48 60Z" fill="${cloth}"/>` :
-    `<path d="M6 60 Q8 46 30 46 Q52 46 54 60Z" fill="${cloth}"/>`;
-  return `<svg viewBox="0 0 60 60">${back}${body}<rect x="25" y="40" width="10" height="8" fill="${s}"/><ellipse cx="30" cy="30" rx="17" ry="18" fill="${s}"/>${extra}${hair}${ey}${eyes}${lash}${mouth}${steam}</svg>`;
-}
-$('#mamaAv').innerHTML = face('mama', 'ok');
-{ // 背中の棚
-  let seed = 5; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const cols = ['#2fb5a8', '#e8433a', '#ffb347', '#ff4fa3', '#8a6be0', '#9be15d', '#c9791a'];
-  [8, 78].forEach((top) => {
-    let h = ''; for (let k = 0; k < 18; k++) h += `<i style="width:${10 + r() * 8}px;height:${22 + r() * 22}px;background:${cols[Math.floor(r() * cols.length)]}"></i>`;
-    $('#bar').insertAdjacentHTML('afterbegin', `<div class="shelf" style="top:${top}px">${h}</div>`);
-  });
+// ================= ドット描画 =================
+const LW = 192, LH = 200;
+const cv = $('#cv'), cx = cv.getContext('2d');
+let C = cx;
+function px(x, y, w, h, c) { C.fillStyle = c; C.fillRect(Math.round(x), Math.round(y), w, h); }
+function person(x, y, look, o) {
+  // x=体の中心, y=足元。o:{view:'front'|'back', step, mood, hold, arm, talk}
+  const L = LOOKS[look] || LOOKS.normal; o = o || {};
+  x = Math.round(x); y = Math.round(y);
+  const back = o.view === 'back';
+  const w = L.tank ? 12 : 10, hw = w / 2;
+  // 足
+  if (L.dress) {
+    px(x - 2, y - 3, 1, 3, L.skin); px(x + 1, y - 3, 1, 3, L.skin);
+    px(x - 3, y - 1, 2, 1, '#111'); px(x + 1, y - 1, 2, 1, '#111');
+    for (let r = 0; r < 6; r++) px(x - 4 - (r >> 1), y - 9 + r, 8 + (r >> 1) * 2, 1, L.pants);
+  } else {
+    const a = o.step === 1 ? 1 : 0, b = o.step === 2 ? 1 : 0;
+    px(x - 4, y - 7, 3, 7 - a, L.pants); px(x + 1, y - 7, 3, 7 - b, L.pants);
+    px(x - 4, y - 1 - a, 3, 1, '#111'); px(x + 1, y - 1 - b, 3, 1, '#111');
+  }
+  // 体
+  px(x - hw, y - 16, w, 9, L.shirt);
+  if (L.vest) { if (back) px(x - hw, y - 16, w, 9, L.vest); else { px(x - hw, y - 16, 3, 9, L.vest); px(x + hw - 3, y - 16, 3, 9, L.vest); px(x - 1, y - 16, 2, 1, '#c8202a'); } }
+  if (L.tie && !back) { px(x - 2, y - 16, 4, 3, '#f4f4f4'); px(x, y - 15, 1, 5, '#c8202a'); }
+  if (L.dress && !back) { px(x - 3, y - 15, 1, 1, '#ffd6ff'); px(x + 2, y - 12, 1, 1, '#ffd6ff'); px(x - 1, y - 10, 1, 1, '#ffd6ff'); }
+  // 腕
+  const armC = L.tank || L.dress ? L.skin : L.shirt;
+  if (o.arm === 'up') { px(x - hw - 1, y - 16, 1, 6, armC); px(x + hw, y - 22, 1, 7, armC); px(x + hw, y - 23, 2, 2, L.skin); }
+  else if (o.arm === 'clap') { px(x - hw - 1, y - 16, 1, 4, armC); px(x + hw, y - 16, 1, 4, armC); px(x - 1, y - 15, 2, 2, L.skin); }
+  else { px(x - hw - 1, y - 16, 1, 7, armC); px(x + hw, y - 16, 1, 7, armC); px(x - hw - 1, y - 9, 1, 1, L.skin); px(x + hw, y - 9, 1, 1, L.skin); }
+  if (o.hold) { const gx = o.arm === 'up' ? x + hw : x + hw + 1, gy = o.arm === 'up' ? y - 28 : y - 12; px(gx - 1, gy, 3, 5, 'rgba(220,240,255,.8)'); px(gx - 1, gy + 2, 3, 3, o.hold); }
+  // 首と顔
+  px(x - 1, y - 17, 2, 1, L.skin);
+  px(x - 4, y - 25, 8, 8, L.skin);
+  px(x - 5, y - 22, 1, 2, L.skin); px(x + 4, y - 22, 1, 2, L.skin);
+  // 髪
+  const H = L.hair, st = L.style;
+  if (back) {
+    if (st === 'wig') { px(x - 6, y - 31, 12, 2, H); px(x - 7, y - 29, 14, 14, H); }
+    else if (st === 'updo') { px(x - 3, y - 32, 6, 4, H); px(x - 5, y - 28, 10, 9, H); }
+    else { px(x - 5, y - 27, 10, st === 'buzz' ? 7 : 8, H); if (st === 'spiky') for (let i = -4; i < 5; i += 2) px(x + i, y - 28, 1, 1, H); }
+    return;
+  }
+  if (st === 'buzz') { px(x - 4, y - 26, 8, 2, H); px(x - 5, y - 25, 1, 3, H); px(x + 4, y - 25, 1, 3, H); }
+  if (st === 'short') { px(x - 5, y - 27, 10, 3, H); px(x - 5, y - 24, 1, 3, H); px(x + 4, y - 24, 1, 3, H); }
+  if (st === 'side') { px(x - 5, y - 27, 10, 3, H); px(x - 5, y - 24, 2, 2, H); px(x + 4, y - 24, 1, 3, H); px(x - 2, y - 27, 1, 1, '#3a3a3a'); }
+  if (st === 'spiky') { for (let i = -5; i < 5; i += 2) px(x + i, y - 28, 1, 1, H); px(x - 5, y - 27, 10, 3, H); px(x - 5, y - 24, 1, 2, H); px(x + 4, y - 24, 1, 2, H); }
+  if (st === 'bangs') { px(x - 5, y - 28, 10, 4, H); px(x - 4, y - 24, 6, 1, H); px(x - 5, y - 24, 1, 5, H); px(x + 4, y - 24, 1, 5, H); }
+  if (st === 'wig') { px(x - 6, y - 31, 12, 2, H); px(x - 7, y - 29, 14, 4, H); px(x - 7, y - 25, 3, 10, H); px(x + 4, y - 25, 3, 10, H); }
+  if (st === 'updo') { px(x - 3, y - 32, 6, 4, H); px(x - 5, y - 28, 10, 4, H); px(x - 5, y - 24, 1, 4, H); px(x + 4, y - 24, 1, 4, H); px(x + 2, y - 31, 1, 1, '#ffd700'); }
+  const ec = '#1a1010';
+  if (o.mood === 'happy') { px(x - 3, y - 22, 2, 1, ec); px(x + 1, y - 22, 2, 1, ec); }
+  else { px(x - 3, y - 22, 1, 2, ec); px(x + 2, y - 22, 1, 2, ec); }
+  if (o.mood === 'mad') { px(x - 4, y - 24, 2, 1, ec); px(x - 2, y - 23, 1, 1, ec); px(x + 2, y - 24, 2, 1, ec); px(x + 1, y - 23, 1, 1, ec); }
+  if (L.glasses) { px(x - 4, y - 23, 3, 1, '#222'); px(x + 1, y - 23, 3, 1, '#222'); px(x - 1, y - 22, 2, 1, '#222'); }
+  if (L.beard) { px(x - 4, y - 20, 8, 3, L.beard); px(x - 5, y - 21, 1, 2, L.beard); px(x + 4, y - 21, 1, 2, L.beard); }
+  if (L.blush) { px(x - 4, y - 20, 1, 1, '#ff8aa8'); px(x + 3, y - 20, 1, 1, '#ff8aa8'); }
+  const mc = L.lips || (L.beard ? '#f0b8a0' : '#9a3a2a');
+  if (o.talk) px(x - 1, y - 19, 2, 2, mc);
+  else if (o.mood === 'happy') { px(x - 2, y - 19, 4, 1, mc); px(x - 1, y - 18, 2, 1, mc); }
+  else if (o.mood === 'mad') { px(x - 1, y - 19, 2, 1, mc); px(x - 2, y - 18, 1, 1, mc); px(x + 1, y - 18, 1, 1, mc); }
+  else px(x - 1, y - 19, 2, 1, mc);
+  if (o.mood === 'mad') { px(x + 6, y - 30, 1, 2, '#ff5a4a'); px(x + 8, y - 31, 1, 2, '#ff5a4a'); }
 }
 
-// ---------- 音 ----------
+// ---------- 背景(一度だけ描く) ----------
+function mk() { const c = document.createElement('canvas'); c.width = LW; c.height = LH; return c; }
+const layA = mk(), layB = mk(), layC = mk(), layTop = mk();
+function drawCeiling() {
+  // 天井(画面が縦長のときの余白)とペンダントライト
+  layTop.height = Math.max(1, OFF);
+  const c = layTop.getContext('2d'), sv = C; C = c;
+  for (let y = 0; y < OFF; y++) px(0, y, LW, 1, `rgb(${14 + y * .2},${9 + y * .1},${30 + y * .35})`);
+  for (let x = 0; x < LW; x += 24) px(x, 0, 1, OFF, 'rgba(255,255,255,.03)');
+  px(0, OFF - 2, LW, 1, '#ff4fa3'); c.fillStyle = 'rgba(255,79,163,.18)'; c.fillRect(0, OFF - 6, LW, 4);
+  for (const sx of [44, 82, 120, 158]) {
+    const ly = Math.max(4, OFF - 14);
+    px(sx, 0, 1, ly, '#3a3050'); px(sx - 4, ly, 9, 3, '#2fb5a8'); px(sx - 5, ly + 3, 11, 1, '#9ff4ea'); px(sx - 2, ly + 4, 5, 1, '#fff6d0');
+    c.fillStyle = 'rgba(255,230,160,.10)'; c.fillRect(sx - 8, ly + 4, 17, OFF - ly - 4);
+  }
+  C = sv;
+}
+function textGlow(c, t, x, y, size, col) {
+  c.font = `${size}px "DotGothic16", monospace`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = col; c.globalAlpha = 0.3; for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) c.fillText(t, x + dx, y + dy);
+  c.globalAlpha = 1; c.fillStyle = '#fff'; c.fillText(t, x, y); c.fillStyle = col; c.globalAlpha = 0.6; c.fillText(t, x, y); c.globalAlpha = 1;
+}
+function drawLayers() {
+  // ---- A:壁・床・棚・ネオン・いす ----
+  C = layA.getContext('2d'); C.clearRect(0, 0, LW, LH);
+  for (let y = 0; y < 80; y++) px(0, y, LW, 1, y < 64 ? `rgb(${Math.round(30 + y * .2)},${Math.round(18 + y * .12)},${Math.round(58 + y * .25)})` : '#160d2a');
+  for (let x = 4; x < LW; x += 16) px(x, 0, 1, 64, 'rgba(255,255,255,.035)');
+  px(0, 63, LW, 1, '#4a3270'); px(0, 64, LW, 1, '#0d0718');
+  for (let x = 0; x < LW; x += 12) px(x, 66, 1, 13, 'rgba(255,255,255,.04)');
+  C.fillStyle = 'rgba(255,79,163,.10)'; C.fillRect(34, 6, 110, 42);
+  C.fillStyle = 'rgba(47,224,208,.07)'; C.fillRect(40, 10, 98, 34);
+  let seed = 9; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const bc = ['#2fb5a8', '#e8433a', '#ffb347', '#ff4fa3', '#8a6be0', '#9be15d', '#c9791a', '#dfe9f0'];
+  for (const sy of [24, 44]) {
+    for (let x = 37; x < 140;) {
+      const w = 3 + Math.floor(r() * 2), h = 6 + Math.floor(r() * 6), c = bc[Math.floor(r() * bc.length)];
+      px(x, sy - h, w, h, c); px(x + 1, sy - h - 2, 1, 2, c); px(x, sy - h + 2, 1, h - 3, 'rgba(255,255,255,.3)');
+      x += w + 1 + Math.floor(r() * 2);
+    }
+    px(34, sy, 110, 2, '#6a4428'); px(34, sy + 2, 110, 1, '#2a180c');
+  }
+  // ドア
+  px(4, 34, 22, 46, '#0d0718'); px(6, 36, 18, 44, '#4a2a3a'); px(8, 38, 14, 18, '#5a3448'); px(8, 58, 14, 18, '#5a3448'); px(20, 58, 2, 3, '#ffd77a');
+  textGlow(C, 'OPEN', 15, 29, 7, '#9be15d');
+  // ネオン看板
+  textGlow(C, 'BAR 灯', 168, 12, 10, '#ff4fa3');
+  C.strokeStyle = 'rgba(255,79,163,.55)'; C.strokeRect(147.5, 3.5, 41, 17);
+  // ネオンのカクテルグラス
+  const tq = '#2fe0d0';
+  for (let i = 0; i < 8; i++) { px(160 + i, 28 + i, 1, 1, tq); px(176 - i, 28 + i, 1, 1, tq); }
+  px(160, 28, 17, 1, tq); px(168, 36, 1, 6, tq); px(164, 42, 9, 1, tq); px(172, 25, 1, 4, '#ffb347'); px(171, 24, 3, 1, '#ffb347');
+  C.fillStyle = 'rgba(47,224,208,.12)'; C.fillRect(156, 24, 25, 22);
+  // ネオンのハート
+  ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') px(30 + i, 6 + j, 1, 1, '#ff6ac1'); }));
+  C.fillStyle = 'rgba(255,106,193,.15)'; C.fillRect(27, 3, 13, 12);
+  // 客席側の床
+  for (let y = 80; y < 100; y += 4) px(0, y, LW, 4, (y / 4) % 2 ? '#2a1a2a' : '#26162a');
+  for (let x = 0; x < LW; x += 20) px(x, 80, 1, 20, 'rgba(0,0,0,.25)');
+  // いす
+  for (const sx of SEATX) { px(sx - 1, 89, 2, 9, '#888'); px(sx - 6, 85, 12, 4, '#c8202a'); px(sx - 6, 85, 12, 1, '#ff5a5a'); }
+  // 店子側の床
+  for (let y = 120; y < 168; y += 6) for (let x = 0; x < LW; x += 12) px(x, y, 12, 6, ((x / 12 + y / 6) % 2) ? '#1b1428' : '#221a33');
+
+  // ---- B:お客さん側のカウンター ----
+  C = layB.getContext('2d'); C.clearRect(0, 0, LW, LH);
+  px(0, 96, LW, 7, '#b8743a'); px(0, 96, LW, 1, '#f0b070'); px(0, 102, LW, 1, '#7a4524');
+  px(0, 103, LW, 17, '#4a2616');
+  for (let x = 6; x < LW; x += 24) px(x, 104, 1, 13, '#3a1c10');
+  px(0, 116, LW, 1, 'rgba(47,224,208,.35)'); px(0, 117, LW, 1, '#2fe0d0'); px(0, 118, LW, 1, 'rgba(47,224,208,.35)');
+  C.fillStyle = 'rgba(47,224,208,.08)'; C.fillRect(0, 119, LW, 6);
+  for (const sx of SEATX) { C.fillStyle = 'rgba(255,200,120,.12)'; C.beginPath(); C.ellipse(sx, 99, 14, 3, 0, 0, Math.PI * 2); C.fill(); }
+
+  // ---- C:手前の作業台とサーバー ----
+  C = layC.getContext('2d'); C.clearRect(0, 0, LW, LH);
+  px(0, 162, LW, 6, '#8a5530'); px(0, 162, LW, 1, '#c08050'); px(0, 168, LW, 32, '#2e1a10');
+  for (let x = 10; x < LW; x += 20) px(x, 170, 1, 30, '#22120a');
+  px(0, 196, LW, 1, '#ff4fa3'); C.fillStyle = 'rgba(255,79,163,.15)'; C.fillRect(0, 190, LW, 6);
+  ING.forEach((g, i) => drawStation(i, false));
+  C = cx;
+}
+function drawStation(i, lit) {
+  const g = ING[i], x = STX[i];
+  if (lit) { C.fillStyle = 'rgba(255,230,150,.35)'; C.fillRect(x - 9, 130, 18, 33); }
+  if (g.kind === 'sp') {
+    px(x - 4, 150, 8, 2, '#777'); px(x - 1, 152, 2, 10, '#999');
+    px(x - 3, 134, 6, 12, g.col); px(x - 2, 146, 4, 2, g.col); px(x - 1, 148, 2, 2, '#ccc');
+    px(x - 3, 138, 6, 3, '#f3e4c2'); px(x - 2, 135, 1, 10, 'rgba(255,255,255,.35)');
+    px(x - 3, 133, 6, 1, '#222');
+  } else if (g.kind === 'lm') {
+    px(x - 7, 157, 14, 5, '#e8e0d0'); px(x - 6, 161, 12, 1, '#b8b0a0');
+    px(x - 5, 154, 4, 3, g.col); px(x - 1, 153, 4, 4, g.col); px(x + 3, 155, 3, 2, g.col); px(x, 154, 1, 1, '#fff7b0');
+  } else {
+    px(x - 6, 140, 12, 22, '#bcc6d4'); px(x - 6, 140, 12, 1, '#e8eef8'); px(x - 6, 161, 12, 1, '#6a7484');
+    px(x - 4, 143, 8, 10, '#1a2030'); px(x - 3, 145, 6, 7, g.col); px(x - 3, 145, 6, 1, 'rgba(255,255,255,.5)');
+    px(x - 1, 154, 2, 4, '#444'); px(x - 2, 154, 4, 1, '#666');
+  }
+}
+
+// ================= 音 =================
 let AC = null, master = null, muted = store.get('mute', false);
 function initAudio() {
   if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
-  try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = muted ? 0 : 0.7; master.connect(AC.destination); } catch (e) { AC = null; }
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = muted ? 0 : 0.6; master.connect(AC.destination); } catch (e) { AC = null; }
 }
 function tone(f, d, type, v, when, f2) {
   if (!AC) return; const t = AC.currentTime + (when || 0);
-  const o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, t);
   if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.3, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.2, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
   o.connect(g).connect(master); o.start(t); o.stop(t + d + 0.02);
 }
 const sfx = {
-  pour: () => { tone(900, 0.07, 'triangle', 0.12, 0, 1300); },
-  mix: () => { tone(500, 0.09, 'sine', 0.15, 0, 900); },
-  ok: () => { tone(880, 0.12, 'triangle', 0.25); tone(1320, 0.18, 'triangle', 0.22, 0.08); },
-  coin: () => { tone(1568, 0.08, 'square', 0.08, 0.12); tone(2093, 0.12, 'square', 0.07, 0.19); },
-  bad: () => { tone(220, 0.25, 'sawtooth', 0.15, 0, 140); },
-  mad: () => { tone(160, 0.4, 'sawtooth', 0.2, 0, 70); tone(120, 0.5, 'square', 0.1, 0.1, 60); },
-  mama: () => { tone(1046, 0.1, 'sine', 0.25); tone(1318, 0.16, 'sine', 0.22, 0.09); },
-  tap: () => { tone(700 + Math.random() * 200, 0.05, 'square', 0.06); },
-  bell: () => { tone(1760, 0.5, 'sine', 0.2); tone(2637, 0.6, 'sine', 0.1, 0.02); },
+  pour: () => { tone(900, 0.08, 'triangle', 0.12, 0, 1400); },
+  ok: () => { tone(880, 0.08, 'square', 0.1); tone(1320, 0.14, 'square', 0.09, 0.07); },
+  coin: () => { tone(1568, 0.06, 'square', 0.07, 0.12); tone(2093, 0.12, 'square', 0.06, 0.18); },
+  bad: () => { tone(220, 0.22, 'sawtooth', 0.12, 0, 140); },
+  mad: () => { tone(160, 0.35, 'sawtooth', 0.15, 0, 70); },
+  mama: () => { tone(1046, 0.08, 'square', 0.1); tone(1318, 0.12, 'square', 0.09, 0.08); },
+  tap: () => { tone(700 + Math.random() * 200, 0.04, 'square', 0.05); },
+  door: () => { tone(1760, 0.25, 'sine', 0.12); tone(2350, 0.3, 'sine', 0.07, 0.04); },
+  bell: () => { tone(1568, 0.5, 'sine', 0.15); tone(2093, 0.6, 'sine', 0.08, 0.02); },
 };
-function setMute(m) { muted = m; store.set('mute', m); if (master) master.gain.setTargetAtTime(m ? 0 : 0.7, AC.currentTime, 0.05); $('#muteT').textContent = $('#mMute').textContent = '音:' + (m ? 'オフ' : 'オン'); }
+function setMute(m) { muted = m; store.set('mute', m); if (master) master.gain.setTargetAtTime(m ? 0 : 0.6, AC.currentTime, 0.05); $('#muteT').textContent = $('#mMute').textContent = '音:' + (m ? 'オフ' : 'オン'); }
 setMute(muted);
 function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
 
-// ---------- 状態 ----------
-const NIGHT_LEN = 80;     // 1晩の秒数(21:00→翌5:00)
+// ================= 状態 =================
+const NIGHT_LEN = 80;
 const MAX_HEART = 5;
+const DOOR = { x: 15 };
+const WALK_Y = 92;      // お客さんが歩く線(足元)
+const SIT_Y = 98;       // 座ったときの足元(カウンターに隠れる)
+const LANE = { near: 134, mid: 146, st: 160 };
 let G = null;
 function newGame() {
   G = {
-    night: 0, yen: 0, heart: MAX_HEART, seats: [null, null, null, null], seen: {}, glass: { sp: null, n: 0, mx: null, lemon: false },
+    night: 0, yen: 0, heart: MAX_HEART, seen: {}, glass: { sp: null, n: 0, mx: null, lemon: false },
+    seats: [null, null, null, null], cups: [null, null, null, null],
+    me: { x: 96, y: LANE.mid, view: 'back', step: 0, sT: 0, act: null, arm: null, clap: 0 },
+    mama: { x: 184, y: 136, step: 0, sT: 0, home: { x: 184, y: 136 }, say: '', sayT: 0 },
+    queue: [], door: 0,
     t: 0, spawnT: 2, mamaT: 14, req: null, running: false, paused: false, stats: { served: 0, usual: 0, mad: 0, mamaOk: 0 }, nightStats: null, endMsg: '',
   };
   startNight();
 }
-function P() { // 夜ごとのむずかしさ
+function P() {
   const k = G.night;
   return {
     seats: k === 1 ? 3 : 4,
-    spawn: Math.max(2.0, 6.2 - k * 0.75),
-    pat: Math.max(9, 21 - k * 2),
-    usual: Math.min(0.8, 0.45 + k * 0.08),
-    mama: Math.max(11, 24 - k * 2.5),
-    regular: Math.min(0.8, 0.5 + k * 0.07),
+    spawn: Math.max(2.4, 6.6 - k * 0.75),
+    pat: Math.max(11, 24 - k * 2),
+    usual: Math.min(0.8, 0.5 + k * 0.08),
+    mama: Math.max(12, 25 - k * 2.5),
+    regular: Math.min(0.7, 0.45 + k * 0.06),
   };
 }
 function startNight() {
-  G.night++; G.t = 0; G.spawnT = 1.5; G.mamaT = G.night === 1 ? 16 : 9; G.req = null; G.running = true;
-  G.seats = [null, null, null, null];
+  G.night++; G.t = 0; G.spawnT = 1.2; G.mamaT = G.night === 1 ? 18 : 10; G.req = null; G.running = true;
+  G.seats = [null, null, null, null]; G.cups = [null, null, null, null]; G.queue = [];
+  G.me.x = 96; G.me.y = LANE.mid; G.me.act = null; G.me.view = 'back';
+  G.mama.x = G.mama.home.x; G.mama.y = G.mama.home.y;
   G.nightStats = { yen: 0, served: 0, usual: 0, mad: 0 };
   clearGlass(); hideOv('#nightOv');
-  mama(G.night === 1 ? '今夜からよろしくね。常連さんの好みはちゃんと覚えるのよ!' : `${G.night}日目ね。今夜は混むわよ〜`);
-  renderSeats(); renderHud(); renderReq();
+  mamaChat(G.night === 1 ? '今夜からよろしくね。常連さんの好みはちゃんと覚えるのよ!' : `${G.night}日目ね。今夜は混むわよ〜`, 4);
+  buildBubbles(); renderHud(); renderReq();
 }
 
-// ---------- お客さん ----------
+// ================= お客さん =================
 function spawn() {
   const p = P();
   const free = [];
   for (let i = 0; i < p.seats; i++) if (!G.seats[i]) free.push(i);
   if (!free.length) return;
   const i = pick(free);
-  const seated = new Set(G.seats.filter(Boolean).map((c) => c.reg && c.reg.id));
-  const pool = REGULARS.filter((r) => !seated.has(r.id));
+  const here = new Set(G.seats.filter(Boolean).map((c) => c.reg && c.reg.id));
+  const pool = REGULARS.filter((r) => !here.has(r.id));
   let c;
   if (pool.length && Math.random() < p.regular) {
     const r = pick(pool);
@@ -383,33 +519,32 @@ function spawn() {
       if (x < p.usual) order = { kind: 'usual' };
       else if (canOmakase && x < p.usual + 0.18) order = { kind: 'omakase' };
       else {
-        const ok = Object.keys(DR).filter((k) => k !== 'water' && !(r.ban || []).includes(k) && (r.id !== 'sho' ? k !== 'oolong' : true));
+        const ok = Object.keys(DR).filter((k) => k !== 'water' && !(r.ban || []).includes(k) && (r.id === 'sho' || k !== 'oolong'));
         const d = pick(ok); order = { kind: 'exact', drink: d, str: DR[d].soft || DR[d].nostr ? 0 : pick([1, 2, 3]) };
       }
     }
     c = { reg: r, name: r.name, look: r.look, order, first, ban: r.ban || [] };
   } else {
     const d = pick(['highball', 'mizuwari', 'oolonghai', 'sour', 'gintonic', 'tequila', 'oolong', 'highball', 'sour']);
-    c = { reg: null, name: pick(ONE_NAMES), look: pick(ONE_LOOKS), tint: pick(['#5a7a9a', '#9a7a5a', '#7a5a9a', '#4a8a7a']), order: { kind: 'exact', drink: d, str: DR[d].soft || DR[d].nostr ? 0 : pick([1, 2, 2, 3]) }, ban: [] };
+    c = { reg: null, name: pick(ONE_NAMES), look: pick(ONE_LOOKS), order: { kind: 'exact', drink: d, str: DR[d].soft || DR[d].nostr ? 0 : pick([1, 2, 2, 3]) }, ban: [] };
   }
-  c.pat = 1; c.patTime = p.pat * (c.first ? 1.35 : 1); c.mood = 'ok'; c.say = null; c.sayT = 0; c.reveal = 0; c.leaving = 0; c.water = false;
-  G.seats[i] = c;
+  Object.assign(c, { seat: i, state: 'enter', x: DOOR.x, y: WALK_Y, step: 0, sT: 0, pat: 1, patTime: p.pat * (c.first ? 1.35 : 1), mood: 'ok', say: null, sayT: 0, reveal: 0, water: false, drinkT: 0, talkAnim: 0 });
+  G.seats[i] = c; G.door = 0.9; sfx.door();
   renderSeat(i);
 }
 function wantText(c) {
   const o = c.order;
-  if (o.kind === 'exact') return { main: orderText(o.drink, o.str) + '!', sub: c.first ? c.reg.intro : '' , cls: c.first ? 'say' : '' };
+  if (o.kind === 'exact') return { main: orderText(o.drink, o.str) + '!', sub: c.first ? c.reg.intro : '', cls: c.first ? 'say' : '' };
   if (o.kind === 'usual') return c.reveal > 0 ? { main: orderText(c.reg.usual[0], c.reg.usual[1]) + '…', sub: 'もう、覚えてよ', cls: 'mad' } : { main: 'いつもの!', sub: '', cls: 'usual' };
   return c.reveal > 0 ? { main: 'おまかせ', sub: c.ban.length ? c.ban.map((b) => DR[b].n).join('・') + 'はNG' : 'お酒ならなんでも', cls: 'mad' } : { main: 'おまかせで!', sub: '', cls: 'usual' };
 }
 function check(c, drink, str) {
-  const ban = c.ban.includes(drink);
   if (c.water) {
     if (drink === 'water') return { ok: true };
     if (!DR[drink] || !DR[drink].soft) return { ok: false, mamaAngry: true };
     return { ok: false };
   }
-  if (ban) return { ok: false, ban: true };
+  if (c.ban.includes(drink)) return { ok: false, ban: true };
   const o = c.order;
   if (o.kind === 'omakase') return { ok: !!DR[drink] && !DR[drink].soft };
   const want = o.kind === 'usual' ? { drink: c.reg.usual[0], str: c.reg.usual[1] } : o;
@@ -418,24 +553,60 @@ function check(c, drink, str) {
   if (d.soft || d.nostr) return { ok: true };
   return { ok: str === want.str, strWrong: str !== want.str };
 }
+function leave(c, delay) { c.state = 'leaveWait'; c.drinkT = delay; }
 
-// ---------- お酒づくり ----------
-function clearGlass() { G.glass = { sp: null, n: 0, mx: null, lemon: false }; renderGlass(); }
-function addSpirit(k) {
-  const g = G.glass;
-  if (g.sp === k) g.n = Math.min(3, g.n + 1); else { g.sp = k; g.n = 1; }
+// ================= 店子の行動(順番に歩いてこなす) =================
+function clearGlass() { if (G) G.glass = { sp: null, n: 0, mx: null, lemon: false }; renderGlass(); }
+function applyIng(k) {
+  const g = G.glass, d = INGK[k];
+  if (d.kind === 'sp') { if (g.sp === k) g.n = Math.min(3, g.n + 1); else { g.sp = k; g.n = 1; } }
+  else if (d.kind === 'mx') g.mx = g.mx === k ? null : k;
+  else g.lemon = !g.lemon;
   sfx.pour(); renderGlass();
 }
-function addMixer(k) { G.glass.mx = G.glass.mx === k ? null : k; sfx.mix(); renderGlass(); }
-function glassDrink() { const d = resolve(G.glass); return d; }
-function serveTo(i) {
-  const c = G.seats[i]; if (!c || c.leaving) return;
-  const drink = glassDrink();
-  if (!drink) { // からっぽでタップ → 好みをちょっと思い出させてもらう(がまんが減る)
-    if ((c.order.kind === 'usual' || c.order.kind === 'omakase') && !c.reveal && !c.water) { c.reveal = 2.6; c.pat = Math.max(0.05, c.pat - 0.3); sfx.bad(); renderSeat(i); }
+function enqueue(a) {
+  if (G.queue.length >= 7) { toast('ちょっと待って〜!'); return; }
+  G.queue.push(a); renderGlass();
+}
+function glassHasStuff() { return !!resolve(G.glass) || G.queue.some((a) => a.type === 'add') || !!(G.me.act && G.me.act.type === 'add'); }
+function targetOf(a) {
+  if (a.type === 'add') return { x: STX[INGK[a.k].i], y: LANE.st, view: 'front' };
+  if (a.type === 'serve' || a.type === 'talk') return { x: SEATX[a.seat], y: LANE.near, view: 'back' };
+  if (a.type === 'mama') return { x: G.mama.x + (G.mama.x > 100 ? -12 : 12), y: G.mama.y, view: 'back' };
+  return null;
+}
+function meUpdate(dt) {
+  const me = G.me;
+  if (!me.act && G.queue.length) { me.act = G.queue.shift(); me.act.phase = 'walk'; me.act.t = 0; }
+  const a = me.act;
+  me.arm = null;
+  if (!a) { me.step = 0; return; }
+  const tg = targetOf(a);
+  if (a.phase === 'walk') {
+    const dx = tg.x - me.x, dy = tg.y - me.y, d = Math.hypot(dx, dy), sp = 150 * dt;
+    if (d <= sp) { me.x = tg.x; me.y = tg.y; a.phase = 'do'; a.t = 0; me.view = tg.view; }
+    else {
+      me.x += dx / d * sp; me.y += dy / d * sp; me.view = dy > 4 ? 'front' : 'back';
+      me.sT += dt; if (me.sT > 0.08) { me.sT = 0; me.step = me.step === 1 ? 2 : 1; }
+    }
     return;
   }
-  if (drink === 'mystery') { saySeat(i, 'なにこれ…?', 'mad'); c.pat = Math.max(0.05, c.pat - 0.3); sfx.bad(); clearGlass(); shake(i); return; }
+  a.t += dt; me.step = 0;
+  if (a.type === 'add') { me.arm = 'up'; if (a.t >= 0.16) { applyIng(a.k); me.act = null; renderGlass(); } }
+  else if (a.type === 'serve') { me.arm = 'up'; if (a.t >= 0.12) { me.act = null; serveTo(a.seat); } }
+  else if (a.type === 'mama') { me.arm = 'up'; if (a.t >= 0.12) { me.act = null; serveMama(); } }
+  else if (a.type === 'talk') {
+    const c = G.seats[a.seat];
+    if (!c || c.state !== 'seat') { me.act = null; return; }
+    if (a.t >= 1.0) { me.act = null; finishTalk(a.seat); }
+  }
+}
+function serveTo(i) {
+  const c = G.seats[i];
+  const drink = resolve(G.glass);
+  if (!drink) return;
+  if (!c || c.state !== 'seat') { toast('もう帰っちゃった…'); return; }
+  if (drink === 'mystery') { saySeat(i, 'なにこれ…?', 'mad'); c.pat = Math.max(0.05, c.pat - 0.3); sfx.bad(); clearGlass(); shakeB(i); return; }
   const str = G.glass.n;
   const r = check(c, drink, str);
   clearGlass();
@@ -448,60 +619,58 @@ function serveTo(i) {
     if (c.water) { gain += 500; line = 'お水…しみる…'; mamaDone(true, 'えらい!ちゃんと見てたわね'); }
     G.yen += gain; G.nightStats.yen += gain; G.stats.served++; G.nightStats.served++;
     if (c.reg) G.seen[c.reg.id] = (G.seen[c.reg.id] || 0) + 1;
-    c.mood = 'happy'; c.leaving = 1.1; saySeat(i, line, 'say');
-    fly(i, '+¥' + gain); sfx.ok(); sfx.coin();
+    G.cups[i] = d.col; c.mood = 'happy'; c.state = 'drink'; c.drinkT = 2.4; saySeat(i, line, 'say');
+    fly(SEATX[i], 70, '+¥' + gain); sfx.ok(); sfx.coin();
   } else if (r.mamaAngry) {
-    c.mood = 'mad'; saySeat(i, 'わーい、お酒!', 'say');
+    G.cups[i] = DR[drink].col; c.mood = 'happy'; saySeat(i, 'わーい、お酒!', 'say');
     mamaDone(false, 'ちょっと!お水って言ったでしょ!');
-    c.leaving = 1.1;
+    c.state = 'drink'; c.drinkT = 1.6;
   } else if (r.ban) {
-    c.mood = 'mad'; c.leaving = 1.3;
-    saySeat(i, DR[drink].n + 'はNGって言ったでしょ!', 'mad');
-    angry(i, true);
+    c.mood = 'mad'; saySeat(i, DR[drink].n + 'はNGって言ったでしょ!', 'mad');
+    leave(c, 1.3); angry(c, true);
   } else {
     c.pat = Math.max(0.05, c.pat - 0.35); c.mood = 'mad';
-    saySeat(i, r.strWrong ? (c.order.kind === 'usual' ? '濃さがちがう!' : '濃さがちがうわよ') : 'これじゃない〜', 'mad');
-    sfx.bad(); shake(i); setTimeout(() => { if (G.seats[i] === c && !c.leaving) { c.mood = 'ok'; renderSeat(i); } }, 1200);
+    saySeat(i, r.strWrong ? '濃さがちがう!' : 'これじゃない〜', 'mad');
+    sfx.bad(); shakeB(i); setTimeout(() => { if (G.seats[i] === c && c.state === 'seat') c.mood = 'ok'; }, 1200);
   }
   renderSeat(i); renderHud();
 }
-function angry(i, force) {
-  const c = G.seats[i];
+function angry(c, force) {
   G.nightStats.mad++; G.stats.mad++;
   sfx.mad(); buzz(120);
-  if (c && c.reg) { loseHeart(`${c.name}を怒らせちゃった…`); }
+  if (c && c.reg) loseHeart(`${c.name}を怒らせちゃった…`);
   else if (force) loseHeart('お客さんを怒らせちゃった…');
 }
 function loseHeart(msg) {
   G.heart--; renderHud();
-  $('#hHeart').classList.remove('shake'); void $('#hHeart').offsetWidth; $('#hHeart').classList.add('shake');
-  if (G.heart <= 0) { G.endMsg = msg; setTimeout(gameOver, 900); G.running = false; }
+  const h = $('#hHeart'); h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake');
+  if (G.heart <= 0) { G.endMsg = msg; G.running = false; setTimeout(gameOver, 1000); }
 }
 
-// ---------- ママの頼みごと ----------
+// ================= ママ =================
 function newReq() {
-  const seated = G.seats.map((c, i) => [c, i]).filter(([c]) => c && !c.leaving);
-  const types = ['drink', 'clap', 'wash'];
+  const seated = G.seats.map((c, i) => [c, i]).filter(([c]) => c && c.state === 'seat');
+  const types = ['drink', 'drink', 'clap', 'wash'];
   if (seated.length) types.push('talk', 'talk');
-  const regs = seated.filter(([c]) => c.reg && !c.ban.includes('highball') && c.reg.id !== 'sho' && !c.water);
+  const regs = seated.filter(([c]) => c.reg && c.reg.id !== 'sho' && !c.water);
   if (regs.length && G.night >= 2) types.push('water');
   const type = pick(types);
   let r;
   if (type === 'drink') {
     const d = pick(['oolong', 'highball', 'tequila', 'sour', 'gintonic', 'mizuwari']);
     const s = DR[d].soft || DR[d].nostr ? 0 : pick([1, 2, 3]);
-    r = { type, drink: d, str: s, text: `ママにも一杯ちょうだい。${orderText(d, s)}ね`, time: 16, hint: '作ってママをタップ' };
+    r = { type, drink: d, str: s, text: `私にも一杯ちょうだい。${orderText(d, s)}ね`, time: 18, hint: '作ってママをタップ' };
   } else if (type === 'talk') {
     const [c, i] = pick(seated);
-    r = { type, seat: i, cust: c, text: `${c.name}の話し相手してあげて!`, time: 13, hint: `${c.name}を長押し` };
+    r = { type, seat: i, cust: c, text: `${c.name}の話し相手してあげて!`, time: 14, hint: `${c.name}を長押し` };
   } else if (type === 'clap') {
-    r = { type, need: 12, n: 0, text: 'カラオケ入ったわよ!手拍子で盛り上げて!', time: 7, btn: '手拍子👏' };
+    r = { type, need: 12, n: 0, text: 'カラオケ入ったわよ!手拍子で盛り上げて!', time: 7, btn: '手拍子' };
   } else if (type === 'wash') {
-    r = { type, need: 8, n: 0, text: 'グラスがないわ!洗い物お願い!', time: 9, btn: '洗う🫧' };
+    r = { type, need: 8, n: 0, text: 'グラスがないわ!洗い物お願い!', time: 9, btn: '洗う' };
   } else {
     const [c, i] = pick(regs);
     c.water = true; c.pat = Math.max(c.pat, 0.7);
-    r = { type, seat: i, cust: c, text: `${c.name}は飲みすぎ!次はお水にして!`, time: 18, hint: 'お水=水だけ' };
+    r = { type, seat: i, cust: c, text: `${c.name}は飲みすぎ!次はお水にして!`, time: 20, hint: 'お水=水だけ' };
     renderSeat(i);
   }
   r.left = r.time; G.req = r; sfx.mama(); renderReq();
@@ -509,54 +678,124 @@ function newReq() {
 function mamaDone(ok, line) {
   const r = G.req; if (!r) return;
   G.req = null;
-  if (ok) { G.yen += 1000; G.nightStats.yen += 1000; G.stats.mamaOk++; mama(line || pick(['ありがと♡ 助かるわ', 'あら気が利くじゃない', 'さすがうちの子!'])); sfx.ok(); toast('ママの頼み +¥1000'); }
-  else { mama(line || 'もう!頼んだのに〜'); sfx.mad(); loseHeart('ママの頼みごとを忘れちゃった…'); }
-  if (r.type === 'water' && r.cust) { r.cust.water = false; const i = G.seats.indexOf(r.cust); if (i >= 0) renderSeat(i); }
+  if (ok) { G.yen += 1000; G.nightStats.yen += 1000; G.stats.mamaOk++; mamaChat(line || pick(['ありがと♡ 助かるわ', 'あら気が利くじゃない', 'さすがうちの子!']), 2.2); sfx.ok(); fly(G.mama.x, G.mama.y - 36, '+¥1000'); }
+  else { mamaChat(line || 'もう!頼んだのに〜', 2.2); sfx.mad(); loseHeart('ママの頼みごとを忘れちゃった…'); }
+  if (r.type === 'water' && r.cust) { r.cust.water = false; if (G.seats.includes(r.cust)) renderSeat(r.cust.seat); }
   G.mamaT = P().mama * rnd(0.8, 1.2);
   renderReq(); renderHud();
 }
 function serveMama() {
-  const r = G.req; if (!r || r.type !== 'drink') return;
-  const d = glassDrink(); if (!d) return;
+  const r = G.req;
+  const d = resolve(G.glass); if (!d) return;
+  if (!r || r.type !== 'drink') { mamaChat('あら、私にくれるの?いまはいいわ', 1.8); return; }
   const ok = d === r.drink && (DR[d].soft || DR[d].nostr || G.glass.n === r.str);
   clearGlass();
   if (ok) mamaDone(true, 'んー、おいしい!わかってるわね');
-  else { sfx.bad(); mama(`ちがうわよ、${orderText(r.drink, r.str)}!`); r.left = Math.max(1.5, r.left - 3); $('#mamaAv').classList.add('shake'); setTimeout(() => $('#mamaAv').classList.remove('shake'), 400); }
+  else { sfx.bad(); toast(`ママ「ちがうわよ、${orderText(r.drink, r.str)}!」`); r.left = Math.max(1.5, r.left - 3); }
 }
 function actTap() {
   const r = G.req; if (!r || (r.type !== 'clap' && r.type !== 'wash')) return;
-  r.n++; sfx.tap(); renderReq();
+  r.n++; sfx.tap(); G.me.clap = 0.15; renderReq();
   if (r.n >= r.need) mamaDone(true, r.type === 'clap' ? '盛り上がったわ〜!' : 'ピカピカね、ありがと');
 }
+function finishTalk(i) {
+  const c = G.seats[i]; if (!c) return;
+  const r = G.req;
+  if (r && r.type === 'talk' && r.cust === c) { c.pat = 1; c.mood = 'happy'; saySeat(i, 'もう〜聞いてよ〜♡', 'say'); mamaDone(true, 'いい接客ね!'); }
+  else { c.pat = Math.min(1, c.pat + 0.15); saySeat(i, pick(['え、なに〜?', 'いま忙しくない?', 'ふふ、ありがと']), 'say'); }
+  setTimeout(() => { if (G.seats[i] === c && c.state === 'seat') c.mood = 'ok'; }, 1200);
+}
+function mamaUpdate(dt) {
+  const m = G.mama, me = G.me;
+  let tx = m.home.x, ty = m.home.y;
+  if (G.req) { tx = Math.max(10, Math.min(184, me.x + (me.x > 150 ? -16 : 16))); ty = Math.max(LANE.near, Math.min(LANE.st - 8, me.y)); }
+  const dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy), sp = (G.req ? 95 : 60) * dt;
+  if (d > 2) { m.x += dx / d * Math.min(sp, d); m.y += dy / d * Math.min(sp, d); m.sT += dt; if (m.sT > 0.12) { m.sT = 0; m.step = m.step === 1 ? 2 : 1; } }
+  else m.step = 0;
+  if (m.sayT > 0) { m.sayT -= dt; if (m.sayT <= 0) m.say = ''; }
+}
 
-// ---------- 長押しで話し相手 ----------
-let press = null;
-function seatDown(i, e) {
-  initAudio();
-  press = { i, t0: performance.now(), done: false };
-  try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
-}
-function seatUp(i) {
-  if (!press || press.i !== i) return;
-  const dt = performance.now() - press.t0, done = press.done; press = null; renderSeat(i);
-  if (!done && dt < 500) serveTo(i);
-}
-function pressTick() {
-  if (!press) return;
-  const c = G.seats[press.i]; const el = document.querySelector(`.seat[data-i="${press.i}"] .ring`);
-  const dt = (performance.now() - press.t0) / 1000;
-  if (!c || c.leaving || press.done) return;
-  if (dt > 0.25 && el) el.style.background = `conic-gradient(rgba(255,79,163,.75) ${Math.min(1, dt / 1.3) * 360}deg,transparent 0)`;
-  if (dt >= 1.3) {
-    press.done = true; if (el) el.style.background = '';
-    const r = G.req;
-    if (r && r.type === 'talk' && r.cust === c) { c.pat = 1; c.mood = 'happy'; saySeat(press.i, 'もう〜聞いてよ〜♡', 'say'); mamaDone(true, 'いい接客ね!'); setTimeout(() => { if (G.seats.includes(c) && !c.leaving) { c.mood = 'ok'; renderSeat(G.seats.indexOf(c)); } }, 1200); }
-    else { c.pat = Math.min(1, c.pat + 0.15); saySeat(press.i, pick(['え、なに〜?', 'いま忙しくない?', 'ふふ、ありがと']), 'say'); }
-    renderSeat(press.i);
+// ================= 描画 =================
+function drawScene() {
+  C = cx;
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  cx.clearRect(0, 0, LW, LH + OFF);
+  if (OFF) cx.drawImage(layTop, 0, 0);
+  cx.setTransform(1, 0, 0, 1, 0, OFF);
+  cx.drawImage(layA, 0, 0);
+  if (G.door > 0) { px(6, 36, 18, 44, '#ffe7b0'); px(6, 36, 6, 44, '#4a2a3a'); C.fillStyle = 'rgba(255,220,150,.18)'; C.fillRect(0, 78, 40, 20); }
+  // ミラーボールと光の粒
+  const mbx = 96, t = performance.now() / 1000;
+  px(mbx, 0, 1, 3, '#666'); px(mbx - 3, 4, 7, 7, '#9a9ab0'); px(mbx - 2, 3, 5, 9, '#9a9ab0');
+  for (let k = 0; k < 4; k++) { const a = t * 1.5 + k * 1.57; px(mbx + Math.round(Math.cos(a) * 2), 7 + Math.round(Math.sin(a * 0.7) * 2), 1, 1, '#fff'); }
+  for (let k = 0; k < 7; k++) { const a = t * 0.5 + k * 0.9; C.fillStyle = ['rgba(255,79,163,.4)', 'rgba(47,224,208,.4)', 'rgba(255,179,71,.35)'][k % 3]; C.fillRect(Math.round(((mbx + Math.cos(a) * 90) % 192 + 192) % 192), Math.round(12 + (Math.sin(a * 1.3) + 1) * 24), 2, 1); }
+  const cs = G.seats.filter(Boolean);
+  // 座っているお客さん → 歩いているお客さん(手前)
+  for (const c of cs) if (c.state !== 'enter' && c.state !== 'leave') person(SEATX[c.seat], SIT_Y, c.look, { mood: c.mood, talk: c.talkAnim > 0 && (Math.floor(t * 8) % 2) });
+  for (const c of cs) if (c.state === 'enter' || c.state === 'leave') person(c.x, WALK_Y, c.look, { step: c.step, mood: c.mood });
+  cx.drawImage(layB, 0, 0);
+  G.cups.forEach((col, i) => { if (col) { const x = SEATX[i] + 6; px(x, 91, 4, 6, 'rgba(220,240,255,.8)'); px(x, 93, 4, 4, col); px(x, 91, 4, 1, '#fff'); } });
+  // 店子とママ(手前ほど後に描く)
+  const me = G.me, m = G.mama;
+  const d = resolve(G.glass); const glassCol = d ? (DR[d] ? DR[d].col : '#9a6aa0') : null;
+  const drawMe = () => person(me.x, me.y, 'me', { view: me.view, step: me.step, arm: me.clap > 0 ? 'clap' : me.arm, hold: glassCol });
+  const drawMama = () => person(m.x, m.y, 'mama', { step: m.step, mood: G.req ? 'ok' : 'happy', talk: (G.req || m.say) && (Math.floor(t * 6) % 2) });
+  if (m.y < me.y) { drawMama(); drawMe(); } else { drawMe(); drawMama(); }
+  if (me.act && me.act.type === 'talk' && me.act.phase === 'do') { const hy = Math.round(104 - (me.act.t * 14) % 10); px(me.x + 6, hy, 2, 1, '#ff6ac1'); px(me.x + 9, hy, 2, 1, '#ff6ac1'); px(me.x + 6, hy + 1, 5, 2, '#ff6ac1'); px(me.x + 7, hy + 3, 3, 1, '#ff6ac1'); }
+  cx.drawImage(layC, 0, 0);
+  if (me.act && me.act.type === 'add') {
+    const i = INGK[me.act.k].i, x = STX[i];
+    if (me.act.phase === 'do') { drawStation(i, true); px(x - 1, 157 + (Math.floor(t * 20) % 3), 2, 2, ING[i].col); }
+    else px(x - 1, 126 + Math.round(Math.sin(t * 10)), 3, 3, '#ffe14a');
   }
 }
 
-// ---------- 描画 ----------
+// ---------- 吹き出し(HTML) ----------
+let SC = 2, OFF = 0;
+function layout() {
+  const w = $('#wrap').getBoundingClientRect();
+  SC = Math.max(1, Math.min(w.width / LW, w.height / LH));
+  OFF = Math.max(0, Math.min(70, Math.floor(w.height / SC - LH)));
+  cv.height = LH + OFF; drawCeiling();
+  const st = $('#stage'); st.style.width = LW * SC + 'px'; st.style.height = (LH + OFF) * SC + 'px';
+  if (G) buildBubbles();
+}
+function buildBubbles() {
+  const ov = $('#ovl');
+  ov.querySelectorAll('.cb').forEach((e) => e.remove());
+  for (let i = 0; i < 4; i++) {
+    const b = document.createElement('div'); b.className = 'cb'; b.dataset.seat = i; b.style.display = 'none'; b.style.maxWidth = Math.max(60, 38 * SC - 3) + 'px';
+    b.style.left = Math.max(44, Math.min(LW * SC - 44, SEATX[i] * SC)) + 'px'; b.style.top = (SIT_Y - 31 + OFF) * SC + 'px';
+    ov.appendChild(b);
+  }
+  for (let i = 0; i < 4; i++) renderSeat(i);
+}
+function renderSeat(i) {
+  const b = document.querySelector(`.cb[data-seat="${i}"]`); if (!b) return;
+  const c = G.seats[i];
+  if (!c || c.state === 'enter' || c.state === 'leave' || ((c.state === 'drink' || c.state === 'leaveWait') && !c.say)) { b.style.display = 'none'; return; }
+  b.style.display = 'block';
+  const w = c.say ? { main: c.say.t, sub: '', cls: c.say.cls } : wantText(c);
+  b.className = 'cb ' + (w.cls || '') + (G.req && G.req.type === 'talk' && G.req.cust === c ? ' talkT' : '');
+  b.innerHTML = `${c.water ? '<span class="wt">お水!</span>' : ''}${c.reg && G.seen[c.reg.id] ? '<span class="rg">常連</span>' : ''}${esc(w.main)}${w.sub ? `<small>${esc(w.sub)}</small>` : ''}<small>${esc(c.name)}</small>${c.state === 'seat' ? `<span class="pt"><i style="width:${c.pat * 100}%"></i></span>` : ''}`;
+}
+const patCol = (p) => p > 0.5 ? '#4ac46a' : p > 0.25 ? '#f0a030' : '#e8433a';
+function saySeat(i, t, cls) { const c = G.seats[i]; if (!c) return; c.say = { t, cls }; c.sayT = 1.5; renderSeat(i); }
+function shakeB(i) { const el = document.querySelector(`.cb[data-seat="${i}"]`); if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+function fly(x, y, t) { const f = document.createElement('div'); f.className = 'fly'; f.textContent = t; f.style.left = x * SC + 'px'; f.style.top = (y + OFF) * SC + 'px'; $('#ovl').appendChild(f); setTimeout(() => f.remove(), 1000); }
+function mamaChat(t, sec) { G.mama.say = t; G.mama.sayT = sec || 2.5; }
+function placeMamaBubble() {
+  const mb = $('#mb'), m = G.mama, r = G.req;
+  const txt = r ? r.text : m.say;
+  if (!txt || !G.running) { mb.style.display = 'none'; return; }
+  mb.style.display = 'block';
+  mb.className = r ? '' : 'chat';
+  const html = `<b>ママ</b>${esc(txt)}${r ? `<span class="tb"><i style="width:${Math.max(0, r.left / r.time * 100)}%"></i></span>` : ''}`;
+  if (mb._h !== html) { mb.innerHTML = html; mb._h = html; }
+  const half = mb.offsetWidth / 2 + 4;
+  const x = Math.max(half, Math.min(LW * SC - half, m.x * SC));
+  mb.style.left = x + 'px'; mb.style.top = (m.y + OFF + 2) * SC + 'px';
+}
 function renderHud() {
   const tm = 21 * 60 + Math.min(1, G.t / NIGHT_LEN) * 8 * 60;
   const h = Math.floor(tm / 60) % 24, m = Math.floor(tm % 60 / 10) * 10;
@@ -565,83 +804,81 @@ function renderHud() {
   $('#hYen').textContent = '¥' + G.yen.toLocaleString();
   $('#hHeart').innerHTML = '♥'.repeat(Math.max(0, G.heart)) + '<i>' + '♥'.repeat(Math.max(0, MAX_HEART - G.heart)) + '</i>';
 }
-function renderSeats() {
-  const p = P();
-  $('#seats').innerHTML = [0, 1, 2, 3].map((i) => `<div class="seat${i >= p.seats ? ' closed' : ''}" data-i="${i}"></div>`).join('');
-  document.querySelectorAll('.seat').forEach((el) => {
-    const i = +el.dataset.i;
-    el.addEventListener('pointerdown', (e) => seatDown(i, e));
-    el.addEventListener('pointerup', () => seatUp(i));
-    el.addEventListener('pointercancel', () => { press = null; renderSeat(i); });
-    el.addEventListener('contextmenu', (e) => e.preventDefault());
-  });
-  for (let i = 0; i < 4; i++) renderSeat(i);
-}
-function renderSeat(i) {
-  const el = document.querySelector(`.seat[data-i="${i}"]`); if (!el) return;
-  const c = G.seats[i];
-  el.classList.toggle('empty', !c);
-  el.classList.toggle('talkT', !!(c && G.req && G.req.type === 'talk' && G.req.cust === c));
-  if (!c) { el.innerHTML = `<div class="stool"></div>`; return; }
-  const w = c.say ? { main: c.say.t, sub: '', cls: c.say.cls } : wantText(c);
-  el.innerHTML = `${c.water ? '<span class="water">お水!</span>' : ''}
-    <div class="bub ${w.cls || ''}">${esc(w.main)}${w.sub ? `<small>${esc(w.sub)}</small>` : ''}</div>
-    <div class="face">${face(c.look, c.mood, c.tint)}<div class="ring"></div></div>
-    <div class="nm">${esc(c.name)}</div>${c.reg && G.seen[c.reg.id] ? '<span class="reg">常連</span>' : ''}
-    <div class="pat"><i style="width:${c.pat * 100}%;background:${patCol(c.pat)}"></i></div>`;
-}
-const patCol = (p) => p > 0.5 ? '#6bdc8c' : p > 0.25 ? '#ffb347' : '#e8433a';
-function saySeat(i, t, cls) { const c = G.seats[i]; if (!c) return; c.say = { t, cls }; c.sayT = 1.4; renderSeat(i); }
-function shake(i) { const el = document.querySelector(`.seat[data-i="${i}"]`); if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
-function fly(i, t) {
-  const el = document.querySelector(`.seat[data-i="${i}"]`); if (!el) return;
-  const bar = $('#bar').getBoundingClientRect(), r = el.getBoundingClientRect();
-  const f = document.createElement('div'); f.className = 'fly'; f.textContent = t;
-  f.style.left = (r.left - bar.left + r.width / 2) + 'px'; f.style.top = (r.top - bar.top + 70) + 'px';
-  $('#bar').appendChild(f); setTimeout(() => f.remove(), 1000);
-}
 function renderGlass() {
+  if (!G) return;
   const g = G.glass, d = resolve(g);
-  const parts = [g.sp && SPIRITS[g.sp] + '×' + g.n, g.mx && MIXERS[g.mx], g.lemon && 'レモン'].filter(Boolean);
+  const parts = [g.sp && INGK[g.sp].n + '×' + g.n, g.mx && INGK[g.mx].n, g.lemon && 'レモン'].filter(Boolean);
+  const q = (G.me.act ? [G.me.act] : []).concat(G.queue).filter((a) => a.type === 'add').map((a) => INGK[a.k].n);
   $('#gName').textContent = !d ? 'からっぽ' : d === 'mystery' ? '謎のお酒' : DR[d].n + (DR[d].soft || DR[d].nostr ? '' : '(' + STR[g.n] + ')');
-  $('#gSub').textContent = parts.length ? parts.join(' + ') : 'お酒と割り物を入れてね';
+  $('#gSub').textContent = (parts.length ? parts.join(' + ') : (q.length ? '' : 'ボタンを押すと店子が作りに行くよ')) + (q.length ? (parts.length ? ' ' : '') + '→ ' + q.join('・') : '');
   $('#gview').classList.toggle('ready', !!d && d !== 'mystery');
-  $('#gfill').style.height = Math.min(100, (g.sp ? 20 + g.n * 12 : 0) + (g.mx ? 40 : 0)) + '%';
-  $('#gfill').style.background = g.mx === 'oolong' ? '#8a4a1a' : g.sp === 'whisky' ? '#e8a43a' : g.mx === 'water' && !g.sp ? '#bfe6ff' : '#f3efd0';
-  $('#lemon').classList.toggle('on', g.lemon);
-  document.querySelectorAll('.ing.sp').forEach((b) => { const k = b.dataset.k; b.querySelector('.cnt').style.display = g.sp === k ? '' : 'none'; b.querySelector('.cnt').textContent = g.n; });
-  document.querySelectorAll('.ing.mx').forEach((b) => { b.style.outline = g.mx === b.dataset.k ? '3px solid #9ff4ea' : ''; });
-  document.querySelectorAll('.seat').forEach((el) => el.classList.toggle('can', !!d && !!G.seats[+el.dataset.i]));
-  $('#mamaAv').classList.toggle('target', !!d && !!G.req && G.req.type === 'drink');
+  document.querySelectorAll('.ing.sp').forEach((b) => { const c = b.querySelector('.cnt'); c.style.display = g.sp === b.dataset.k ? '' : 'none'; c.textContent = g.n; });
+  document.querySelectorAll('.ing.mx').forEach((b) => b.classList.toggle('on', g.mx === b.dataset.k));
+  document.querySelectorAll('.ing.lm').forEach((b) => b.classList.toggle('on', g.lemon));
 }
 function renderReq() {
-  const r = G.req, p = $('#mamaTxt'), a = $('#act');
-  if (r) { p.textContent = r.text; p.classList.add('req'); $('#mamaBar').style.display = 'block'; }
-  else { p.classList.remove('req'); $('#mamaBar').style.display = 'none'; }
-  if (r && r.btn) { a.style.display = 'block'; a.innerHTML = `${r.btn}<small>${r.n}/${r.need}</small>`; } else a.style.display = 'none';
+  const r = G.req, a = $('#act');
+  if (r && r.btn) { a.style.display = 'block'; a.innerHTML = `${r.btn}!<small>${r.n}/${r.need}</small>`; } else a.style.display = 'none';
   $('#hint').textContent = r && r.hint ? 'ママ:' + r.hint : 'お客さんをタップで出す/からっぽでタップすると好みを聞ける';
-  for (let i = 0; i < 4; i++) { const el = document.querySelector(`.seat[data-i="${i}"]`); if (el) el.classList.toggle('talkT', !!(r && r.type === 'talk' && G.seats[i] === r.cust)); }
-  $('#mamaAv').classList.toggle('target', !!glassDrink() && !!r && r.type === 'drink');
+  for (let i = 0; i < 4; i++) renderSeat(i);
 }
-function mama(t) { if (!G.req) { $('#mamaTxt').textContent = t; $('#mamaTxt').classList.remove('req'); } else toast('ママ「' + t + '」'); }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = 'none'; }, 1500); }
 function showOv(s) { $(s).classList.add('on'); }
 function hideOv(s) { $(s).classList.remove('on'); }
 
-// ---------- 材料ボタン ----------
-$('#ings').innerHTML =
-  Object.entries(SPIRITS).map(([k, n]) => `<button class="ing sp" data-k="${k}">${n}<small>押すほど濃く</small><span class="cnt" style="display:none">1</span></button>`).join('') +
-  Object.entries(MIXERS).map(([k, n]) => `<button class="ing mx" data-k="${k}">${n}<small>割り物</small></button>`).join('');
-document.querySelectorAll('.ing').forEach((b) => b.addEventListener('pointerdown', (e) => {
+// ================= 操作 =================
+function btnH(g) { return `<button class="ing ${g.kind}" data-k="${g.k}">${g.n}<small>${g.kind === 'sp' ? '押すほど濃く' : g.kind === 'lm' ? 'サワー用' : '割り物'}</small>${g.kind === 'sp' ? '<span class="cnt" style="display:none">1</span>' : ''}</button>`; }
+$('#ings').innerHTML = ING.map(btnH).join('') + `<button class="ing tr" id="trash">捨てる<small>やり直し</small></button>`;
+document.querySelectorAll('.ing[data-k]').forEach((b) => b.addEventListener('pointerdown', (e) => {
   e.preventDefault(); initAudio(); if (!G || !G.running || G.paused) return;
-  b.classList.contains('sp') ? addSpirit(b.dataset.k) : addMixer(b.dataset.k);
+  enqueue({ type: 'add', k: b.dataset.k }); sfx.tap();
 }));
-$('#lemon').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!G || !G.running) return; G.glass.lemon = !G.glass.lemon; sfx.mix(); renderGlass(); });
-$('#trash').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!G || !G.running) return; clearGlass(); sfx.tap(); });
+$('#trash').addEventListener('pointerdown', (e) => {
+  e.preventDefault(); if (!G || !G.running) return;
+  G.queue = G.queue.filter((a) => a.type !== 'add'); if (G.me.act && G.me.act.type === 'add') G.me.act = null;
+  clearGlass(); sfx.tap();
+});
 $('#act').addEventListener('pointerdown', (e) => { e.preventDefault(); if (G && G.running && !G.paused) actTap(); });
-$('#mamaAv').addEventListener('pointerdown', (e) => { e.preventDefault(); if (G && G.running && !G.paused) serveMama(); });
 
-// ---------- 進行 ----------
+let press = null;
+function hit(e) {
+  const t = e.target.closest('[data-seat]');
+  if (t) return { kind: 'seat', i: +t.dataset.seat };
+  if (e.target.closest('#mb')) return { kind: 'mama' };
+  const r = $('#stage').getBoundingClientRect();
+  const x = (e.clientX - r.left) / SC, y = (e.clientY - r.top) / SC - OFF;
+  const m = G.mama; if (Math.abs(x - m.x) < 10 && y > m.y - 34 && y < m.y + 2) return { kind: 'mama' };
+  for (let i = 0; i < 4; i++) { const c = G.seats[i]; if (c && c.state === 'seat' && Math.abs(x - SEATX[i]) < 16 && y > 60 && y < 104) return { kind: 'seat', i }; }
+  if (y > 126) { let bi = -1, bd = 99; STX.forEach((sx, i) => { const d = Math.abs(sx - x); if (d < bd) { bd = d; bi = i; } }); if (bd < 11) return { kind: 'station', k: ING[bi].k }; }
+  return null;
+}
+$('#stage').addEventListener('pointerdown', (e) => {
+  initAudio(); if (!G || !G.running || G.paused) return;
+  const h = hit(e); if (!h) return;
+  e.preventDefault();
+  if (h.kind === 'station') { enqueue({ type: 'add', k: h.k }); sfx.tap(); return; }
+  if (h.kind === 'mama') { if (glassHasStuff()) { enqueue({ type: 'mama' }); sfx.tap(); } return; }
+  press = { i: h.i, fired: false };
+  press.tm = setTimeout(() => {
+    if (!press || press.fired) return;
+    press.fired = true; const c = G.seats[press.i];
+    if (c && c.state === 'seat') { enqueue({ type: 'talk', seat: press.i }); sfx.tap(); toast(`${c.name}とおしゃべりしに行く`); }
+  }, 450);
+});
+function endPress() {
+  if (!press) return;
+  clearTimeout(press.tm);
+  const p = press; press = null;
+  if (p.fired) return;
+  const i = p.i, c = G.seats[i]; if (!c || c.state !== 'seat') return;
+  if (glassHasStuff()) { enqueue({ type: 'serve', seat: i }); sfx.tap(); }
+  else if ((c.order.kind === 'usual' || c.order.kind === 'omakase') && !c.reveal) { c.reveal = 2.6; c.pat = Math.max(0.05, c.pat - 0.3); sfx.bad(); renderSeat(i); }
+}
+window.addEventListener('pointerup', endPress);
+window.addEventListener('pointercancel', () => { if (press) clearTimeout(press.tm); press = null; });
+$('#stage').addEventListener('contextmenu', (e) => e.preventDefault());
+
+// ================= 進行 =================
 function update(dt) {
   if (!G || !G.running || G.paused) return;
   G.t += dt;
@@ -652,36 +889,45 @@ function update(dt) {
     if (G.spawnT <= 0) { spawn(); G.spawnT = p.spawn * rnd(0.7, 1.3); }
     if (!G.req) { G.mamaT -= dt; if (G.mamaT <= 0) newReq(); }
   }
+  if (G.door > 0) G.door -= dt;
   if (G.req) {
     const r = G.req; r.left -= dt;
-    $('#mamaBar i').style.width = Math.max(0, r.left / r.time * 100) + '%';
-    if (r.type === 'talk' && (!G.seats.includes(r.cust) || r.cust.leaving)) { G.req = null; G.mamaT = 4; renderReq(); }
-    else if (r.type === 'water' && (!G.seats.includes(r.cust))) { G.req = null; G.mamaT = 4; renderReq(); }
+    if ((r.type === 'talk' || r.type === 'water') && (!G.seats.includes(r.cust) || r.cust.state !== 'seat')) { if (r.type === 'water') r.cust.water = false; G.req = null; G.mamaT = 4; renderReq(); }
     else if (r.left <= 0) mamaDone(false);
   }
+  if (G.me.clap > 0) G.me.clap -= dt;
+  meUpdate(dt); mamaUpdate(dt);
   for (let i = 0; i < 4; i++) {
     const c = G.seats[i]; if (!c) continue;
-    const el = document.querySelector(`.seat[data-i="${i}"] .pat i`);
     if (c.say) { c.sayT -= dt; if (c.sayT <= 0) { c.say = null; renderSeat(i); } }
     if (c.reveal > 0) { c.reveal -= dt; if (c.reveal <= 0) renderSeat(i); }
-    if (c.leaving) { c.leaving -= dt; if (c.leaving <= 0) { G.seats[i] = null; renderSeat(i); renderGlass(); } continue; }
-    const talking = press && press.i === i && !press.done;
-    if (!talking) c.pat -= dt / c.patTime;
-    if (el) { el.style.width = Math.max(0, c.pat * 100) + '%'; el.style.background = patCol(c.pat); }
-    if (c.pat <= 0) {
-      c.mood = 'mad'; c.leaving = 1.4; saySeat(i, c.reg ? 'もう帰る!' : '遅いから帰るね', 'mad');
-      if (G.req && G.req.cust === c && G.req.type === 'water') { G.req = null; G.mamaT = 4; renderReq(); }
-      angry(i, false);
+    if (c.state === 'enter') {
+      const tx = SEATX[i], dx = tx - c.x;
+      c.x += Math.sign(dx) * Math.min(Math.abs(dx), 50 * dt);
+      c.sT += dt; if (c.sT > 0.14) { c.sT = 0; c.step = c.step === 1 ? 2 : 1; }
+      if (Math.abs(tx - c.x) < 0.5) { c.state = 'seat'; renderSeat(i); }
+      continue;
     }
+    if (c.state === 'drink' || c.state === 'leaveWait') { c.drinkT -= dt; if (c.drinkT <= 0) { c.state = 'leave'; c.x = SEATX[i]; G.cups[i] = null; c.say = null; renderSeat(i); } continue; }
+    if (c.state === 'leave') {
+      c.x -= 56 * dt; c.sT += dt; if (c.sT > 0.14) { c.sT = 0; c.step = c.step === 1 ? 2 : 1; }
+      if (c.x <= DOOR.x + 2) { G.door = 0.6; G.seats[i] = null; renderSeat(i); }
+      continue;
+    }
+    const talking = G.me.act && G.me.act.type === 'talk' && G.me.act.seat === i && G.me.act.phase === 'do';
+    c.talkAnim = talking ? 1 : 0;
+    if (!talking) c.pat -= dt / c.patTime;
+    const bar = document.querySelector(`.cb[data-seat="${i}"] .pt i`);
+    if (bar) { bar.style.width = Math.max(0, c.pat * 100) + '%'; bar.style.background = patCol(c.pat); }
+    if (c.pat <= 0) { c.mood = 'mad'; saySeat(i, c.reg ? 'もう帰る!' : '遅いから帰るね', 'mad'); leave(c, 1.2); angry(c, false); }
   }
-  pressTick();
   renderHud();
-  if (closing && G.running && G.seats.every((c) => !c || c.leaving)) endNight();
-  else if (closing && G.t > NIGHT_LEN + 12) endNight();
+  if (closing && G.running && G.seats.every((c) => !c)) endNight();
+  else if (closing && G.t > NIGHT_LEN + 14) endNight();
 }
 function endNight() {
   if (!G.running) return;
-  G.running = false; G.req = null; renderReq(); sfx.bell();
+  G.running = false; G.req = null; G.queue = []; G.me.act = null; renderReq(); sfx.bell();
   const s = G.nightStats;
   const gain = G.heart < MAX_HEART ? 1 : 0; G.heart = Math.min(MAX_HEART, G.heart + 1);
   $('#nKick').textContent = '朝5時、閉店';
@@ -702,7 +948,7 @@ function gameOver() {
 function startGame() {
   initAudio(); sfx.bell();
   $('#title').classList.remove('on'); $('#game').classList.add('on'); $('#yk-back').style.display = 'none';
-  hideOv('#overOv'); newGame();
+  hideOv('#overOv'); layout(); newGame();
 }
 function toTitle() {
   if (G) G.running = false;
@@ -731,9 +977,34 @@ $('#oShare').addEventListener('click', async () => {
   catch (e) { if (e && e.name !== 'AbortError') toast('シェアできませんでした'); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.running && !G.paused) { G.paused = true; showOv('#menuOv'); } });
+let rz = 0;
+window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if ($('#game').classList.contains('on')) layout(); }, 80); });
+
+// タイトルのちいさな店内
+function drawTitle() {
+  const tc = $('#titleCv').getContext('2d');
+  const tt = performance.now() / 1000;
+  tc.clearRect(0, 0, 192, 100);
+  tc.drawImage(layA, 0, 0);
+  C = tc;
+  person(44, SIT_Y, 'gachi', { mood: 'happy' }); person(82, SIT_Y, 'drag', { talk: Math.floor(tt * 6) % 2 }); person(120, SIT_Y, 'maegami', { mood: 'happy' });
+  person(16 + ((tt * 30) % 170), WALK_Y, 'normal', { step: Math.floor(tt * 7) % 2 + 1 });
+  tc.drawImage(layB, 0, 0);
+  C = cx;
+}
+
+drawLayers();
+document.fonts && document.fonts.ready.then(() => drawLayers());
 
 let last = performance.now();
-function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); requestAnimationFrame(loop); }
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if ($('#game').classList.contains('on') && G) {
+    update(dt);
+    if (!G.paused) { drawScene(); placeMamaBubble(); }
+  } else if ($('#title').classList.contains('on')) drawTitle();
+  requestAnimationFrame(loop);
+}
 requestAnimationFrame(loop);
 window.__G = () => G; // 確認用
 })();
