@@ -19,4 +19,4 @@
 | 二丁目終電ダッシュ | games/shuuden | React(CDN)製の1ファイル |
 | 二丁目ギリギリ瓶ビール | games/bin | 素のJavaScript+canvasの1ファイル(ライブラリなし) |
 | 二丁目 店子ラッシュ | games/miseko | 素のJavaScript+canvas(ドット絵)の1ファイル(ライブラリなし) |
-| 新宿ゲイライフ双六 | games/sugoroku | 素のJavaScript+canvasの1ファイル(ライブラリなし) |
+| 新宿ゲイライフ双六 | games/sugoroku | three.js製。ソースは dev/sugoroku(build.mjs で1ファイルに書き出し) |
