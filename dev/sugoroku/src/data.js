@@ -139,7 +139,13 @@ export const CARDS = {
   swap:   { n: '入れかわり', ic: '🔄', d: '相手と場所を入れかえる', price: 4000, target: 1 },
   push:   { n: 'おばさん押しつけ', ic: '👵', d: 'おせっかいおばさんを好きな相手へ', price: 3000, target: 1, aunt: 1 },
   omamori:{ n: 'おまもり', ic: '🧿', d: '持っているだけで、妨害を1回だけ防ぐ', price: 2000, target: 0, auto: 1 },
+  banana: { n: 'バナナの皮', ic: '🍌', d: 'いまのマスにしかける。次に通った相手はすべって、そこで止まる', price: 2000, target: 0 },
+  fuki:   { n: 'ふきとばし', ic: '🌪️', d: '相手を新宿のどこか遠くへふきとばす(公園の人には使えない)', price: 5000, target: 1, nopark: 1 },
+  mayoi:  { n: '迷子', ic: '🌀', d: '相手を来た道へ8マス戻す', price: 3500, target: 1 },
+  chidori:{ n: '千鳥足', ic: '🥴', d: '相手の次の番、分かれ道を自分で選べない(行き先はランダム)', price: 2500, target: 1 },
+  cthief: { n: 'カード泥棒', ic: '🦝', d: '相手のカードを1枚うばう', price: 3000, target: 1, hasCard: 1 },
+  takari: { n: 'たかり', ic: '💸', d: 'ほかの全員から¥2,000ずつもらう', price: 3500, target: 0 },
 };
-export const CARD_POOL = ['taxi', 'taxi', 'edr', 'edr', 'train', 'sensor', 'dota', 'ex', 'scan', 'swap', 'push', 'omamori', 'omamori', 'thief'];
+export const CARD_POOL = ['taxi', 'taxi', 'edr', 'edr', 'train', 'sensor', 'dota', 'ex', 'scan', 'swap', 'push', 'omamori', 'omamori', 'thief', 'banana', 'banana', 'fuki', 'mayoi', 'mayoi', 'chidori', 'chidori', 'cthief', 'takari'];
 export const PCOL = ['#ff4f8a', '#3a9dff', '#ffc23a', '#4ad07a'];
 export const CPU_NAMES = ['タクミ', 'ルル', 'ケンジ', 'ユウ', 'マサ', 'リョウ'];

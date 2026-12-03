@@ -54,7 +54,7 @@ const SJ3 = SHINJUKU3.map((k) => JID[k]);
   N[HJ].type = 'station'; N[HJ].name = '原宿駅';
   for (const k of DRAGS) N[JID[k]].type = 'drag';
   N[GOAL].type = 'goal';
-  for (const n of N) if (n.park && !n.type) { const x = r(); n.type = x < .55 ? 'star' : x < .82 ? 'skull' : 'card'; }
+  for (const n of N) if (n.park && !n.type) { const x = r(); n.type = x < .5 ? 'star' : x < .75 ? 'skull' : 'card'; }
   for (const [area, names, prices] of SHOPS) {
     const cand = N.filter((n) => !n.type && n.area === area && !n.j).sort(() => r() - .5);
     names.forEach((nm, i) => { const n = cand[i]; if (n) { n.type = 'shop'; n.name = nm; n.price = prices[i]; n.owner = -1; } });
@@ -62,7 +62,7 @@ const SJ3 = SHINJUKU3.map((k) => JID[k]);
   const free = () => N.filter((n) => !n.type);
   const spread = (type, name, cnt, gap) => { let c = 0; for (const n of free().sort(() => r() - .5)) { if (c >= cnt) break; if (N.some((m) => m.type === type && Math.hypot(m.x - n.x, m.y - n.y) < gap)) continue; n.type = type; n.name = name; c++; } };
   spread('cshop', 'なんでも屋', 5, 320); spread('warp', 'マンホール', 6, 380);
-  for (const n of free()) { const x = r(); n.type = x < .32 ? 'blue' : x < .56 ? 'red' : x < .88 ? 'event' : 'card'; }
+  for (const n of free()) { const x = r(); n.type = x < .29 ? 'blue' : x < .51 ? 'red' : x < .8 ? 'event' : 'card'; }
 })();
 const STN = Object.keys(STATIONS).map((k) => JID[k]); // 新宿側の駅(原宿駅は含めない)
 const WARPS = N.filter((n) => n.type === 'warp').map((n) => n.id);
@@ -234,7 +234,7 @@ function setLevel(l) {
 }
 function updateCam(dt) {
   if (cam.cut) { cutFrame(); return; }
-  const p = G && G.players[G.cur];
+  const p = G && (G.focus || G.players[G.cur]);
   if (cam.level === 0 && cam.follow && p) { cam.tx = p.ax; cam.tz = p.az; }
   cam.tdist = BASE[cam.level] * cam.zoom * (cam.level ? 1 : .35 + .65 * Math.min(1, Math.max(0, (cam.tpitch - .12) / .6)));
   const k = 1 - Math.exp(-dt * 5);
@@ -324,6 +324,7 @@ function showSqInfo(n, x, y) {
   const [t, sub, d] = sqText(n);
   const extra = [];
   if (G.hearts.includes(n.id)) extra.push('💖 レインボーハートが落ちている!');
+  const tp = G.traps.find((t) => t.node === n.id); if (tp) extra.push(`🍌 ${G.players[tp.owner].name}のバナナの皮がしかけてある`);
   const here = G.players.filter((q) => q.node === n.id); if (here.length) extra.push('👤 ' + here.map((q) => q.name).join('・') + 'がいる');
   const el = $('#sqinfo');
   el.innerHTML = `<div class="sqh"><canvas width="16" height="16"></canvas><div><b>${esc(t)}</b><small>${esc(sub)}</small></div></div><p>${esc(d)}</p>${extra.map((e) => `<p class="ex">${esc(e)}</p>`).join('')}`;
@@ -402,7 +403,7 @@ async function startGame() {
   init3D();
   const start = JID.S_E;
   shuffle(ps).forEach((p, i) => Object.assign(p, { i, node: start, prev: -1, trail: [start], money: 30000, hearts: 0, cards: [], skip: 0, ex: 0, ax: N[start].wx, az: N[start].wz, ay: 0, moving: false, left: 0 }));
-  G = { players: ps, cur: 0, round: 1, need: +cfg.need, hearts: [], unlocked: false, aunt: -1, over: false, winner: null, choice: null };
+  G = { traps: [], focus: null, players: ps, cur: 0, round: 1, need: +cfg.need, hearts: [], unlocked: false, aunt: -1, over: false, winner: null, choice: null };
   for (const p of ps) {
     const s = sprite(ptex(p.look, 'stand'), 2.3); scene.add(s);
     const sh = new THREE.Mesh(new THREE.CircleGeometry(.5, 10), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .35, depthWrite: false })); sh.rotation.x = -Math.PI / 2; scene.add(sh);
@@ -450,7 +451,7 @@ function renderBar() {
     ${G.aunt === p.i ? '<span class="aunt">👵</span>' : ''}
     <div class="nm"><i></i>${esc(p.name)}${p.cpu ? '<span class="cpu">CPU</span>' : ''}</div>
     <div class="st"><span class="ht" data-h="1"></span><b>${p.hearts}</b>/${G.need}</div>
-    <div class="st"><b>${yen(p.money)}</b>🃏${p.cards.length}${p.skip ? '💤' : ''}${p.ex ? '💔' : ''}</div></div>`).join('');
+    <div class="st"><b>${yen(p.money)}</b>🃏${p.cards.length}${p.skip ? '💤' : ''}${p.ex ? '💔' : ''}${p.drunk ? '🥴' : ''}</div></div>`).join('');
   $('#pbar').querySelectorAll('[data-h]').forEach((el) => { const c = document.createElement('canvas'); c.width = 15; c.height = 14; c.getContext('2d').drawImage(hc, 0, 0); el.appendChild(c); });
   const p = G.players[G.cur], n = N[p.node];
   placeTop();
@@ -550,6 +551,7 @@ async function turn(p) {
   }
   setMsg(`${p.name}:${total}マス進む`);
   await move(p, total);
+  if (p.drunk) { p.drunk = 0; renderBar(); }
   if (G.over) return;
   await land(p);
   if (G.over) return;
@@ -601,6 +603,7 @@ function moveOptions(p) {
 }
 async function chooseDir(p, opts) {
   const list = opts.map((to) => ({ to, label: branchLabel(p.node, to) }));
+  if (p.drunk) { await wait(300); const to = pick(list).to; toast(`🥴 千鳥足…${branchLabel(p.node, to)}方面へフラフラ`); return to; }
   if (p.cpu) {
     const tg = targetFor(p);
     let best = list[0].to, bd = 1e9; for (const o of list) { const d = DIST[o.to][tg] + Math.random() * .5; if (d < bd) { bd = d; best = o.to; } }
@@ -658,6 +661,15 @@ async function passEvents(p, last) {
     dropHeart();
     if (p.hearts >= G.need && !G.unlocked) await unlock(p);
     if (G.aunt < 0 && G.round >= 2) await auntAppear();
+  }
+  const tr = G.traps.find((t) => t.node === p.node && t.owner !== p.i);
+  if (tr) {
+    removeTrap(tr);
+    if (!hasOmamori(p)) {
+      sfx.bad(); actors.players[p.i].jump = .4;
+      await modal({ title: 'バナナの皮ですべった!', img: '🍌', sub: `${G.players[tr.owner].name}のしかけ`, text: `${p.name}はツルッとすべって、ここで止まってしまった!`, fx: '移動おしまい', fxc: 'm', cpu: p.cpu, cpuMs: 1300, cpuName: p.name });
+      p.left = 0; return true;
+    }
   }
   if (p.node === GOAL) {
     if (p.hearts >= G.need) { G.over = true; G.winner = p; p.left = 0; return true; }
@@ -770,7 +782,7 @@ async function cardShop(p) {
   const offer = shuffle(Object.keys(CARDS).slice()).slice(0, 3);
   const btns = offer.map((k) => ({ t: `${CARDS[k].ic} ${CARDS[k].n}(${yen(CARDS[k].price)})`, s: CARDS[k].d, v: k, dis: p.money < CARDS[k].price })).concat([{ t: '何も買わない', v: null }]);
   let cpuPick = null;
-  if (p.cpu) { for (const k of ['thief', 'sensor', 'taxi', 'dota', 'push', 'swap', 'ex', 'omamori', 'edr', 'scan', 'train']) if (offer.includes(k) && p.money - CARDS[k].price >= 3000 && p.cards.length < 4) { cpuPick = k; break; } }
+  if (p.cpu) { for (const k of ['thief', 'fuki', 'sensor', 'mayoi', 'taxi', 'cthief', 'dota', 'chidori', 'banana', 'takari', 'push', 'swap', 'ex', 'omamori', 'edr', 'scan', 'train']) if (offer.includes(k) && p.money - CARDS[k].price >= 3000 && p.cards.length < 4) { cpuPick = k; break; } }
   const v = await modal({ title: 'なんでも屋', img: '🛒', sub: 'カードを1枚買える', btns, cpu: p.cpu, cpuPick, cpuMs: 1500, cpuName: p.name });
   if (v) { p.money -= CARDS[v].price; sfx.coin(); await giveCard(p, v); }
 }
@@ -923,10 +935,26 @@ async function auntAct(p) {
   return false;
 }
 
+// ---- バナナの皮 ----
+let bananaTex = null;
+function addTrap(node, owner) {
+  if (!bananaTex) {
+    const c = document.createElement('canvas'); c.width = 12; c.height = 9; const x = c.getContext('2d');
+    x.fillStyle = '#3a2a10'; [[1, 5, 10, 3], [0, 6, 1, 2], [11, 6, 1, 2], [4, 1, 4, 5], [5, 0, 2, 1]].forEach((r) => x.fillRect(...r));
+    x.fillStyle = '#ffe14a'; [[2, 5, 8, 2], [1, 7, 2, 1], [9, 7, 2, 1], [5, 2, 2, 4]].forEach((r) => x.fillRect(...r));
+    x.fillStyle = '#fff6b0'; x.fillRect(3, 5, 3, 1); x.fillStyle = '#8a6a20'; x.fillRect(5, 1, 2, 1);
+    bananaTex = tex(c);
+  }
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: bananaTex, alphaTest: .5 })); s.scale.set(1.1, .82, 1); s.center.set(.5, .1);
+  s.position.set(N[node].wx + .45, .25, N[node].wz + .45); scene.add(s);
+  G.traps.push({ node, owner, s });
+}
+function removeTrap(t) { scene.remove(t.s); G.traps.splice(G.traps.indexOf(t), 1); }
+
 // ---- カード ----
 async function chooseTarget(p, k) {
   const others = G.players.filter((q) => q !== p);
-  return modal({ title: `${CARDS[k].n}を誰に?`, img: CARDS[k].ic, btns: others.map((q) => ({ t: q.name, s: `ハート${q.hearts}個・${yen(q.money)}${G.aunt === q.i ? '・おばさん付き' : ''}`, v: q.i, dis: (CARDS[k].heart && q.hearts === 0) || (CARDS[k].aunt && G.aunt !== p.i) || (k === 'swap' && (N[q.node].park || N[p.node].park)) })).concat([{ t: 'やめる', v: null }]) });
+  return modal({ title: `${CARDS[k].n}を誰に?`, img: CARDS[k].ic, btns: others.map((q) => ({ t: q.name, s: `ハート${q.hearts}個・${yen(q.money)}${G.aunt === q.i ? '・おばさん付き' : ''}`, v: q.i, dis: (CARDS[k].heart && q.hearts === 0) || (CARDS[k].aunt && G.aunt !== p.i) || (k === 'swap' && (N[q.node].park || N[p.node].park)) || (CARDS[k].nopark && N[q.node].park) || (CARDS[k].hasCard && !q.cards.length) })).concat([{ t: 'やめる', v: null }]) });
 }
 async function useCard(p, k, ti) {
   const c = CARDS[k]; p.cards.splice(p.cards.indexOf(k), 1); renderBar();
@@ -947,8 +975,28 @@ async function useCard(p, k, ti) {
     const dest = near.length ? pick(near).id : h;
     await warpTo(p, dest, 'ハートの近くへワープ!'); return {};
   }
+  if (k === 'banana') {
+    if (!G.traps.some((t) => t.node === p.node)) addTrap(p.node, p.i);
+    toast(`${N[p.node].name || N[p.node].area}にバナナの皮をしかけた!`); return {};
+  }
+  if (k === 'takari') {
+    let got = 0;
+    for (const o of G.players) { if (o === p || hasOmamori(o)) continue; const v = Math.min(2000, Math.max(0, o.money)); o.money -= v; p.money += v; got += v; }
+    sfx.coin(); renderBar(); toast(`みんなから${yen(got)}たかった!`); return {};
+  }
   if (!q) return {};
   if (hasOmamori(q)) return {};
+  if (k === 'fuki') {
+    const far = N.filter((n) => !n.park && n.id !== HJ && DIST[q.node][n.id] >= 18 && DIST[q.node][n.id] < 1e8);
+    const id = pick(far.length ? far : N.filter((n) => !n.park)).id;
+    G.focus = q; await warpTo(q, id, `${q.name}は「${N[id].area}」までふきとばされた!`); await wait(700); G.focus = null;
+  }
+  if (k === 'mayoi') {
+    G.focus = q; sfx.bad(); toast(`${q.name}は道に迷った…`); await wait(400);
+    const save = G.cur; await moveBack(q, 8); G.cur = save; await wait(500); G.focus = null;
+  }
+  if (k === 'chidori') { q.drunk = 1; sfx.bad(); toast(`${q.name}は千鳥足に…次の番は行き先が選べない`); }
+  if (k === 'cthief' && q.cards.length) { const c = q.cards.splice(ri(0, q.cards.length - 1), 1)[0]; renderBar(); sfx.good(); toast(`${q.name}の「${CARDS[c].n}」をうばった!`); await giveCard(p, c); }
   if (k === 'dota') { q.skip++; sfx.bad(); toast(`${q.name}は次の番お休み!`); }
   if (k === 'ex') { q.ex = 2; sfx.bad(); toast(`${q.name}は元カレのことで頭がいっぱい…`); }
   if (k === 'scan') { const v = Math.min(5000, Math.max(0, q.money)); q.money -= v; p.money += v; sfx.coin(); toast(`${q.name}から${yen(v)}うばった!`); }
@@ -970,6 +1018,15 @@ function cpuCard(p) {
   if (has('push') && G.aunt === p.i) return { card: 'push', target: leader.i };
   if (leader.hearts >= G.need - 1 && leader.skip === 0) { if (has('dota')) return { card: 'dota', target: leader.i }; if (has('ex') && !leader.ex) return { card: 'ex', target: leader.i }; }
   if (has('sensor') && dist > 10 && p.hearts < G.need && !N[p.node].park) return { card: 'sensor' };
+  const ahead = others.filter((q) => q.hearts >= p.hearts).sort((a, b) => b.hearts - a.hearts || DIST[a.node][targetFor(a)] - DIST[b.node][targetFor(b)])[0] || leader;
+  const close = (q) => DIST[q.node][targetFor(q)] <= 8;
+  if (has('fuki') && !N[ahead.node].park && (close(ahead) || ahead.hearts >= G.need - 1)) return { card: 'fuki', target: ahead.i };
+  if (has('mayoi') && (close(ahead) || ahead.hearts >= G.need)) return { card: 'mayoi', target: ahead.i };
+  if (has('chidori') && !ahead.drunk && Math.random() < .5) return { card: 'chidori', target: ahead.i };
+  const rich = others.filter((q) => q.cards.length).sort((a, b) => b.cards.length - a.cards.length)[0];
+  if (has('cthief') && rich && rich.cards.length >= 2) return { card: 'cthief', target: rich.i };
+  if (has('takari') && Math.random() < .5) return { card: 'takari' };
+  if (has('banana') && !G.traps.some((t) => t.node === p.node) && others.some((q) => DIST[q.node][p.node] <= 10) && Math.random() < .6) return { card: 'banana' };
   if (dist > 9 && has('taxi')) return { card: 'taxi' };
   if ((dist > 18 || (canRide(p) && !N[p.node].park && dist > 6)) && has('train')) return { card: 'train' };
   if (dist > 6 && dist <= 14 && has('edr') && Math.random() < .6) return { card: 'edr' };
