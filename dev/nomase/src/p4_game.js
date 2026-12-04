@@ -187,13 +187,53 @@ function applyFx(ev) {
 // ---------------------------------------------------------------------
 //  試合の開始・終了
 // ---------------------------------------------------------------------
-// 最初の4か所(ビル2・御苑1・新宿駅1)は人間に毎回ランダムで割り当てる。残りとCPU用の6か所はCPUへ
-const SPAWNS = [{ x: 0, z: -58, yaw: 0 }, { x: 0, z: 58, yaw: Math.PI }, { x: -40, z: 150, yaw: Math.PI / 2 }, { x: -120, z: 0, yaw: Math.PI / 2 },
-  { x: -60, z: -20, yaw: Math.PI / 2 }, { x: 54, z: 15, yaw: -Math.PI / 2 }, { x: 30, z: 150, yaw: Math.PI }, { x: 41, z: 200, yaw: Math.PI },
-  { x: 28, z: -60, yaw: 0 }, { x: -4, z: 190, yaw: Math.PI }];
+// ---------------------------------------------------------------------
+//  ステージ(試合ごとにランダム)。最初の4か所のスタート地点は人間に毎回ランダムで割り当て、残りはCPUへ
+// ---------------------------------------------------------------------
+const OP = (x, z, yaw, y = 0) => ({ x: x + OX, z, yaw, y });
+const STAGES = {
+  city: {
+    name: '二丁目の街', sub: '仲通り・二丁目大通り・新宿御苑',
+    bound: { x0: -70, x1: 58, z0: -91, z1: 230 },
+    spawns: [{ x: 0, z: -58, yaw: 0 }, { x: 0, z: 58, yaw: Math.PI }, { x: -40, z: 150, yaw: Math.PI / 2 }, { x: 28, z: -60, yaw: 0 },
+      { x: -60, z: -20, yaw: Math.PI / 2 }, { x: 54, z: 15, yaw: -Math.PI / 2 }, { x: 30, z: 150, yaw: Math.PI }, { x: 41, z: 200, yaw: Math.PI }, { x: -4, z: 190, yaw: Math.PI }, { x: -28, z: 40, yaw: Math.PI }],
+    events: ['happy', 'champ', 'king', 'tequila', 'full', 'rain', 'santa'],
+    tequila: { x: 0, z: -2, y: 0 },
+    items: () => [[{ x: 0, z: 40 }, 'highball'], [{ x: 0, z: -44 }, 'highball'], [{ x: -60, z: 6 }, 'champagne'], [{ x: 54, z: -30 }, 'champagne'], [{ x: 0, z: -2 }, 'water'], [{ x: -28, z: 20 }, 'ukon'], [{ x: 28, z: -20 }, 'highball'],
+      [{ x: -14, z: -80, y: BRIDGE.top }, 'rocket'], [{ x: 12, z: 8.5, y: PLAZA.h }, 'tequila'], [{ x: -30, z: 145 }, 'rocket'], [{ x: 22, z: 196, y: 0.3 }, 'tequila'], [{ x: 46, z: 184, y: 3.5 }, 'rocket'],
+      [{ x: 22, z: 130 }, 'champagne'], [{ x: -30, z: 200 }, 'highball'], [{ x: -64, z: 150 }, 'water'], [{ x: 54, z: 214 }, 'ukon'], [{ x: CORNERS[0].xOpen - 3, z: CORNERS[0].zOpen - 3, y: 4.6 }, 'chamisul']],
+    roadPoint: () => cityRoadPoint(),
+    special: () => NODES.special.park.concat([NODES.special.deck, NODES.special.plaza], NODES.special.sky),
+  },
+  station: {
+    name: '新宿駅', sub: '8本のホーム・コンコース・LUMIRE',
+    bound: { x0: OX - 136, x1: OX + 136, z0: -62, z1: 104 },
+    spawns: [OP(106, 0, -Math.PI / 2), OP(-106, 0, Math.PI / 2), OP(0, 90, Math.PI), OP(15.2, 0, Math.PI, SF2),
+      OP(87, -45, Math.PI), OP(-81, 45, 0), OP(30, -22.5, -Math.PI / 2), OP(-40, 22.5, Math.PI / 2), OP(-10, 96, Math.PI, SF2), OP(40, 67, Math.PI, SF2)],
+    events: ['happy', 'champ', 'king', 'tequila', 'full', 'last'],
+    tequila: { x: OX + 4, z: -22.5, y: 0 },
+    items: () => [[OP(66 + 3, -38, 0, SF2), 'rocket'], [OP(-60 + 3, 38, 0, SF2), 'rocket'], [OP(12 + 3, 20, 0, SF2), 'chamisul'], [OP(-24 + 3, -38, 0, SF2), 'tequila'], [OP(48 + 3, 38, 0, SF2), 'champagne'],
+      [OP(30, -22.5, 0), 'highball'], [OP(-40, 22.5, 0), 'highball'], [OP(87, 20, 0), 'water'], [OP(-81, -20, 0), 'ukon'], [OP(0, 96, 0), 'champagne'], [OP(20, 96, 0, SF2), 'rocket'],
+      [OP(-50, 67, 0, SF2), 'tequila'], [OP(118, -20, 0), 'highball'], [OP(-118, 20, 0), 'champagne'], [OP(4, 0, 0), 'water']],
+    roadPoint: () => stationRoadPoint(),
+    special: () => [...S_SPECIAL.platform, ...S_SPECIAL.lum, ...S_SPECIAL.deck, S_SPECIAL.out1, S_SPECIAL['out-1'], S_SPECIAL.conc1, S_SPECIAL['conc-1']],
+  },
+};
+const STAGE_IDS = Object.keys(STAGES);
+let STAGE = STAGES.city;
+G.stageId = 'city';
+function setStage(id) {
+  if (!STAGES[id]) id = 'city';
+  STAGE = STAGES[id]; G.stageId = id;
+  Object.assign(BOUND, STAGE.bound);
+  for (const k of STAGE_IDS) STAGE_ROOTS[k].visible = k === id;
+  for (const h of HOTELS) if (h.ring) { const on = !!h.station === (id === 'station'); h.ring.visible = h.fill.visible = h.status.visible = on; if (!on) h.beam.visible = false; }
+}
+setStage('city');
+const SPAWNS = { get length() { return STAGE.spawns.length; } };
 const shuffled = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function spawnOrder(slots) {
-  const main = shuffled([0, 1, 2, 3]), extra = shuffled([4, 5, 6, 7, 8, 9]);
+  const main = shuffled([0, 1, 2, 3]), extra = shuffled([4, 5, 6, 7, 8, 9]).slice(0, STAGE.spawns.length - 4);
   const hum = slots.filter((s) => s.human).length, rest = shuffled(main.slice(hum).concat(extra));
   let h = 0, c = 0;
   return slots.map((s) => (s.human ? main[h++] : rest[c++]));
@@ -218,8 +258,8 @@ function resetCommon(myIdx) {
 function buildFighters(slots) {
   slots.forEach((s, i) => {
     const f = new Fighter(lookDef(s.look, i, s.name), i, s.ctrl, s.human, s.name);
-    const sp = SPAWNS[s.sp ?? i] || SPAWNS[i];
-    f.pos.x = sp.x; f.pos.z = sp.z; f.pos.y = surfaceAt(f.pos.x, f.pos.z, 0.5); f.yaw = sp.yaw;
+    const sp = STAGE.spawns[s.sp ?? i] || STAGE.spawns[i];
+    f.pos.x = sp.x; f.pos.z = sp.z; f.pos.y = surfaceAt(f.pos.x, f.pos.z, (sp.y || 0) + 0.5); f.yaw = sp.yaw;
     if (f.ai) f.ai.lastPos = { x: f.pos.x, z: f.pos.z };
     G.fighters.push(f);
   });
@@ -236,6 +276,7 @@ function enterPlayScreen() {
 }
 function startMatch() {
   audioInit();
+  setStage(G.forceStage || STAGE_IDS[(Math.random() * STAGE_IDS.length) | 0]);
   resetCommon(0);
   const slots = [{ name: PROFILE.name, look: PROFILE.look, human: true, ctrl: 'local' }];
   const guests = NET.role === 'host' ? [...NET.guests.values()].filter((g) => g.ready).slice(0, MAX_HUMANS - 1) : [];
@@ -245,21 +286,17 @@ function startMatch() {
   spawnOrder(slots).forEach((sp, i) => { slots[i].sp = sp; });
   buildFighters(slots);
   for (const g of guests) { g.fighter = G.fighters[g.slot]; }
-  const startSpots = [{ x: 0, z: 40 }, { x: 0, z: -44 }, { x: -60, z: 6 }, { x: 54, z: -30 }, { x: 0, z: -2 }, { x: -28, z: 20 }, { x: 28, z: -20 }, { x: -14, z: -80, y: BRIDGE.top }, { x: 12, z: 8.5, y: PLAZA.h },
-    { x: -30, z: 145 }, { x: 22, z: 196, y: 0.3 }, { x: 46, z: 184, y: 3.5 }, { x: 22, z: 130 }, { x: -30, z: 200 }, { x: -64, z: 150 }, { x: 54, z: 214 },
-    { x: -133.5, z: -40, y: ST_F2 }, { x: -133.5, z: 40, y: ST_F2 }, { x: -115, z: -12 }, { x: -140, z: 0 }, { x: -90, z: -24 }];
-  const startTypes = ['highball', 'highball', 'champagne', 'champagne', 'water', 'ukon', 'highball', 'rocket', 'tequila', 'rocket', 'tequila', 'rocket', 'champagne', 'highball', 'water', 'ukon',
-    'rocket', 'chamisul', 'highball', 'water', 'champagne'];
-  startSpots.forEach((s, i) => spawnItem(startTypes[i], s));
+  for (const [p, type] of STAGE.items()) spawnItem(type, p);
   if (NET.role === 'host') {
     const pub = slots.map((s) => ({ name: s.name, human: s.human, look: s.look, sp: s.sp }));
-    for (const g of guests) sendTo(g, { t: 'start', idx: g.slot, slots: pub, diff: G.diff });
+    for (const g of guests) sendTo(g, { t: 'start', idx: g.slot, slots: pub, diff: G.diff, stage: G.stageId });
     for (const g of NET.guests.values()) if (!guests.includes(g)) sendTo(g, { t: 'busy' });
   }
   enterPlayScreen();
 }
 function startMatchGuest(msg) {
   audioInit();
+  setStage(msg.stage);
   resetCommon(msg.idx | 0);
   const slots = (msg.slots || []).slice(0, MAX_FIGHTERS).map((s, i) => ({ name: cleanName(s.name) || 'CPU', look: LOOKS[s.look] ? s.look : 'normal', human: !!s.human, ctrl: 'net', sp: (s.sp | 0) >= 0 && (s.sp | 0) < SPAWNS.length ? s.sp | 0 : i }));
   while (slots.length < MAX_FIGHTERS) slots.push({ name: 'CPU', look: 'normal', human: false, ctrl: 'net' });
@@ -453,17 +490,17 @@ function damage(target, owner, drink, base, kb) {
 //  イベント
 // ---------------------------------------------------------------------
 function startEvent() {
-  let pool = EVENT_IDS.filter((e) => e !== G.lastEventId);
+  let pool = STAGE.events.filter((e) => e !== G.lastEventId);
   if (G.lastOrder) pool = pool.filter((e) => e !== 'full');
   if (G.lastEventId === null) pool = pool.filter((e) => e !== 'rain' && e !== 'full');
   const id = pool[(Math.random() * pool.length) | 0];
   G.event = { id, t: EVENTS[id].dur, king: -1 }; G.lastEventId = id;
   if (id === 'happy') for (let k = 0; k < 8; k++) spawnItem(weightedItem(true));
-  if (id === 'tequila') for (const [dx, dz] of [[-1.6, 0], [1.6, 0], [0, 1.6]]) spawnItem('tequila', { x: dx, z: -2 + dz });
+  if (id === 'tequila') for (const [dx, dz] of [[-1.6, 0], [1.6, 0], [0, 1.6]]) spawnItem('tequila', { x: STAGE.tequila.x + dx, z: STAGE.tequila.z + dz, y: STAGE.tequila.y });
   if (id === 'full') for (const h of HOTELS) h.closed = Math.max(h.closed, EVENTS.full.dur);
   if (id === 'king') { const c = G.fighters.filter(targetable).sort((a, b) => a.drunk - b.drunk)[0]; G.event.king = c ? c.idx : -1; }
   if (id === 'santa') for (let k = 0; k < 7; k++) spawnItem('present', lawnPoint());
-  if (id === 'last') for (let k = 0; k < 3; k++) spawnItem(weightedItem(), { x: rand(-139, -133), z: rand(-50, 50), y: ST_F2 });
+  if (id === 'last') for (let k = 0; k < 4; k++) { const I = S_ISL[(Math.random() * 8) | 0]; spawnItem(weightedItem(), { x: OX + I.X + 3, z: rand(-55, 55), y: SF2 }); }
 }
 function endEvent() {
   const e = G.event;
@@ -710,8 +747,8 @@ function updateAI(f, dt) {
       const d = Math.hypot(h.zx - f.pos.x, h.zz - f.pos.z), score = d / (f.drunk > 75 ? 5 : 3.5);
       if (score < gd && d < 70) { gd = score; goal = { x: h.zx, z: h.zz, y: h.zy }; gt = 'hotel'; }
     }
-    if (G.event.id === 'last' && f.drunk > 30 && !onPlatform(f.pos)) {
-      const n = NODES.special.platform[(f.idx + 1) % 3], d = Math.hypot(n.x - f.pos.x, n.z - f.pos.z), score = d / 3.5;
+    if (G.event.id === 'last' && f.drunk > 30 && !onStationPlatform(f.pos)) {
+      const P = S_SPECIAL.platform, n = P.reduce((b, q) => (Math.hypot(q.x - f.pos.x, q.z - f.pos.z) < Math.hypot(b.x - f.pos.x, b.z - f.pos.z) ? q : b), P[f.idx % P.length]), d = Math.hypot(n.x - f.pos.x, n.z - f.pos.z), score = d / 3.5;
       if (score < gd && d < 90) { gd = score; goal = { x: n.x, z: n.z, y: n.y }; gt = 'hotel'; }
     }
     if (!goal) {
@@ -719,7 +756,7 @@ function updateAI(f, dt) {
       const king = kingIdx >= 0 && G.fighters[kingIdx] && G.fighters[kingIdx].alive && kingIdx !== f.idx ? G.fighters[kingIdx] : null;
       if (king) { goal = { x: king.pos.x, z: king.pos.z, y: king.pos.y }; gt = 'hunt'; }
       else if (recent && Math.random() < 0.8) { goal = { x: recent.x, z: recent.z, y: recent.y }; gt = 'hunt'; }
-      else if (Math.random() < 0.3) { const sp = NODES.special.park.concat([NODES.special.deck, NODES.special.plaza], NODES.special.station); const n = sp[(Math.random() * sp.length) | 0]; goal = { x: n.x, z: n.z, y: n.y }; gt = 'wander'; }
+      else if (Math.random() < 0.3) { const sp = STAGE.special(); const n = sp[(Math.random() * sp.length) | 0]; goal = { x: n.x, z: n.z, y: n.y }; gt = 'wander'; }
       else if (Math.random() < 0.3) {
         // 相手がいそうな方へ(だいたいの方向だけ)
         let ne = null, nd = 1e9;
@@ -804,13 +841,14 @@ function updateLogic(f, dt, localCmd) {
   }
   if (G.lastOrder) f.drunk += dt * 0.9;
   else if (G.t - f.lastHit > 3) f.drunk = Math.max(0, f.drunk - dt * (G.event.id === 'rain' ? 3.6 : 2.2));
-  if (G.event.id === 'last' && onPlatform(f.pos)) f.drunk = Math.max(0, f.drunk - dt * 3.2);
+  if (G.event.id === 'last' && onStationPlatform(f.pos)) f.drunk = Math.max(0, f.drunk - dt * 3.2);
   if (f.drunk >= 100) { knockOut(f); return; }
   if (G.countdown > 0) { f.vel.x = f.vel.z = 0; }
   else if (f.ctrl === 'local') updateHuman(f, dt, localCmd);
   else if (f.ctrl === 'remote') updateHuman(f, dt, f.cmd);
   else updateAI(f, dt);
   f.pos.x += f.vel.x * dt; f.pos.z += f.vel.z * dt;
+  for (const v of volsAt(f.pos.x, f.pos.z)) if (v.tag === 'esc' && f.pos.x > v.x0 && f.pos.x < v.x1 && f.pos.z > v.z0 && f.pos.z < v.z1 && Math.abs(topAt(v, f.pos.x, f.pos.z) - f.pos.y) < 0.4) f.pos.z += v.push * dt;
   resolveChar(f.pos, 0.45);
   followGround(f.pos, dt);
   if (f.running) { f.stam = Math.max(0, f.stam - dt); f.runT = 0; } else { f.runT += dt; if (f.runT > 0.8) f.stam = Math.min(STAMINA, f.stam + dt * 0.7); }
@@ -1242,7 +1280,7 @@ function camFocus() {
   return G.fighters.filter((f) => f.alive).sort((a, b) => a.drunk - b.drunk)[0] || G.me;
 }
 const camTmp = new THREE.Vector3();
-const CAM_SOLID = new Set(['bldg', 'deck', 'stair', 'plaza', 'pillar', 'hill', 'island', 'ceil']);
+const CAM_SOLID = new Set(['bldg', 'deck', 'stair', 'plaza', 'pillar', 'hill', 'island', 'ceil', 'glass']);
 function camBlocked(x, y, z) {
   for (const [ox, oz] of [[0, 0], [0.32, 0], [-0.32, 0], [0, 0.32], [0, -0.32]]) {
     const xx = x + ox, zz = z + oz;
@@ -1303,23 +1341,23 @@ function drawRadar() {
     const pts = [tr(r.x0, r.z0), tr(r.x1, r.z0), tr(r.x1, r.z1), tr(r.x0, r.z1)];
     rctx.beginPath(); rctx.moveTo(...pts[0]); for (const p of pts.slice(1)) rctx.lineTo(...p); rctx.closePath(); rctx.fill();
   }
-  // 新宿御苑(芝生・竹林・池)
   const poly = (r, col) => { const pts = [tr(r.x0, r.z0), tr(r.x1, r.z0), tr(r.x1, r.z1), tr(r.x0, r.z1)]; rctx.fillStyle = col; rctx.beginPath(); rctx.moveTo(...pts[0]); for (const p of pts.slice(1)) rctx.lineTo(...p); rctx.closePath(); rctx.fill(); };
-  if (me.pos.z > 40) {
-    poly(PARK, 'rgba(70,120,60,.9)'); poly({ x0: 6, x1: 57, z0: 112, z1: 172 }, 'rgba(40,80,40,.95)');
-    for (const r of [...POND_A, ...POND_B]) poly(r, 'rgba(80,150,220,.95)');
-    for (const r of [GREENHOUSE, RESTHOUSE, ...HEDGE_AREAS]) poly(r, 'rgba(120,96,170,.7)');
+  if (G.stageId === 'station') {
+    const near = (r) => Math.abs((r.x0 + r.x1) / 2 - me.pos.x) < 90 && Math.abs((r.z0 + r.z1) / 2 - me.pos.z) < 90;
+    for (const r of S_RADAR.solid) if (near(r)) poly(r, 'rgba(120,96,170,.9)');
+    const up = me.pos.y > SF2 - 1;
+    for (const r of S_RADAR.floor2) if (near(r)) poly(r, up ? 'rgba(120,170,255,.75)' : 'rgba(120,170,255,.22)');
+    for (const r of S_RADAR.stairs) if (near(r)) poly(r, 'rgba(240,200,60,.75)');
+  } else {
+    // 新宿御苑(芝生・竹林・池)
+    if (me.pos.z > 40) {
+      poly(PARK, 'rgba(70,120,60,.9)'); poly({ x0: 6, x1: 57, z0: 112, z1: 172 }, 'rgba(40,80,40,.95)');
+      for (const r of [...POND_A, ...POND_B]) poly(r, 'rgba(80,150,220,.95)');
+      for (const r of [GREENHOUSE, RESTHOUSE, ...HEDGE_AREAS]) poly(r, 'rgba(120,96,170,.7)');
+    }
+    // 歩道橋と広場
+    for (const r of [BRIDGE, PLAZA]) poly(r, 'rgba(120,170,255,.8)');
   }
-  // 新宿駅(壁・柱・ホーム)
-  if (me.pos.x < -40) {
-    poly(ROT, 'rgba(60,56,76,.9)');
-    for (const r of ST_RADAR) poly(r, 'rgba(120,96,170,.9)');
-    poly(ST_PLAT, me.pos.y > ST_F2 - 1 ? 'rgba(120,170,255,.8)' : 'rgba(120,170,255,.35)');
-    for (const S of ST_STAIRS) poly(S, 'rgba(240,200,60,.7)');
-  }
-  // 歩道橋と広場
-  rctx.fillStyle = 'rgba(120,170,255,.8)';
-  for (const r of [BRIDGE, PLAZA]) { const pts = [tr(r.x0, r.z0), tr(r.x1, r.z0), tr(r.x1, r.z1), tr(r.x0, r.z1)]; rctx.beginPath(); rctx.moveTo(...pts[0]); for (const p of pts.slice(1)) rctx.lineTo(...p); rctx.closePath(); rctx.fill(); }
   // 索敵の円
   rctx.strokeStyle = 'rgba(127,246,255,.55)'; rctx.lineWidth = 2;
   rctx.beginPath(); rctx.arc(RC, RC, RADAR_R * RS, 0, Math.PI * 2); rctx.stroke();
@@ -1403,7 +1441,7 @@ function updateHUD(dt) {
 function uiTick() {
   if (G.countdown > 0) {
     const n = Math.ceil(G.countdown);
-    if (n !== G.ui.cd) { G.ui.cd = n; banner(`${n}`, 0.9); SFX.beep(520); }
+    if (n !== G.ui.cd) { G.ui.cd = n; banner(`${n}<small>ステージ:${STAGE.name}</small>`, 0.9); SFX.beep(520); }
   } else if (G.ui.cd !== 0) { G.ui.cd = 0; banner('乾杯!🍻<small>最後まで立っていた人の勝ち</small>', 1.3); SFX.beep(880); }
   if (G.lastOrder && !G.ui.lo) { G.ui.lo = true; banner('🍸 ラストオーダー!<small>ホテルは閉店。ここから全員どんどん酔っていく</small>', 2.2); SFX.beep(990); }
   if (G.event.id !== G.ui.ev) {
@@ -1500,7 +1538,7 @@ addEventListener('resize', resize); resize();
 
 function step(dt) {
   if (G.mode === 'play' && G.fighters.length) {
-    updateTrains(dt, G.t, G.event);
+    if (G.stageId === 'station') updateStation(dt, G.t, G.event); else updateDoors(dt, G.fighters);
     if (NET.role === 'guest') guestStep(dt);
     else { const cmd = buildLocalCmd(dt); hostStep(dt, cmd); if (NET.role === 'host') hostBroadcast(dt); }
     for (const f of G.fighters) updateVisual(f, dt);
@@ -1516,7 +1554,8 @@ function step(dt) {
     const z = 50 - ((titleT * 3) % 90);
     camera.position.set(Math.sin(titleT * 0.3) * 1.2, 3.0, z);
     camera.lookAt(Math.sin(titleT * 0.2) * 3, 4.5, z - 12);
-    updateHotelVisuals(titleT); updateTrains(dt, null, null);
+    if (G.stageId !== 'city') setStage('city');
+    updateHotelVisuals(titleT); updateDoors(dt, []);
     updateFx(dt); applyEnv(G.clock, dt); BGM.mode = 'title';
   }
   if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) $('banner').classList.remove('on'); }

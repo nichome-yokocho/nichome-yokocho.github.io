@@ -14,12 +14,15 @@ const statusTex = (txt, col) => canvasTex(128, 64, (g) => {
   g.textAlign = 'center'; g.textBaseline = 'middle'; glowText(g, col, 12, () => g.fillText(txt, 64, 34));
 });
 const TEX_OPEN = statusTex('空室', '#6bff9e'), TEX_FULL = statusTex('満室', '#ff4f4f');
-for (const h of HOTELS) {
+for (const h of HOTELS) buildHotelVisual(h);
+// ox:ステージの入れ物のずれ(新宿駅ステージは離れた所に作る)
+function buildHotelVisual(h, ox = 0) {
   if (!h.park) { h.zx = h.x + h.nx * 1.15; h.zz = h.z + h.nz * 1.15; }
-  h.zy = surfaceAt(h.zx, h.zz, 1);
+  if (h.zy === undefined) h.zy = surfaceAt(h.zx, h.zz, 1);
+  const zx = h.zx - ox;
   const rot = Math.atan2(h.nx, h.nz);
   h.status = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.45), new THREE.MeshBasicMaterial({ map: TEX_OPEN }));
-  if (h.park) { h.status.position.set(h.sign.x, h.sign.y, h.sign.z); h.status.rotation.y = h.sign.ry; }
+  if (h.park) { h.status.position.set(h.sign.x - ox, h.sign.y, h.sign.z); h.status.rotation.y = h.sign.ry; }
   else h.status.position.set(h.x + h.nx * 0.07 - h.nz * 1.6, 2.2, h.z + h.nz * 0.07 + h.nx * 1.6);
   if (!h.park) h.status.rotation.y = rot;
   scene.add(h.status);
@@ -29,11 +32,11 @@ for (const h of HOTELS) {
     const fr = new THREE.Mesh(new THREE.BoxGeometry(h.nx ? 1.5 : 0.3, 11.4, h.nz ? 1.5 : 0.3), new THREE.MeshLambertMaterial({ color: 0x2a1a24 })); fr.position.set(h.vsign.x, SHOP_H + 6.4, h.vsign.z); scene.add(fr);
   }
   h.ring = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.0, 32), new THREE.MeshBasicMaterial({ color: 0xff4fb8, transparent: true, opacity: 0.8, depthWrite: false }));
-  h.ring.rotation.x = -Math.PI / 2; h.ring.position.set(h.zx, h.zy + 0.04, h.zz); scene.add(h.ring);
+  h.ring.rotation.x = -Math.PI / 2; h.ring.position.set(zx, h.zy + 0.04, h.zz); scene.add(h.ring);
   h.fill = new THREE.Mesh(new THREE.CircleGeometry(0.75, 24), new THREE.MeshBasicMaterial({ color: 0xff4fb8, transparent: true, opacity: 0.2, depthWrite: false }));
-  h.fill.rotation.x = -Math.PI / 2; h.fill.position.set(h.zx, h.zy + 0.035, h.zz); scene.add(h.fill);
+  h.fill.rotation.x = -Math.PI / 2; h.fill.position.set(zx, h.zy + 0.035, h.zz); scene.add(h.fill);
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 3.5, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xff4fb8, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
-  beam.position.set(h.zx, h.zy + 1.75, h.zz); scene.add(beam); h.beam = beam;
+  beam.position.set(zx, h.zy + 1.75, h.zz); scene.add(beam); h.beam = beam;
   h.wasFull = false;
 }
 function updateHotelVisuals(t) {
@@ -70,8 +73,9 @@ for (let i = 0; i < XR.length; i++) for (let j = 0; j < ZR.length; j++) {
   const U = [];
   for (const c of CORNERS) {
     const Wp = (a, b, y) => addNode(c.xOpen - c.ox * a, c.zOpen - c.oz * b, y);
-    const g = Wp(2.5, 2.5, 0), s0 = Wp(0.4, 6.1, 0), s1 = Wp(6.5, 6.1, 4.5), l = Wp(6.8, 4.4, 4.6), u = Wp(2.5, 2.5, 4.6);
-    link(GRIDN[2][2], g); link(g, s0); link(s0, s1); link(s1, l); link(l, u); U.push(u);
+    const g = Wp(2.5, 2.5, 0), s0 = Wp(0.6, 6.1, 0), s1 = Wp(6.5, 6.1, 4.5), l = Wp(6.8, 4.4, 4.6), u = Wp(2.5, 2.5, 4.6);
+    const dOut = Wp(-1.4, 3.3, 0), dIn = Wp(1.2, 3.3, 0), eOut = Wp(3.3, -1.4, 0), eIn = Wp(3.3, 1.2, 0);
+    link(GRIDN[2][2], dOut); link(dOut, dIn); link(dIn, g); link(GRIDN[2][2], eOut); link(eOut, eIn); link(eIn, g); link(g, s0); link(s0, s1); link(s1, l); link(l, u); U.push(u);
   }
   const midW = (w) => addNode((w.x0 + w.x1) / 2, (w.z0 + w.z1) / 2, 4.6);
   const [nwU, neU, swU, seU] = U, [wN, wS, wW, wE] = SKYWALKS.map(midW);
@@ -120,10 +124,9 @@ function findPath(from, to) {
 const CARRIAGES = [];
 for (const r of XR) CARRIAGES.push({ x0: r.c - r.w / 2 + r.sw + 0.8, x1: r.c + r.w / 2 - r.sw - 0.8, z0: BOUND.z0 + 3, z1: 85 });
 for (const r of ZR) CARRIAGES.push({ x0: BOUND.x0 + 3, x1: BOUND.x1 - 3, z0: r.c - r.w / 2 + r.sw + 0.8, z1: r.c + r.w / 2 - r.sw - 0.8 });
-function randomRoadPoint() {
-  const r0 = Math.random();
-  if (r0 < 0.16) return stationPoint();
-  if (r0 < 0.48) return parkPoint();
+const randomRoadPoint = () => STAGE.roadPoint();
+function cityRoadPoint() {
+  if (Math.random() < 0.38) return parkPoint();
   if (Math.random() < 0.1) { const k = Math.random(); return k < 0.33 ? { x: -14, z: rand(-84, -76), y: BRIDGE.top } : k < 0.66 ? { x: rand(9, 14), z: rand(25, 28), y: PLAZA.h } : (() => { const w = SKYWALKS[(Math.random() * 4) | 0]; return { x: (w.x0 + w.x1) / 2, z: (w.z0 + w.z1) / 2, y: 4.6 }; })(); }
   for (let k = 0; k < 60; k++) {
     const r = CARRIAGES[(Math.random() * CARRIAGES.length) | 0];
@@ -134,3 +137,4 @@ function randomRoadPoint() {
   }
   return { x: 0, z: -2, y: 0 };
 }
+endStage();

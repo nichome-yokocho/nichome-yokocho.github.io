@@ -74,6 +74,14 @@ const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 const scene = new THREE.Scene();
+// ステージごとの入れ物。作っている間は scene.add をそのステージの入れ物に向ける
+const STAGE_ROOTS = {};
+function beginStage(id, ox = 0) {
+  const g = new THREE.Group(); g.name = 'stage-' + id; g.position.x = ox;
+  THREE.Object3D.prototype.add.call(scene, g); STAGE_ROOTS[id] = g;
+  scene.add = function (...o) { g.add(...o); return this; };
+}
+function endStage() { delete scene.add; }
 const SKY = 0x1b1436;
 scene.background = new THREE.Color(SKY);
 scene.fog = new THREE.Fog(0x2a1d45, 45, 150);

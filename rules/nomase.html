@@ -24,6 +24,7 @@ h1{margin:10px 0 6px;font:400 clamp(32px,6vw,52px)/1.1 "Dela Gothic One",sans-se
 .back{border:2px solid rgba(255,255,255,.6);color:#fff}
 .toc{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .toc a{display:inline-block;padding:6px 12px;border-radius:20px;background:var(--bg2);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+h3{margin:22px 0 8px;font-size:19px;color:var(--ink)}
 h2{margin:34px 0 10px;font:400 clamp(22px,3.4vw,30px)/1.2 "Dela Gothic One",sans-serif;color:var(--ink)}
 h2::before{content:"";display:inline-block;width:12px;height:22px;border-radius:6px;background:var(--c);margin-right:10px;vertical-align:-2px}
 p,li{color:var(--mute)}
@@ -49,7 +50,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
   <div class="cta"><a class="btn play" href="../games/nomase/index.html">このゲームで遊ぶ</a><a class="btn back" href="../index.html">横丁にもどる</a></div>
 </div></header>
 <main class="band"><div class="wrap">
-<ul class="toc"><li><a href="#win">勝ち方</a></li><li><a href="#ctrl">操作</a></li><li><a href="#drink">お酒と武器</a></li><li><a href="#item">アイテム</a></li><li><a href="#place">場所</a></li><li><a href="#event">イベント</a></li><li><a href="#online">みんなで対戦</a></li></ul>
+<ul class="toc"><li><a href="#win">勝ち方</a></li><li><a href="#ctrl">操作</a></li><li><a href="#drink">お酒と武器</a></li><li><a href="#item">アイテム</a></li><li><a href="#place">ステージ</a></li><li><a href="#event">イベント</a></li><li><a href="#online">みんなで対戦</a></li></ul>
 <h2 id="win">勝ち方</h2>
 <p><b>お酒を浴びると「酔い度」が上がり、100%で酔い潰れて脱落</b>します。最後まで残った人の勝ちです。3秒お酒を浴びなければ、酔いは少しずつさめていきます。</p>
 <p>試合開始から3分で<b>ラストオーダー</b>。そこからは酔いがさめなくなり、全員がじわじわ酔っていき、浴びる酔いも1.35倍に。ホテルと休憩所も閉店します。</p>
@@ -61,11 +62,14 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 <div class="scroll"><table><thead><tr><th>お酒</th><th>度数</th><th>向いている距離</th><th>特徴</th></tr></thead><tbody><tr><td>ビール</td><td>5%</td><td>近〜中</td><td>最初から持っている。弾は無限</td></tr><tr><td>ハイボール</td><td>9%</td><td>中</td><td>投げる間隔が短い。16杯</td></tr><tr><td>シャンパン</td><td>12%</td><td>近距離</td><td>5方向に散らばる。8回</td></tr><tr><td>テキーラ</td><td>40%</td><td>中</td><td>1杯が強い。6杯</td></tr><tr><td>🚀 ロケットランチャー</td><td>持っているお酒</td><td>遠距離</td><td>今のお酒を弾にして遠くまで飛ばし、爆発させる。1個で4発。近すぎると不発、爆風は自分にも当たる</td></tr><tr><td>🍶 チャミスル</td><td>20%</td><td>すぐ近くだけ</td><td>レア。約3.5m以内の相手に必ず当たる。離れていると使えない</td></tr></tbody></table></div>
 <h2 id="item">アイテム</h2>
 <div class="grid"><div class="card"><b>💛 ウコン</b><span>22秒間、酔いにくくなる</span></div><div class="card"><b>💧 お水</b><span>酔い度が32%下がる</span></div><div class="card"><b>🎁 プレゼント</b><span>サンタのイベントで落ちてくる。中身はロケランやテキーラなどランダム</span></div></div>
-<h2 id="place">場所</h2>
-<p>スタート地点はビル街2か所・新宿御苑・新宿駅の4か所。人間のプレイヤーには毎回ランダムで別々の場所が割り当てられます。</p>
-<div class="grid"><div class="card"><b>🏨 ホテル(5軒)と御苑の休憩所・茶室</b><span>ピンクの円に入ると3秒休憩して酔いが0%に。使うと35秒満室</span></div><div class="card"><b>🛣 二丁目大通り</b><span>街の真ん中を通る大通り。仲通りとの交差点の角ビル4棟は1階に入れて、階段で2階へ</span></div><div class="card"><b>🌉 二丁目スカイウォーク</b><span>角ビルの2階どうしを結ぶ連絡橋。交差点の上を渡りながら撃ち合える</span></div><div class="card"><b>🌁 歩道橋</b><span>靖国通りをまたぐ歩道橋。上と下で撃ち合える</span></div><div class="card"><b>⛲ ひだまり広場</b><span>仲通り沿いの段の上の広場</span></div><div class="card"><b>🚉 新宿駅</b><span>御苑大通りの西。東口ロータリーから駅に入り、2か所の改札を通って階段を上ると2階の山手線ホームへ。ホームはアイテムが出やすく、電車が止まっている間は線路の向こうから撃たれない</span></div><div class="card"><b>🚧 秘密の道</b><span>ホームの南の端の「関係者以外立入禁止」の通路から、線路の上を渡り、鉄の階段で御苑大通り沿いの裏路地へ抜けられる</span></div><div class="card"><b>🌳 新宿御苑</b><span>新宿通りの南の2つの門から入る。見通しの良い大芝生、近距離戦の竹林の小径、池と中島の茶室、築山、プラタナス並木</span></div></div>
+<h2 id="place">ステージと場所</h2>
+<p>ステージは試合ごとにランダムで「二丁目の街」か「新宿駅」のどちらかになります。スタート地点は各ステージ4か所で、人間のプレイヤーには毎回ランダムで別々の場所が割り当てられます。</p>
+<h3>🏙 二丁目の街</h3>
+<div class="grid"><div class="card"><b>🏨 ホテル(5軒)と御苑の休憩所・茶室</b><span>ピンクの円に入ると3秒休憩して酔いが0%に。使うと35秒満室</span></div><div class="card"><b>🛣 二丁目大通り</b><span>街の真ん中を通る大通り</span></div><div class="card"><b>🚪 角ビル4棟</b><span>仲通りとの交差点の角のビル。ガラスの自動ドアから入り、エントランスの階段で2階へ</span></div><div class="card"><b>🌉 二丁目スカイウォーク</b><span>角ビルの2階どうしを結ぶ連絡橋。交差点の上を渡りながら撃ち合える</span></div><div class="card"><b>🌁 歩道橋</b><span>靖国通りをまたぐ歩道橋。上と下で撃ち合える</span></div><div class="card"><b>⛲ ひだまり広場</b><span>仲通り沿いの段の上の広場</span></div><div class="card"><b>🌳 新宿御苑</b><span>新宿通りの南の2つの門から入る。見通しの良い大芝生、近距離戦の竹林の小径、池と中島の茶室、築山、プラタナス並木</span></div></div>
+<h3>🚉 新宿駅</h3>
+<div class="grid"><div class="card"><b>🚏 東口・西口</b><span>駅の外の広場とロータリー。花壇やタクシーに隠れられる。まわりのビルには入れない</span></div><div class="card"><b>🎫 コンコースと改札</b><span>1階。北の中央通路と南の通路は改札の中。中央東・東・中央西・西の4つの改札は誰でも通れる。券売機やコインロッカーは隠れ場所に</span></div><div class="card"><b>🚃 ホーム8本(1〜16番線)</b><span>2階。各ホームへは通路から階段か上りエスカレーターで。エレベーターも2基。電車が止まっている間は線路の向こうから撃たれない。アイテムが出やすい</span></div><div class="card"><b>🌉 南口デッキと南改札</b><span>ホームの南の端をつなぐ2階の広場。南改札から駅ビル「LUMIRE」の2階へ</span></div><div class="card"><b>🛍 LUMIRE</b><span>1階と2階のお店の通路。中の階段・エスカレーターで上り下りできる</span></div><div class="card"><b>☕ STATION CAFE・待合室</b><span>東西のコンコースのカフェと、5・6番線、11・12番線ホームの待合室で休憩すると酔いが0%に</span></div></div>
 <h2 id="event">イベント(約1分ごと)</h2>
-<div class="grid"><div class="card"><b>🍻 ハッピーアワー</b><span>お酒が街中に追加、投げる速さもアップ</span></div><div class="card"><b>🍾 シャンパンコール</b><span>全員シャンパン飲み放題</span></div><div class="card"><b>👑 王様ゲーム</b><span>一番しらふの人が王様。王様は1.6倍酔い、逃げ切れば酔い0%+テキーラ</span></div><div class="card"><b>🌵 テキーラ投下</b><span>仲通りの交差点にテキーラ</span></div><div class="card"><b>🏨 ホテル全館満室</b><span>しばらく休憩できない</span></div><div class="card"><b>☔ ゲリラ豪雨</b><span>視界が悪くなり、酔いが早くさめる</span></div><div class="card"><b>🎅 サンタのプレゼント</b><span>新宿御苑の大芝生にプレゼント</span></div><div class="card"><b>🚃 終電到着</b><span>新宿駅のホームに終電が止まる。ホームにいる間は酔いが早くさめる</span></div></div>
+<div class="grid"><div class="card"><b>🍻 ハッピーアワー</b><span>お酒が街中に追加、投げる速さもアップ</span></div><div class="card"><b>🍾 シャンパンコール</b><span>全員シャンパン飲み放題</span></div><div class="card"><b>👑 王様ゲーム</b><span>一番しらふの人が王様。王様は1.6倍酔い、逃げ切れば酔い0%+テキーラ</span></div><div class="card"><b>🌵 テキーラ投下</b><span>街は仲通りの交差点、新宿駅は中央通路にテキーラ</span></div><div class="card"><b>🏨 ホテル全館満室</b><span>しばらく休憩できない</span></div><div class="card"><b>☔ ゲリラ豪雨</b><span>街ステージだけ。視界が悪くなり、酔いが早くさめる</span></div><div class="card"><b>🎅 サンタのプレゼント</b><span>街ステージだけ。新宿御苑の大芝生にプレゼント</span></div><div class="card"><b>🚃 終電到着</b><span>新宿駅ステージだけ。すべてのホームに終電が止まり、ホームにいる間は酔いが早くさめる</span></div></div>
 <h2 id="online">みんなで対戦</h2>
 <ol>
 <li>タイトルで「みんなで対戦」を押す</li>
