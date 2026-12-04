@@ -66,6 +66,10 @@ const EVENTS = {
   last: { name: '終電到着', icon: '🚃', dur: 18, desc: '新宿駅のホームに終電が来た!ホームにいる間は酔いがさめていく' },
   delay: { name: '遅延のお知らせ', icon: '📢', dur: 26, desc: '全部の電車が止まった!止まった電車を通って、ホームからホームへ自由に渡れる' },
   lost: { name: '忘れ物のお知らせ', icon: '🎒', dur: 14, desc: 'ホームに忘れ物(アイテム)がたくさん落ちている!' },
+  black: { name: 'ブラックライトタイム', icon: '🟣', dur: 20, desc: '照明が落ちてネオンだけに!相手が見えにくい' },
+  gacha: { name: 'ガチャ大当たり', icon: '🎰', dur: 14, desc: '2階のガチャからアイテムがたくさん出てきた!' },
+  movie: { name: '上映開始', icon: '🎬', dur: 24, desc: '映画館が暗くなり、スクリーンの光だけで戦う' },
+  live: { name: '屋外ライブ', icon: '🎤', dur: 20, desc: 'シネシティ広場のステージでライブ!近くにいると酔いがさめていく' },
 };
 const EVENT_IDS = Object.keys(EVENTS);
 

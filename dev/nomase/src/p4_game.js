@@ -191,6 +191,7 @@ function applyFx(ev) {
 //  ステージ(試合ごとにランダム)。最初の4か所のスタート地点は人間に毎回ランダムで割り当て、残りはCPUへ
 // ---------------------------------------------------------------------
 const OP = (x, z, yaw, y = 0) => ({ x: x + OX, z, yaw, y });
+const KP = (x, z, yaw, y = 0) => ({ x: x + KX, z, yaw, y });
 const STAGES = {
   city: {
     name: '二丁目の街', sub: '仲通り・二丁目大通り・新宿御苑',
@@ -217,6 +218,21 @@ const STAGES = {
       [OP(50, -68.5, 0, SUG), 'tequila'], [OP(100, -68.5, 0, SUG), 'rocket'], [OP(170, 2, 0), 'highball'], [OP(52.5, -48, 0), 'water'], [OP(123.8, 10, 0, SF3), 'rocket'], [OP(134.1, -20, 0, SF3), 'chamisul'], [OP(-17, -60, 0), 'ukon']],
     roadPoint: () => stationRoadPoint(),
     special: () => [...S_SPECIAL.platform, ...S_SPECIAL.lum, ...S_SPECIAL.roof, ...S_SPECIAL.tun, S_SPECIAL.out1, S_SPECIAL.conc1, S_SPECIAL['conc-1']],
+    zone: { id: 'last', in: (p) => onStationPlatform(p), nodes: () => S_SPECIAL.platform },
+  },
+  kabuki: {
+    name: '歌舞伎町タワー', sub: '1〜7階・クレーンとガチャの迷路・映画館・シネシティ広場',
+    bound: { x0: KX - 1, x1: KX + 112, z0: -6, z1: 86 },
+    spawns: [KP(43, 52, Math.PI), KP(44, 60, Math.PI, KL(1)), KP(90, 30, Math.PI / 2), KP(40, 38, 0, KL(5)),
+      KP(40, 26, 0, KL(2)), KP(40, 56, Math.PI, KL(3)), KP(68, 40, Math.PI / 2, KL(4)), KP(40, 38, 0, KL(6)), KP(56, 23, -Math.PI / 2), KP(23.5, 14.5, 0, KL(1))],
+    events: ['happy', 'champ', 'king', 'tequila', 'full', 'black', 'gacha', 'movie', 'live'],
+    tequila: { x: KX + 88, z: 30, y: 0 },
+    items: () => [[KP(60, 23, 0), 'highball'], [KP(43, 52, 0), 'champagne'], [KP(88, 30, 0), 'highball'], [KP(104, 40, 0, 1.0), 'ukon'], [KP(23.5, 14.5, 0, KL(1)), 'chamisul'], [KP(40, 46, 0, KL(1)), 'highball'],
+      [KP(56, 70, 0, KL(1)), 'tequila'], [KP(40, 10, 0, KL(2)), 'rocket'], [KP(20, 44, 0, KL(2)), 'water'], [KP(24, 14, 0, KL(3)), 'champagne'], [KP(44, 64, 0, KL(3)), 'ukon'], [KP(68, 20, 0, KL(4)), 'rocket'],
+      [KP(40, 24, 0, KL(4)), 'highball'], [KP(18.5, 10, 0, KL(5)), 'tequila'], [KP(44, 38, 0, KL(5)), 'water'], [KP(35.4, 70, 0, KL(6)), 'rocket'], [KP(28, 38, 0, KL(6)), 'champagne'], [KP(31, 50, 0), 'chamisul']],
+    roadPoint: () => kabukiPoint(),
+    special: () => [...K_SPECIAL.floors.flat(), ...K_SPECIAL.plaza],
+    zone: { id: 'live', in: (p) => kNearStage(p), nodes: () => K_SPECIAL.stage },
   },
 };
 const STAGE_IDS = Object.keys(STAGES);
@@ -227,7 +243,7 @@ function setStage(id) {
   STAGE = STAGES[id]; G.stageId = id;
   Object.assign(BOUND, STAGE.bound);
   for (const k of STAGE_IDS) STAGE_ROOTS[k].visible = k === id;
-  for (const h of HOTELS) if (h.ring) { const on = !!h.station === (id === 'station'); h.ring.visible = h.fill.visible = h.status.visible = on; if (!on) h.beam.visible = false; }
+  for (const h of HOTELS) if (h.ring) { const on = (h.stage || (h.station ? 'station' : 'city')) === id; h.ring.visible = h.fill.visible = h.status.visible = on; if (!on) h.beam.visible = false; }
 }
 setStage('city');
 const SPAWNS = { get length() { return STAGE.spawns.length; } };
@@ -503,6 +519,7 @@ function startEvent() {
   const platItem = () => { const I = S_ISL[(Math.random() * S_ISL.length) | 0]; spawnItem(weightedItem(), { x: OX + I.X + (Math.random() < 0.5 ? -1 : 1) * rand(3.8, S_HW - 0.8), z: rand(-64, 64), y: SF2 }); };
   if (id === 'last') for (let k = 0; k < 4; k++) platItem();
   if (id === 'lost') for (let k = 0; k < 12; k++) platItem();
+  if (id === 'gacha') for (let k = 0; k < 12; k++) { const n = K_SPECIAL.gacha[(Math.random() * K_SPECIAL.gacha.length) | 0]; spawnItem(weightedItem(), { x: n.x, z: n.z, y: n.y }); }
 }
 function endEvent() {
   const e = G.event;
@@ -761,7 +778,7 @@ function updateAI(f, dt) {
     if (e === f || !targetable(e)) continue;
     const d = Math.hypot(e.pos.x - f.pos.x, e.pos.z - f.pos.z, e.pos.y - f.pos.y);
     const isKing = e.idx === kingIdx;
-    const sight = P.sight * (isKing ? 1.4 : 1) * (f.rockets > 0 ? 2.4 : 1) * (G.event.id === 'rain' ? 0.6 : 1);
+    const sight = P.sight * (isKing ? 1.4 : 1) * (f.rockets > 0 ? 2.4 : 1) * (G.event.id === 'rain' ? 0.6 : G.event.id === 'black' ? 0.55 : 1);
     const score = d * (isKing ? 0.5 : 1);
     if (d < sight && score < tscore && canSee(E, chest(e))) { tscore = score; td = d; tgt = e; }
   }
@@ -788,8 +805,8 @@ function updateAI(f, dt) {
       const d = Math.hypot(h.zx - f.pos.x, h.zz - f.pos.z), score = d / (f.drunk > 75 ? 5 : 3.5);
       if (score < gd && d < 70) { gd = score; goal = { x: h.zx, z: h.zz, y: h.zy }; gt = 'hotel'; }
     }
-    if (G.event.id === 'last' && f.drunk > 30 && !onStationPlatform(f.pos)) {
-      const P = S_SPECIAL.platform, n = P.reduce((b, q) => (Math.hypot(q.x - f.pos.x, q.z - f.pos.z) < Math.hypot(b.x - f.pos.x, b.z - f.pos.z) ? q : b), P[f.idx % P.length]), d = Math.hypot(n.x - f.pos.x, n.z - f.pos.z), score = d / 3.5;
+    if (STAGE.zone && G.event.id === STAGE.zone.id && f.drunk > 30 && !STAGE.zone.in(f.pos)) {
+      const P = STAGE.zone.nodes(), n = P.reduce((b, q) => (Math.hypot(q.x - f.pos.x, q.z - f.pos.z) < Math.hypot(b.x - f.pos.x, b.z - f.pos.z) ? q : b), P[f.idx % P.length]), d = Math.hypot(n.x - f.pos.x, n.z - f.pos.z), score = d / 3.5;
       if (score < gd && d < 90) { gd = score; goal = { x: n.x, z: n.z, y: n.y }; gt = 'hotel'; }
     }
     if (!goal) {
@@ -882,7 +899,7 @@ function updateLogic(f, dt, localCmd) {
   }
   if (G.lastOrder) f.drunk += dt * 0.9;
   else if (G.t - f.lastHit > 3) f.drunk = Math.max(0, f.drunk - dt * (G.event.id === 'rain' ? 3.6 : 2.2));
-  if (G.event.id === 'last' && onStationPlatform(f.pos)) f.drunk = Math.max(0, f.drunk - dt * 3.2);
+  if (STAGE.zone && G.event.id === STAGE.zone.id && STAGE.zone.in(f.pos)) f.drunk = Math.max(0, f.drunk - dt * 3.2);
   if (f.drunk >= 100) { knockOut(f); return; }
   if (G.countdown > 0) { f.vel.x = f.vel.z = 0; }
   else if (f.ctrl === 'local') updateHuman(f, dt, localCmd);
@@ -1390,6 +1407,15 @@ function drawRadar() {
     for (const r of S_RADAR.floor2) if (near(r)) poly(r, up ? 'rgba(120,170,255,.75)' : 'rgba(120,170,255,.22)');
     for (const r of S_RADAR.stairs) if (near(r)) poly(r, 'rgba(240,200,60,.75)');
     if (me.pos.y < -1) for (const r of S_RADAR.under) poly(r, 'rgba(90,220,140,.6)');
+  } else if (G.stageId === 'kabuki') {
+    const near = (r) => Math.abs((r.x0 + r.x1) / 2 - me.pos.x) < 90 && Math.abs((r.z0 + r.z1) / 2 - me.pos.z) < 90;
+    const j = kFloorOf(me.pos.y), Bx = KX;
+    for (const r of K_RADAR.plaza) if (near(r)) poly(r, 'rgba(120,96,170,.9)');
+    poly({ x0: Bx, x1: Bx + 64, z0: 0, z1: 80 }, j === 0 && me.pos.x - KX > 64 ? 'rgba(120,96,170,.9)' : 'rgba(70,60,110,.55)');
+    if (j === 4) poly({ x0: Bx + 64, x1: Bx + 72, z0: 14, z1: 66 }, 'rgba(70,60,110,.55)');
+    if (j === 0) poly({ x0: Bx, x1: Bx + 49, z0: 0, z1: 18 }, 'rgba(120,96,170,.9)');
+    for (const r of K_RADAR.floors[j]) if (near(r)) poly(r, 'rgba(150,110,210,.95)');
+    for (const r of K_RADAR.stairs[j]) if (near(r)) poly(r, 'rgba(240,200,60,.75)');
   } else {
     // 新宿御苑(芝生・竹林・池)
     if (me.pos.z > 40) {
@@ -1585,7 +1611,7 @@ addEventListener('resize', resize); resize();
 
 function step(dt) {
   if (G.mode === 'play' && G.fighters.length) {
-    if (G.stageId === 'station') { for (const f of updateStation(dt, G.t, G.event, NET.role === 'guest' ? null : G.fighters)) if (f === G.me) toast('🚃 電車に乗って、となりのホームへ!'); } else updateDoors(dt, G.fighters);
+    if (G.stageId === 'station') { for (const f of updateStation(dt, G.t, G.event, NET.role === 'guest' ? null : G.fighters)) if (f === G.me) toast('🚃 電車に乗って、となりのホームへ!'); } else if (G.stageId === 'kabuki') updateKabuki(dt, G.t, G.event); else updateDoors(dt, G.fighters);
     if (NET.role === 'guest') guestStep(dt);
     else { const cmd = buildLocalCmd(dt); hostStep(dt, cmd); if (NET.role === 'host') hostBroadcast(dt); }
     for (const f of G.fighters) updateVisual(f, dt);
