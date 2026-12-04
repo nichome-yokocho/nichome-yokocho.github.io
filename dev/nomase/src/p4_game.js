@@ -207,14 +207,14 @@ const STAGES = {
   },
   station: {
     name: '新宿駅', sub: '8本のホーム・コンコース・LUMIRE',
-    bound: { x0: OX - 136, x1: OX + 136, z0: -62, z1: 104 },
-    spawns: [OP(106, 0, -Math.PI / 2), OP(-106, 0, Math.PI / 2), OP(0, 90, Math.PI), OP(15.2, 0, Math.PI, SF2),
-      OP(87, -45, Math.PI), OP(-81, 45, 0), OP(30, -22.5, -Math.PI / 2), OP(-40, 22.5, Math.PI / 2), OP(-10, 96, Math.PI, SF2), OP(40, 67, Math.PI, SF2)],
+    bound: { x0: OX - 176, x1: OX + 200, z0: -72, z1: 130 },
+    spawns: [OP(146, 0, -Math.PI / 2), OP(-128, 0, Math.PI / 2), OP(15, 104, Math.PI), OP(26.8, 0, Math.PI, SF2),
+      OP(112, -50, Math.PI), OP(-88, 50, 0), OP(35, -27, -Math.PI / 2), OP(-35, 27, Math.PI / 2), OP(-20, 108, Math.PI, SF2), OP(40, 78, Math.PI, SF2)],
     events: ['happy', 'champ', 'king', 'tequila', 'full', 'last'],
-    tequila: { x: OX + 4, z: -22.5, y: 0 },
-    items: () => [[OP(66 + 3, -38, 0, SF2), 'rocket'], [OP(-60 + 3, 38, 0, SF2), 'rocket'], [OP(12 + 3, 20, 0, SF2), 'chamisul'], [OP(-24 + 3, -38, 0, SF2), 'tequila'], [OP(48 + 3, 38, 0, SF2), 'champagne'],
-      [OP(30, -22.5, 0), 'highball'], [OP(-40, 22.5, 0), 'highball'], [OP(87, 20, 0), 'water'], [OP(-81, -20, 0), 'ukon'], [OP(0, 96, 0), 'champagne'], [OP(20, 96, 0, SF2), 'rocket'],
-      [OP(-50, 67, 0, SF2), 'tequila'], [OP(118, -20, 0), 'highball'], [OP(-118, 20, 0), 'champagne'], [OP(4, 0, 0), 'water']],
+    tequila: { x: OX + 11.5, z: -27, y: 0 },
+    items: () => [[OP(92 + 3.8, -45, 0, SF2), 'rocket'], [OP(-69 + 3.8, 45, 0, SF2), 'rocket'], [OP(23 + 3.8, 24, 0, SF2), 'chamisul'], [OP(-23 + 3.8, -45, 0, SF2), 'tequila'], [OP(69 + 3.8, 45, 0, SF2), 'champagne'],
+      [OP(35, -27, 0), 'highball'], [OP(-35, 27, 0), 'highball'], [OP(112, 20, 0), 'water'], [OP(-88, -20, 0), 'ukon'], [OP(15, 112, 0), 'champagne'], [OP(15, 112, 0, SF2), 'rocket'],
+      [OP(-50, 78, 0, SF2), 'tequila'], [OP(160, -40, 0), 'highball'], [OP(-150, 30, 0), 'champagne'], [OP(11.5, 0, 0), 'water'], [OP(-25, 112, 0, SF3), 'rocket'], [OP(50, 92, 0, SF3), 'chamisul']],
     roadPoint: () => stationRoadPoint(),
     special: () => [...S_SPECIAL.platform, ...S_SPECIAL.lum, ...S_SPECIAL.deck, S_SPECIAL.out1, S_SPECIAL['out-1'], S_SPECIAL.conc1, S_SPECIAL['conc-1']],
   },
@@ -500,7 +500,7 @@ function startEvent() {
   if (id === 'full') for (const h of HOTELS) h.closed = Math.max(h.closed, EVENTS.full.dur);
   if (id === 'king') { const c = G.fighters.filter(targetable).sort((a, b) => a.drunk - b.drunk)[0]; G.event.king = c ? c.idx : -1; }
   if (id === 'santa') for (let k = 0; k < 7; k++) spawnItem('present', lawnPoint());
-  if (id === 'last') for (let k = 0; k < 4; k++) { const I = S_ISL[(Math.random() * 8) | 0]; spawnItem(weightedItem(), { x: OX + I.X + 3, z: rand(-55, 55), y: SF2 }); }
+  if (id === 'last') for (let k = 0; k < 4; k++) { const I = S_ISL[(Math.random() * 8) | 0]; spawnItem(weightedItem(), { x: OX + I.X + 3.8, z: rand(-60, 60), y: SF2 }); }
 }
 function endEvent() {
   const e = G.event;
@@ -1538,7 +1538,7 @@ addEventListener('resize', resize); resize();
 
 function step(dt) {
   if (G.mode === 'play' && G.fighters.length) {
-    if (G.stageId === 'station') updateStation(dt, G.t, G.event); else updateDoors(dt, G.fighters);
+    if (G.stageId === 'station') updateStation(dt, G.t, G.event, NET.role === 'guest' ? null : G.fighters); else updateDoors(dt, G.fighters);
     if (NET.role === 'guest') guestStep(dt);
     else { const cmd = buildLocalCmd(dt); hostStep(dt, cmd); if (NET.role === 'host') hostBroadcast(dt); }
     for (const f of G.fighters) updateVisual(f, dt);
@@ -1570,7 +1570,7 @@ requestAnimationFrame(loop);
 setInterval(() => {
   if (NET.role === 'host' && G.mode === 'play' && document.hidden) { const cmd = buildLocalCmd(0.05); hostStep(0.05, cmd); hostBroadcast(0.05); }
 }, 50);
-Object.assign(G, { step, render: () => renderer.render(scene, camera), input, startMatch, NET, HOTELS, renderer, camera, computeAim, findPath, nearestNode, surfaceAt });
+Object.assign(G, { step, render: () => renderer.render(scene, camera), input, startMatch, NET, HOTELS, renderer, camera, computeAim, findPath, nearestNode, surfaceAt, S_TRACKS });
 
 // ---------------------------------------------------------------------
 //  画面のボタン
