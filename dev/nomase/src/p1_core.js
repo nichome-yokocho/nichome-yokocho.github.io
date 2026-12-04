@@ -64,6 +64,8 @@ const EVENTS = {
   rain: { name: 'ゲリラ豪雨', icon: '☔', dur: 22, desc: '視界が悪くなり、雨で酔いが少しさめる' },
   santa: { name: 'サンタのプレゼント', icon: '🎅', dur: 16, desc: '新宿御苑の大芝生にプレゼントが落ちてきた!' },
   last: { name: '終電到着', icon: '🚃', dur: 18, desc: '新宿駅のホームに終電が来た!ホームにいる間は酔いがさめていく' },
+  delay: { name: '遅延のお知らせ', icon: '📢', dur: 26, desc: '全部の電車が止まった!止まった電車を通って、ホームからホームへ自由に渡れる' },
+  lost: { name: '忘れ物のお知らせ', icon: '🎒', dur: 14, desc: 'ホームに忘れ物(アイテム)がたくさん落ちている!' },
 };
 const EVENT_IDS = Object.keys(EVENTS);
 

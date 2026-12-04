@@ -56,8 +56,11 @@ function volsIn(x0, x1, z0, z1) {
   return out;
 }
 const topAt = (v, x, z) => (typeof v.top === 'number' ? v.top : v.top(clamp(x, v.x0, v.x1), clamp(z, v.z0, v.z1)));
+// 地面が下がっている所(駅の地下通路など)
+const UNDER = [];
+function groundAt(x, z) { for (const r of UNDER) if (x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1) return r.y; return 0; }
 function surfaceAt(x, z, y) {
-  let s = 0;
+  let s = UNDER.length ? groundAt(x, z) : 0;
   for (const v of volsAt(x, z)) {
     if (x < v.x0 || x > v.x1 || z < v.z0 || z > v.z1 || v.tag === 'water') continue;
     const t = topAt(v, x, z);
@@ -66,7 +69,7 @@ function surfaceAt(x, z, y) {
   return s;
 }
 function pointBlocked(x, y, z) {
-  if (y < 0) return true;
+  if (y < (UNDER.length ? groundAt(x, z) : 0)) return true;
   for (const v of volsAt(x, z)) {
     if (x < v.x0 || x > v.x1 || z < v.z0 || z > v.z1) continue;
     if (y >= v.y0 && y <= topAt(v, x, z)) return true;

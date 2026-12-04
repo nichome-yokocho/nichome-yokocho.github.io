@@ -30,7 +30,8 @@ function puddle(x, z, color, size = 0.8, y = 0) {
 // ---------------------------------------------------------------------
 //  音
 // ---------------------------------------------------------------------
-let AC = null, muted = false, noiseBuf = null;
+let AC = null, muted = false, noiseBuf = null; // muted は効果音だけ(BGM は BGM.on)
+try { muted = localStorage.getItem('nomase-sfx') === 'off'; } catch (e) { /* 何もしない */ }
 function audioInit() {
   try {
     if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); noiseBuf = AC.createBuffer(1, AC.sampleRate * 0.5, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
@@ -78,7 +79,7 @@ function bgmStart() {
   if (!BGM.timer) BGM.timer = setInterval(bgmTick, 30);
   bgmVol();
 }
-function bgmVol() { if (BGM.gain && AC) BGM.gain.gain.setTargetAtTime(BGM.on && !muted ? 0.16 : 0, AC.currentTime, 0.25); }
+function bgmVol() { if (BGM.gain && AC) BGM.gain.gain.setTargetAtTime(BGM.on ? 0.16 : 0, AC.currentTime, 0.25); }
 function bv(type, f, t, dur, vol, out = BGM.gain, slide = 1, filt = 0) {
   const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
   if (slide !== 1) o.frequency.exponentialRampToValueAtTime(f * slide, t + dur);

@@ -206,17 +206,17 @@ const STAGES = {
     special: () => NODES.special.park.concat([NODES.special.deck, NODES.special.plaza], NODES.special.sky),
   },
   station: {
-    name: '新宿駅', sub: '8本のホーム・コンコース・LUMIRE',
-    bound: { x0: OX - 176, x1: OX + 203, z0: -72, z1: 87 },
-    spawns: [OP(165, -8, -Math.PI / 2), OP(-128, 0, Math.PI / 2), OP(140, 40, Math.PI, SF2), OP(26.8, 0, Math.PI, SF2),
-      OP(112, -50, Math.PI), OP(-88, 50, 0), OP(35, -27, -Math.PI / 2), OP(-35, 27, Math.PI / 2), OP(121.5, -50, 0, SF3), OP(40, 78, Math.PI, SF2)],
-    events: ['happy', 'champ', 'king', 'tequila', 'full', 'last'],
-    tequila: { x: OX + 11.5, z: -27, y: 0 },
-    items: () => [[OP(92 + 3.8, -45, 0, SF2), 'rocket'], [OP(-69 + 3.8, 45, 0, SF2), 'rocket'], [OP(23 + 3.8, 24, 0, SF2), 'chamisul'], [OP(-23 + 3.8, -45, 0, SF2), 'tequila'], [OP(69 + 3.8, 45, 0, SF2), 'champagne'],
-      [OP(35, -27, 0), 'highball'], [OP(-35, 27, 0), 'highball'], [OP(112, 20, 0), 'water'], [OP(-88, -20, 0), 'ukon'], [OP(136, 30, 0), 'champagne'], [OP(121.5, 50, 0, SF2), 'rocket'],
-      [OP(-50, 78, 0, SF2), 'tequila'], [OP(170, 2, 0), 'highball'], [OP(-150, 30, 0), 'champagne'], [OP(11.5, 0, 0), 'water'], [OP(121.5, 10, 0, SF3), 'rocket'], [OP(136.5, -20, 0, SF3), 'chamisul']],
+    name: '新宿駅', sub: '4本のホーム・地下通路・LUMIREと屋上展望台',
+    bound: { x0: OX - 26, x1: OX + 203, z0: -72, z1: 87 },
+    spawns: [OP(165, -8, -Math.PI / 2), OP(-12, 10, -Math.PI / 2), OP(140, 40, Math.PI, SF2), OP(71, 20, Math.PI, SF2),
+      OP(112, -40, Math.PI), OP(-12, 50, 0), OP(28, -S_LANE, -Math.PI / 2), OP(78, S_LANE, Math.PI / 2), OP(123.8, -50, 0, SF3), OP(36, -30, 0, SF2)],
+    events: ['happy', 'champ', 'king', 'tequila', 'full', 'last', 'delay', 'lost'],
+    tequila: { x: OX + 30, z: -S_LANE, y: 0 },
+    items: () => [[OP(96, -45, 0, SF2), 'rocket'], [OP(120, 75, 0, TOPY), 'rocket'], [OP(46, 24, 0, SF2), 'chamisul'], [OP(21, -45, 0, SF2), 'tequila'], [OP(71, 45, 0, SF2), 'champagne'],
+      [OP(28, -S_LANE, 0), 'highball'], [OP(78, S_LANE, 0), 'highball'], [OP(112, 20, 0), 'water'], [OP(-12, -20, 0), 'ukon'], [OP(136, 30, 0), 'champagne'], [OP(123.8, 50, 0, SF2), 'rocket'],
+      [OP(50, -68.5, 0, SUG), 'tequila'], [OP(100, -68.5, 0, SUG), 'rocket'], [OP(170, 2, 0), 'highball'], [OP(52.5, -48, 0), 'water'], [OP(123.8, 10, 0, SF3), 'rocket'], [OP(134.1, -20, 0, SF3), 'chamisul'], [OP(-17, -60, 0), 'ukon']],
     roadPoint: () => stationRoadPoint(),
-    special: () => [...S_SPECIAL.platform, ...S_SPECIAL.lum, ...S_SPECIAL.deck, S_SPECIAL.out1, S_SPECIAL['out-1'], S_SPECIAL.conc1, S_SPECIAL['conc-1']],
+    special: () => [...S_SPECIAL.platform, ...S_SPECIAL.lum, ...S_SPECIAL.roof, ...S_SPECIAL.tun, S_SPECIAL.out1, S_SPECIAL.conc1, S_SPECIAL['conc-1']],
   },
 };
 const STAGE_IDS = Object.keys(STAGES);
@@ -500,7 +500,9 @@ function startEvent() {
   if (id === 'full') for (const h of HOTELS) h.closed = Math.max(h.closed, EVENTS.full.dur);
   if (id === 'king') { const c = G.fighters.filter(targetable).sort((a, b) => a.drunk - b.drunk)[0]; G.event.king = c ? c.idx : -1; }
   if (id === 'santa') for (let k = 0; k < 7; k++) spawnItem('present', lawnPoint());
-  if (id === 'last') for (let k = 0; k < 4; k++) { const I = S_ISL[(Math.random() * 8) | 0]; spawnItem(weightedItem(), { x: OX + I.X + 3.8, z: rand(-60, 60), y: SF2 }); }
+  const platItem = () => { const I = S_ISL[(Math.random() * S_ISL.length) | 0]; spawnItem(weightedItem(), { x: OX + I.X + (Math.random() < 0.5 ? -1 : 1) * rand(3.8, S_HW - 0.8), z: rand(-64, 64), y: SF2 }); };
+  if (id === 'last') for (let k = 0; k < 4; k++) platItem();
+  if (id === 'lost') for (let k = 0; k < 12; k++) platItem();
 }
 function endEvent() {
   const e = G.event;
@@ -518,7 +520,15 @@ function endEvent() {
 const input = { mx: 0, my: 0, fire: false, rocket: false, chami: false, run: false, keys: {}, lookDX: 0, lookDY: 0 };
 const touches = { move: null, look: null };
 const STICK_R = 52;
-const stickL = $('stickL'), fireBtn = $('fireBtn'), rocketBtn = $('rocketBtn'), chamiBtn = $('chamiBtn'), runBtn = $('runBtn'), cross = $('cross');
+const stickL = $('stickL'), fireBtn = $('fireBtn'), modesEl = $('modes'), cross = $('cross');
+const modeBtn = (m) => modesEl.querySelector(`[data-m="${m}"]`);
+// 攻撃は1つのボタン。横の小さいボタンで「ふつう・チャミスル・ロケラン」を切り替える
+let atkMode = 'drink';
+function setAtkMode(m) {
+  atkMode = m; input.fire = input.rocket = false; fireBtn.classList.remove('on');
+  for (const b of modesEl.querySelectorAll('button')) b.classList.toggle('on', b.dataset.m === m);
+  fireBtn.classList.toggle('m-chami', m === 'chami'); fireBtn.classList.toggle('m-rocket', m === 'rocket');
+}
 function placeStick(el, x, y) { el.style.left = x + 'px'; el.style.top = y + 'px'; }
 function stickHome() { placeStick(stickL, 90, innerHeight - 120); stickL.querySelector('.knob').style.transform = ''; }
 let isTouch = false, pointerLocked = false, lockFailed = false;
@@ -526,16 +536,16 @@ const canControl = () => G.mode === 'play' && G.me && G.me.alive && !G.myRank;
 function showControls(on) {
   stickL.classList.toggle('hidden', !(on && isTouch));
   fireBtn.classList.toggle('hidden', !(on && isTouch));
-  rocketBtn.classList.toggle('hidden', !(on && isTouch));
-  runBtn.classList.toggle('hidden', !(on && isTouch));
-  chamiBtn.classList.toggle('hidden', !(on && isTouch));
+  modesEl.classList.toggle('hidden', !(on && isTouch));
+  if (on) setAtkMode('drink');
   cross.classList.toggle('on', !!on);
   $('lookHint').classList.toggle('hidden', !(on && isTouch));
   if (on && isTouch) setTimeout(() => $('lookHint').classList.add('hidden'), 6000);
   stickHome();
 }
-function resetInput() { input.mx = input.my = 0; input.fire = false; input.rocket = false; input.chami = false; input.run = false; runBtn.classList.remove('on'); input.lookDX = input.lookDY = 0; touches.move = touches.look = null; stickL.classList.remove('on'); fireBtn.classList.remove('on'); stickHome(); }
+function resetInput() { input.mx = input.my = 0; input.fire = false; input.rocket = false; input.chami = false; input.run = false; stickL.classList.remove('run'); input.lookDX = input.lookDY = 0; touches.move = touches.look = null; stickL.classList.remove('on'); fireBtn.classList.remove('on'); stickHome(); }
 const touchEl = $('touch');
+const lastMoveTap = { t: 0, x: 0, y: 0 };
 const LOOK_SENS_TOUCH = 0.0065, LOOK_SENS_MOUSE = 0.0024;
 touchEl.addEventListener('pointerdown', (e) => {
   audioInit();
@@ -553,7 +563,11 @@ touchEl.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   if (e.clientX < innerWidth * 0.45) {
     if (touches.move) return;
-    touches.move = { id: e.pointerId, ox: e.clientX, oy: e.clientY };
+    // 2回続けてタップして、そのまま動かすと走る
+    const now = performance.now(), dbl = now - lastMoveTap.t < 340 && Math.hypot(e.clientX - lastMoveTap.x, e.clientY - lastMoveTap.y) < 90;
+    lastMoveTap.t = dbl ? 0 : now; lastMoveTap.x = e.clientX; lastMoveTap.y = e.clientY;
+    touches.move = { id: e.pointerId, ox: e.clientX, oy: e.clientY, run: dbl };
+    if (dbl) { input.run = true; stickL.classList.add('run'); $('stickLbl').textContent = 'ダッシュ!'; }
     placeStick(stickL, e.clientX, e.clientY); stickL.classList.add('on');
   } else {
     if (touches.look) return;
@@ -579,7 +593,7 @@ touchEl.addEventListener('pointermove', (e) => {
 document.addEventListener('mousemove', (e) => { if (pointerLocked && e.target !== touchEl) { input.lookDX += e.movementX * LOOK_SENS_MOUSE; input.lookDY += e.movementY * LOOK_SENS_MOUSE; } });
 function endTouch(e) {
   if (e.pointerType === 'mouse') { if (e.button === 2) input.rocket = false; else input.fire = false; if (touches.look && touches.look.mouse) touches.look = null; return; }
-  if (touches.move && touches.move.id === e.pointerId) { touches.move = null; input.mx = input.my = 0; stickL.classList.remove('on'); stickHome(); }
+  if (touches.move && touches.move.id === e.pointerId) { if (touches.move.run) { input.run = false; stickL.classList.remove('run'); $('stickLbl').textContent = '移動・2回タップで走る'; } touches.move = null; input.mx = input.my = 0; stickL.classList.remove('on'); stickHome(); }
   if (touches.look && touches.look.id === e.pointerId) touches.look = null;
 }
 touchEl.addEventListener('pointerup', endTouch);
@@ -587,21 +601,22 @@ touchEl.addEventListener('pointercancel', endTouch);
 touchEl.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('pointerlockchange', () => { pointerLocked = document.pointerLockElement === canvas; if (!pointerLocked) input.fire = false; });
 document.addEventListener('pointerlockerror', () => { lockFailed = true; });
-// 投げるボタン(押している間は連続で投げる。押したまま指をずらすと視点も動く)
+// 投げるボタン(押している間は連続で投げる。押したまま指をずらすと視点も動く)。モードによってチャミスル・ロケランになる
 let fireTouch = null;
-fireBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); audioInit(); input.fire = true; fireBtn.classList.add('on'); fireTouch = { id: e.pointerId, x: e.clientX, y: e.clientY }; fireBtn.setPointerCapture?.(e.pointerId); });
+fireBtn.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); e.stopPropagation(); audioInit();
+  if (atkMode === 'chami') input.chami = true; else if (atkMode === 'rocket') input.rocket = true; else input.fire = true;
+  fireBtn.classList.add('on'); fireTouch = { id: e.pointerId, x: e.clientX, y: e.clientY }; fireBtn.setPointerCapture?.(e.pointerId);
+});
 fireBtn.addEventListener('pointermove', (e) => { if (fireTouch && fireTouch.id === e.pointerId) { input.lookDX += (e.clientX - fireTouch.x) * LOOK_SENS_TOUCH * 0.8; input.lookDY += (e.clientY - fireTouch.y) * LOOK_SENS_TOUCH * 0.8; fireTouch.x = e.clientX; fireTouch.y = e.clientY; } });
-const fireUp = () => { input.fire = false; fireBtn.classList.remove('on'); fireTouch = null; };
+const fireUp = () => { input.fire = false; input.rocket = false; fireBtn.classList.remove('on'); fireTouch = null; };
 fireBtn.addEventListener('pointerup', fireUp); fireBtn.addEventListener('pointercancel', fireUp);
-rocketBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); audioInit(); input.rocket = true; rocketBtn.classList.add('on'); });
-const rocketUp = () => { input.rocket = false; rocketBtn.classList.remove('on'); };
-rocketBtn.addEventListener('pointerup', rocketUp); rocketBtn.addEventListener('pointercancel', rocketUp); rocketBtn.addEventListener('pointerleave', rocketUp);
-chamiBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); audioInit(); input.chami = true; });
-const chamiUp = () => { input.chami = false; };
-chamiBtn.addEventListener('pointerup', chamiUp); chamiBtn.addEventListener('pointercancel', chamiUp); chamiBtn.addEventListener('pointerleave', chamiUp);
-runBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); audioInit(); input.run = true; runBtn.classList.add('on'); runBtn.setPointerCapture?.(e.pointerId); });
-const runUp = () => { input.run = false; runBtn.classList.remove('on'); };
-runBtn.addEventListener('pointerup', runUp); runBtn.addEventListener('pointercancel', runUp);
+for (const b of modesEl.querySelectorAll('button')) b.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); e.stopPropagation(); audioInit();
+  const p = G.me, m = b.dataset.m;
+  if (!p || (m === 'rocket' && p.rockets <= 0) || (m === 'chami' && p.chami <= 0)) { toast(m === 'rocket' ? '🚀 ロケランを拾うと使える' : '🍶 チャミスルを拾うと使える'); return; }
+  setAtkMode(atkMode === m ? 'drink' : m);
+});
 // 視点の切り替え:近い3人称 → 遠い3人称 → 1人称
 const VIEWS = [{ name: '3人称', back: 4.7, right: 0.95, up: 2.25 }, { name: '遠め', back: 8.5, right: 0.6, up: 3.3 }, { name: '1人称', back: -0.25, right: 0, up: 1.95, fp: true }];
 G.view = 0;
@@ -622,11 +637,37 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => { input.keys[e.code] = false; if (e.code === 'Space' || e.code === 'KeyF') input.fire = false; if (e.code === 'KeyR') input.rocket = false; if (e.code === 'KeyC') input.chami = false; if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') input.run = false; });
 addEventListener('blur', () => { input.keys = {}; resetInput(); });
-$('mute').addEventListener('click', () => { muted = !muted; $('mute').textContent = muted ? '🔇' : '🔊'; bgmVol(); });
-function setBgm(on) { BGM.on = on; try { localStorage.setItem('nomase-bgm', on ? 'on' : 'off'); } catch (e) { /* 何もしない */ } $('bgmBtn').style.opacity = on ? 1 : 0.4; $('titleBgm').textContent = `🎵 BGM:${on ? 'オン' : 'オフ'}`; bgmStart(); bgmVol(); }
-$('bgmBtn').addEventListener('click', () => setBgm(!BGM.on));
+function setBgm(on) { BGM.on = on; try { localStorage.setItem('nomase-bgm', on ? 'on' : 'off'); } catch (e) { /* 何もしない */ } syncSoundBtns(); bgmStart(); bgmVol(); }
+function setSfx(on) { muted = !on; try { localStorage.setItem('nomase-sfx', on ? 'on' : 'off'); } catch (e) { /* 何もしない */ } syncSoundBtns(); }
+function syncSoundBtns() {
+  $('titleBgm').textContent = `🎵 BGM:${BGM.on ? 'オン' : 'オフ'}`;
+  $('pBgm').textContent = `🎵 BGM ${BGM.on ? 'オン' : 'オフ'}`; $('pBgm').classList.toggle('off', !BGM.on);
+  $('pSfx').textContent = `${muted ? '🔇' : '🔊'} 効果音 ${muted ? 'オフ' : 'オン'}`; $('pSfx').classList.toggle('off', muted);
+  $('pView').textContent = `👁 視点:${VIEWS[G.view].name}`;
+}
 $('titleBgm').addEventListener('click', () => setBgm(!BGM.on));
-setTimeout(() => { $('bgmBtn').style.opacity = BGM.on ? 1 : 0.4; $('titleBgm').textContent = `🎵 BGM:${BGM.on ? 'オン' : 'オフ'}`; }, 0);
+setTimeout(syncSoundBtns, 0);
+// ---------------------------------------------------------------------
+//  ポーズ(右上のボタン・Esc・P)。1人プレイは時間が止まる。オンライン対戦中は止まらない
+// ---------------------------------------------------------------------
+G.paused = false;
+function openPause() {
+  if (G.mode !== 'play' || G.paused) return;
+  G.paused = true; G.pausedAt = performance.now(); resetInput(); syncSoundBtns();
+  $('pNote').textContent = NET.role ? 'オンライン対戦中は試合は止まりません' : '';
+  $('pause').classList.remove('hidden');
+  if (document.pointerLockElement) document.exitPointerLock?.();
+}
+function closePause() { if (!G.paused) return; G.paused = false; $('pause').classList.add('hidden'); resetInput(); }
+$('pauseBtn').addEventListener('click', (e) => { e.stopPropagation(); openPause(); });
+$('pauseBtn').addEventListener('pointerdown', (e) => e.stopPropagation());
+$('pResume').addEventListener('click', closePause);
+$('pBgm').addEventListener('click', () => setBgm(!BGM.on));
+$('pSfx').addEventListener('click', () => setSfx(muted));
+$('pView').addEventListener('click', () => { cycleView(); syncSoundBtns(); });
+$('pQuit').addEventListener('click', () => { closePause(); leaveNet(); goTitle(); });
+addEventListener('keydown', (e) => { if ((e.code === 'Escape' || e.code === 'KeyP') && G.mode === 'play') { if (!G.paused) openPause(); else if (performance.now() - G.pausedAt > 400) closePause(); } });
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && G.mode === 'play' && !G.paused && !G.matchEnded && G.me && G.me.alive) openPause(); });
 addEventListener('pointerdown', () => { audioInit(); bgmStart(); }, { once: true });
 
 // ---------------------------------------------------------------------
@@ -1348,6 +1389,7 @@ function drawRadar() {
     const up = me.pos.y > SF2 - 1;
     for (const r of S_RADAR.floor2) if (near(r)) poly(r, up ? 'rgba(120,170,255,.75)' : 'rgba(120,170,255,.22)');
     for (const r of S_RADAR.stairs) if (near(r)) poly(r, 'rgba(240,200,60,.75)');
+    if (me.pos.y < -1) for (const r of S_RADAR.under) poly(r, 'rgba(90,220,140,.6)');
   } else {
     // 新宿御苑(芝生・竹林・池)
     if (me.pos.z > 40) {
@@ -1406,10 +1448,15 @@ function updateHUD(dt) {
   $('wName').textContent = D.name; $('wAbv').textContent = D.abv + '%';
   $('wAmmo').textContent = (G.event.id === 'champ' ? '飲み放題' : p.ammo === Infinity ? '∞' : `残り${p.ammo}杯`) + (p.rockets > 0 ? ` 🚀×${p.rockets}` : '');
   $('clock').textContent = `${isNight(G.clock) ? '🌙' : G.clock < 7 || G.clock > 17.4 ? '🌇' : '☀️'} ${fmtClock(G.clock)}`;
-  rocketBtn.classList.toggle('empty', p.rockets <= 0); $('rocketN').textContent = p.rockets;
   const cRdy = p.chami > 0 && p.alive && !!chamiTarget(p);
-  chamiBtn.classList.toggle('empty', p.chami <= 0); chamiBtn.classList.toggle('ready', cRdy);
-  $('chamiTxt').textContent = p.chami <= 0 ? 'なし' : cRdy ? `必中!×${p.chami}` : `近づいて×${p.chami}`;
+  if ((atkMode === 'rocket' && p.rockets <= 0) || (atkMode === 'chami' && p.chami <= 0)) setAtkMode('drink');
+  modeBtn('rocket').classList.toggle('empty', p.rockets <= 0); $('mRocket').textContent = `×${p.rockets}`;
+  modeBtn('chami').classList.toggle('empty', p.chami <= 0); modeBtn('chami').classList.toggle('ready', cRdy && atkMode !== 'chami'); $('mChami').textContent = `×${p.chami}`;
+  const ico = id === 'champagne' ? '🍾' : id === 'tequila' ? '🌵' : id === 'highball' ? '🥃' : id === 'water' ? '💧' : '🍺';
+  $('mDrinkIco').textContent = ico;
+  if (atkMode === 'chami') { $('fireIco').textContent = '🍶'; $('fireTxt').textContent = cRdy ? '必中!' : '近づいて'; }
+  else if (atkMode === 'rocket') { $('fireIco').textContent = '🚀'; $('fireTxt').textContent = '発射'; }
+  else { $('fireIco').textContent = ico; $('fireTxt').textContent = '投げる'; }
   $('stamBar').style.width = (p.stam / STAMINA * 100) + '%';
   if (p.chami > 0) $('wAmmo').textContent += ` 🍶×${p.chami}`;
   $('buff').textContent = p.ukon > 0 ? `💛 ウコン効果 あと${Math.ceil(p.ukon)}秒` : (G.event.id === 'king' && G.event.king === p.idx ? '👑 あなたが王様!逃げ切れ!' : '');
@@ -1538,7 +1585,7 @@ addEventListener('resize', resize); resize();
 
 function step(dt) {
   if (G.mode === 'play' && G.fighters.length) {
-    if (G.stageId === 'station') updateStation(dt, G.t, G.event, NET.role === 'guest' ? null : G.fighters); else updateDoors(dt, G.fighters);
+    if (G.stageId === 'station') { for (const f of updateStation(dt, G.t, G.event, NET.role === 'guest' ? null : G.fighters)) if (f === G.me) toast('🚃 電車に乗って、となりのホームへ!'); } else updateDoors(dt, G.fighters);
     if (NET.role === 'guest') guestStep(dt);
     else { const cmd = buildLocalCmd(dt); hostStep(dt, cmd); if (NET.role === 'host') hostBroadcast(dt); }
     for (const f of G.fighters) updateVisual(f, dt);
@@ -1562,7 +1609,8 @@ function step(dt) {
 }
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  step(dt);
+  if (G.paused && G.mode !== 'play') closePause();
+  if (!(G.paused && !NET.role)) step(dt);
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
@@ -1580,6 +1628,7 @@ document.querySelectorAll('.diffseg button').forEach((b) => b.addEventListener('
   document.querySelectorAll('.diffseg button').forEach((x) => x.classList.toggle('on', x.dataset.d === G.diff));
 }));
 function goTitle() {
+  G.paused = false; $('pause').classList.add('hidden');
   clearMatch(); G.mode = 'title'; G.me = null; G.myRank = 0;
   for (const id of ['result', 'hud', 'lobby', 'profile']) $(id).classList.add('hidden');
   $('title').classList.remove('hidden'); showControls(false);

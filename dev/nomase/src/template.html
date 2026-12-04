@@ -37,24 +37,33 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1a1033;color:#fff;fon
 #cross.on{display:block}
 #dmg{position:fixed;left:50%;top:44%;width:180px;height:180px;margin:-90px 0 0 -90px;z-index:3;pointer-events:none;opacity:0;transition:opacity .5s;border-radius:50%;border-top:10px solid rgba(255,40,80,.85);filter:drop-shadow(0 0 6px rgba(255,0,60,.8))}
 #fireBtn{position:fixed;right:calc(22px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#ff9ac4,#e0306e);border:3px solid rgba(255,255,255,.8);box-shadow:0 4px 14px rgba(0,0,0,.5);touch-action:none}
-#rocketBtn{position:fixed;right:calc(124px + env(safe-area-inset-right));bottom:calc(150px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#ffb070,#d8502a);border:3px solid rgba(255,255,255,.8);box-shadow:0 4px 12px rgba(0,0,0,.5);touch-action:none}
-#chamiBtn{position:fixed;right:calc(118px + env(safe-area-inset-right));bottom:calc(236px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#9af0b8,#2a9a5a);border:3px solid rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(0,0,0,.5);touch-action:none}
-#chamiBtn span{font-size:24px;line-height:1}#chamiBtn small{font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}
-#chamiBtn.empty{opacity:.4;filter:grayscale(.7)}#chamiBtn.ready{animation:pulse .6s infinite alternate}
-@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12);box-shadow:0 0 18px #5fff9a}}
-#runBtn{position:fixed;left:calc(28px + env(safe-area-inset-left));bottom:calc(214px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#ffe08a,#e0a020);border:3px solid rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(0,0,0,.5);touch-action:none}
-#runBtn span{font-size:24px;line-height:1}#runBtn small{font-size:10px;font-weight:900;color:#3a2400}
-#runBtn i{position:absolute;bottom:-9px;left:6px;right:6px;height:5px;border-radius:3px;background:rgba(0,0,0,.5);overflow:hidden}#runBtn s{display:block;height:100%;width:100%;background:#7ff6ff}
-#runBtn.on{transform:scale(.92);filter:brightness(1.15)}
 .chars{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
 .chars button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;font:inherit;cursor:pointer;min-height:86px}
 .chars button b{font-size:30px;line-height:1.1}.chars button span{font-size:13px;font-weight:900}.chars button small{font-size:11px;opacity:.8}
 .chars button.on{border-color:#ffd24d;background:rgba(255,210,77,.2);box-shadow:0 0 0 2px #ffd24d inset}
 .chars button:last-child:nth-child(odd){grid-column:1/-1}
-#rocketBtn span{font-size:26px;line-height:1}#rocketBtn small{font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000}
-#rocketBtn.empty{opacity:.35;filter:grayscale(1)}#rocketBtn.on{transform:scale(.92)}
 #fireBtn span{font-size:34px;line-height:1}#fireBtn small{font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000}
 #fireBtn.on{transform:scale(.92);filter:brightness(1.15)}
+#modes{position:fixed;right:calc(124px + env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;display:flex;flex-direction:column;gap:8px;align-items:center}
+#modes button{position:relative;width:52px;height:52px;border-radius:50%;border:3px solid rgba(255,255,255,.55);background:rgba(20,10,40,.62);color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;box-shadow:0 3px 10px rgba(0,0,0,.45);padding:0}
+#modes button span{font-size:22px;line-height:1}#modes button small{font-size:10px;font-weight:900;text-shadow:0 1px 2px #000;line-height:1.1}
+#modes button.on{border-color:#ffd24d;background:rgba(255,190,60,.45);box-shadow:0 0 0 2px #ffd24d,0 3px 10px rgba(0,0,0,.45)}
+#modes button.empty{opacity:.35;filter:grayscale(.8)}
+#modes button.ready{animation:pulse .6s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12);box-shadow:0 0 18px #5fff9a}}
+#fireBtn.m-chami{background:radial-gradient(circle at 40% 35%,#9af0b8,#2a9a5a)}#fireBtn.m-rocket{background:radial-gradient(circle at 40% 35%,#ffb070,#d8502a)}
+.stick i{position:absolute;left:18px;right:18px;bottom:-12px;height:5px;border-radius:3px;background:rgba(0,0,0,.5);overflow:hidden}.stick s{display:block;height:100%;width:100%;background:#7ff6ff}
+.stick.run{border-color:#ffd24d;opacity:1}.stick.run .knob{background:#ffd24d}
+#pauseBtn{position:absolute;right:calc(46px + env(safe-area-inset-right));top:calc(132px + env(safe-area-inset-top));width:42px;height:42px;font-size:16px}
+#pauseBtn::before{content:"";width:13px;height:16px;border-left:5px solid #fff;border-right:5px solid #fff;box-sizing:border-box}
+.stick .lbl{left:-50px;right:-50px;white-space:nowrap}
+#pause .card{max-width:340px}#pause h2{margin:0 0 4px;font-size:24px;text-align:center}
+#pause .pnote{font-size:12px;opacity:.8;text-align:center;margin-bottom:10px;min-height:1em}
+#pause .pbtn{display:block;width:100%;margin:8px 0;padding:13px 10px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.3);color:#fff;font:inherit;font-size:16px;font-weight:900;cursor:pointer}
+#pause .pbtn.main{background:linear-gradient(180deg,#ff6fa8,#e0306e);border-color:#fff}
+#pause .prow{display:flex;gap:8px}#pause .prow .pbtn{margin:0}
+#pause .pbtn.off{opacity:.55}
+#pause .pbtn.quit{background:rgba(120,20,40,.45)}
 #lookHint{position:fixed;right:20px;bottom:calc(310px + env(safe-area-inset-bottom));z-index:4;font-size:12px;font-weight:800;padding:6px 10px;border-radius:12px;background:rgba(0,0,0,.55);pointer-events:none}
 #me{position:absolute;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);width:min(44vw,300px);text-align:center}
 #gauge{position:relative;height:22px;border-radius:12px;background:rgba(0,0,0,.55);border:2px solid #fff;overflow:hidden}
@@ -111,17 +120,20 @@ h1{margin:4px 0 2px;font-size:38px;line-height:1.1;font-weight:900;color:#ffd24d
 <div id="vig"></div>
 <div id="flash"></div>
 <div id="touch"></div>
-<div id="stickL" class="stick hidden"><div class="lbl">移動</div><div class="knob"></div></div>
+<div id="stickL" class="stick hidden"><div class="lbl" id="stickLbl">移動・2回タップで走る</div><div class="knob"></div><i><s id="stamBar"></s></i></div>
 <div id="cross"><i></i><b></b></div>
 <div id="dmg"></div>
-<div id="fireBtn" class="hidden"><span>🍺</span><small>投げる</small></div>
-<div id="chamiBtn" class="hidden empty"><span>🍶</span><small id="chamiTxt">近づいて</small></div>
-<div id="runBtn" class="hidden"><span>🏃</span><small>ダッシュ</small><i><s id="stamBar"></s></i></div>
-<div id="rocketBtn" class="hidden empty"><span>🚀</span><small><b id="rocketN">0</b></small></div>
+<div id="fireBtn" class="hidden"><span id="fireIco">🍺</span><small id="fireTxt">投げる</small></div>
+<div id="modes" class="hidden">
+  <button data-m="rocket" class="empty" aria-label="ロケランに切り替え"><span>🚀</span><small id="mRocket">0</small></button>
+  <button data-m="chami" class="empty" aria-label="チャミスルに切り替え"><span>🍶</span><small id="mChami">0</small></button>
+  <button data-m="drink" class="on" aria-label="ふつうのお酒に切り替え"><span id="mDrinkIco">🍺</span><small>ふつう</small></button>
+</div>
 <div id="lookHint" class="hidden">右側をなぞると視点が動く</div>
 <div id="hud" class="hidden">
   <div id="topL"><div id="clock"></div><div id="alive">残り 10人</div><div id="timer">0:00</div><div id="lo">🍸 ラストオーダー中</div></div>
   <canvas id="radar" width="300" height="300"></canvas>
+  <button class="hb" id="pauseBtn" aria-label="ポーズ"></button>
   <div id="me">
     <div id="gauge"><div id="gFill"></div><div id="gText">酔い度 0%</div></div>
     <div id="weapon"><span id="wName">ビール</span><span id="wAbv">5%</span><span id="wAmmo">∞</span></div>
@@ -131,12 +143,20 @@ h1{margin:4px 0 2px;font-size:38px;line-height:1.1;font-weight:900;color:#ffd24d
   <div id="feed"></div>
   <div id="banner"></div>
   <div id="hbtns">
-    <button class="hb" id="mute" aria-label="すべての音のオンオフ">🔊</button>
-    <button class="hb" id="bgmBtn" aria-label="BGMのオンオフ">🎵</button>
     <button class="hb wide" id="viewBtn" aria-label="視点の切り替え">👁 3人称</button>
   </div>
 </div>
 
+<div id="pause" class="screen hidden">
+  <div class="card">
+    <h2>⏸ ポーズ</h2>
+    <div class="pnote" id="pNote"></div>
+    <button class="pbtn main" id="pResume">▶ ゲームを続ける</button>
+    <div class="prow"><button class="pbtn" id="pBgm">🎵 BGM オン</button><button class="pbtn" id="pSfx">🔊 効果音 オン</button></div>
+    <button class="pbtn" id="pView">👁 視点:3人称</button>
+    <button class="pbtn quit" id="pQuit">🚪 ゲームをやめる</button>
+  </div>
+</div>
 <div id="title" class="screen">
   <div class="card">
     <div class="logo">SHINJUKU 2-CHOME</div>
