@@ -221,15 +221,15 @@ const STAGES = {
     zone: { id: 'last', in: (p) => onStationPlatform(p), nodes: () => S_SPECIAL.platform },
   },
   kabuki: {
-    name: '歌舞伎町タワー', sub: '1〜7階・クレーンとガチャの迷路・映画館・シネシティ広場',
+    name: '歌舞伎町タワー', sub: '1〜7階・クレーンとガチャの迷路・映画館・展望フロア・シネシティ広場',
     bound: { x0: KX - 1, x1: KX + 112, z0: -6, z1: 86 },
-    spawns: [KP(43, 52, Math.PI), KP(44, 60, Math.PI, KL(1)), KP(90, 30, Math.PI / 2), KP(40, 38, 0, KL(5)),
-      KP(40, 26, 0, KL(2)), KP(40, 56, Math.PI, KL(3)), KP(68, 40, Math.PI / 2, KL(4)), KP(40, 38, 0, KL(6)), KP(56, 23, -Math.PI / 2), KP(23.5, 14.5, 0, KL(1))],
+    spawns: [KP(43, 52, Math.PI), KP(44, 60, Math.PI, KL(1)), KP(90, 30, Math.PI / 2), KP(44, 35, 0, KL(4)),
+      KP(40, 26, 0, KL(2)), KP(40, 56, Math.PI, KL(3)), KP(71, 62, Math.PI / 2, KL(3)), KP(30, 50, 0, KL(6)), KP(56, 23, -Math.PI / 2), KP(23.5, 14.5, 0, KL(1))],
     events: ['happy', 'champ', 'king', 'tequila', 'full', 'black', 'gacha', 'movie', 'live'],
     tequila: { x: KX + 88, z: 30, y: 0 },
     items: () => [[KP(60, 23, 0), 'highball'], [KP(43, 52, 0), 'champagne'], [KP(88, 30, 0), 'highball'], [KP(104, 40, 0, 1.0), 'ukon'], [KP(23.5, 14.5, 0, KL(1)), 'chamisul'], [KP(40, 46, 0, KL(1)), 'highball'],
-      [KP(56, 70, 0, KL(1)), 'tequila'], [KP(40, 10, 0, KL(2)), 'rocket'], [KP(20, 44, 0, KL(2)), 'water'], [KP(24, 14, 0, KL(3)), 'champagne'], [KP(44, 64, 0, KL(3)), 'ukon'], [KP(68, 20, 0, KL(4)), 'rocket'],
-      [KP(40, 24, 0, KL(4)), 'highball'], [KP(18.5, 10, 0, KL(5)), 'tequila'], [KP(44, 38, 0, KL(5)), 'water'], [KP(35.4, 70, 0, KL(6)), 'rocket'], [KP(28, 38, 0, KL(6)), 'champagne'], [KP(31, 50, 0), 'chamisul']],
+      [KP(56, 70, 0, KL(1)), 'tequila'], [KP(70, 18, 0, KL(1)), 'rocket'], [KP(40, 10, 0, KL(2)), 'rocket'], [KP(20, 44, 0, KL(2)), 'water'], [KP(24, 14, 0, KL(3)), 'champagne'], [KP(40, 64, 0, KL(3)), 'ukon'], [KP(68, 48, 0, KL(3)), 'rocket'],
+      [KP(40, 24, 0, KL(3)), 'highball'], [KP(18.5, 10, 0, KL(4)), 'tequila'], [KP(44, 38, 0, KL(4)), 'water'], [KP(35.4, 70, 0, KL(5)), 'rocket'], [KP(28, 38, 0, KL(5)), 'champagne'], [KP(31, 50, 0), 'chamisul'], [KP(12, 74, 0, KL(6)), 'chamisul'], [KP(50, 30, 0, KL(6)), 'tequila']],
     roadPoint: () => kabukiPoint(),
     special: () => [...K_SPECIAL.floors.flat(), ...K_SPECIAL.plaza],
     zone: { id: 'live', in: (p) => kNearStage(p), nodes: () => K_SPECIAL.stage },
@@ -1412,7 +1412,8 @@ function drawRadar() {
     const j = kFloorOf(me.pos.y), Bx = KX;
     for (const r of K_RADAR.plaza) if (near(r)) poly(r, 'rgba(120,96,170,.9)');
     poly({ x0: Bx, x1: Bx + 64, z0: 0, z1: 80 }, j === 0 && me.pos.x - KX > 64 ? 'rgba(120,96,170,.9)' : 'rgba(70,60,110,.55)');
-    if (j === 4) poly({ x0: Bx + 64, x1: Bx + 72, z0: 14, z1: 66 }, 'rgba(70,60,110,.55)');
+    if (j === K_YP) poly({ x0: Bx + 64, x1: Bx + 72, z0: 42, z1: 78 }, 'rgba(70,60,110,.55)');
+    if (j === 1) poly({ x0: Bx + 64, x1: Bx + 74, z0: 12, z1: 24 }, 'rgba(70,60,110,.55)');
     if (j === 0) poly({ x0: Bx, x1: Bx + 49, z0: 0, z1: 18 }, 'rgba(120,96,170,.9)');
     for (const r of K_RADAR.floors[j]) if (near(r)) poly(r, 'rgba(150,110,210,.95)');
     for (const r of K_RADAR.stairs[j]) if (near(r)) poly(r, 'rgba(240,200,60,.75)');
@@ -1564,6 +1565,7 @@ function applyEnv(hour, dt) {
   scene.background.copy(envTmp.sky); scene.fog.color.copy(envTmp.fog);
   const day = lerp(A[10] < 0.5 ? 1 : 0, B[10] < 0.5 ? 1 : 0, t);
   scene.fog.near = lerp(lerp(45, 70, day), 18, rainMix); scene.fog.far = lerp(lerp(150, 260, day), 75, rainMix);
+  if (G.stageId === 'kabuki') { scene.fog.near *= 2.2; scene.fog.far *= 2.4; }
   HEMI.color.copy(A[3]).lerp(B[3], t); HEMI.groundColor.copy(A[4]).lerp(B[4], t); HEMI.intensity = lerp(A[5], B[5], t) * (1 - rainMix * 0.3);
   SUN.color.copy(A[6]).lerp(B[6], t); SUN.intensity = lerp(A[7], B[7], t) * (1 - rainMix * 0.6);
   const ang = (hour - 6) / 12 * Math.PI; SUN.position.set(Math.cos(ang) * -80, Math.max(15, Math.sin(ang) * 90 + 20), 30);

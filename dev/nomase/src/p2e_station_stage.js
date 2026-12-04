@@ -291,7 +291,7 @@ beginStage('station', OX);
   for (const r of [R(203, 243, -72, 130), R(153, 203, -110, -52), R(153, 203, 52, 130), R(-30, 153, 87, 140)]) { V(r.x0, r.x1, r.z0, r.z1, 120, 0, 'bldg'); S_RADAR.solid.push(sAbs(r)); }
   for (let z = -70; z < 130; z += 17) addBuildingBox(spick(FACADES.slice(0, 6)), 203, 221, z, z + 15, srnd(14, 26));
   for (let x = 153; x < 202; x += 12.5) { addBuildingBox(spick(FACADES.slice(0, 6)), x, x + 12, -66, -53, srnd(16, 30)); addBuildingBox(spick(FACADES.slice(0, 6)), x, x + 12, 53, 66, srnd(16, 30)); }
-  for (let x = -26; x < 150; x += 16) addBuildingBox(spick(FACADES.slice(0, 6)), x, x + 15, 88, 104, srnd(18, 34));
+  for (let x = -26; x < 150; x += 16) if (x + 15 < -2 || x > 109) addBuildingBox(spick(FACADES.slice(0, 6)), x, x + 15, 88, 104, srnd(18, 34));
   addBuildingBox(FACADES[4], -96, -27, -72, 87, 44, SCEIL);
   addBuildingBox(FACADES[0], -150, -98, -50, 40, 64);
   // 遠くの新宿の高層ビル(ホームの端から見える)
@@ -305,7 +305,11 @@ beginStage('station', OX);
     const spire = new THREE.CylinderGeometry(0.6, 6, 70, 8); spire.translate(-320, 225, 40); lit.push(colorize(spire, 0x8a8e96));
     scene.add(new THREE.Mesh(mergeGeometries(lit.map((g) => (g.index ? g.toNonIndexed() : g)), false), new THREE.MeshBasicMaterial({ vertexColors: true })));
   }
-  bx(OUT, S_PX0, S_PX1, 0, 7.0, -460, -72, 0x6a6660);
+  bx(OUT, S_PX0, S_PX1, 0, 7.0, -460, -72, 0x6a6660); bx(OUT, S_PX0, S_PX1, 0, 6.9, 72, 460, 0x6a6660);
+  // 南へも線路が続く(南口ホールはなくして高架の下に)
+  V(S_WC.x1, S_EC.x0, 72, 86, SCEIL, 0, 'bldg'); S_RADAR.solid.push(sAbs(R(S_WC.x1, S_EC.x0, 72, 86)));
+  for (const [a, b] of [[S_WC.x1, S_PX0], [S_PX1, S_EC.x0]]) bx(IN, a, b, 0, SCEIL, 72, 86, WALL);
+  for (let z = 74; z < 460; z += 18) for (const x of [S_PX0 + 1, S_PX1 - 1]) bx(OUT, x - 0.8, x + 0.8, 0, 6.9, z, z + 1.6, 0x5a5650);
 
   // ---------------- 1階:構造と壁 ----------------
   const wellsN = S_ISL.map(({ X }) => R(X - 3.0, X + 3.0, -20, -10)), wellsS = S_ISL.map(({ X }) => R(X - 3.0, X + 3.0, 10, 20));
@@ -367,7 +371,7 @@ beginStage('station', OX);
   // 1階の床・天井(通れる所だけ)
   const floors1 = [R(S_PX0, S_PX1, -40, -20), R(S_PX0, S_PX1, 20, 40), R(S_PX0, S_PX1, -4, 4), R(S_PX0, MX0, -20, -4), R(S_PX0, MX0, 4, 20), R(MX1, S_PX1, -20, -4), R(MX1, S_PX1, 4, 20),
     R(S_PX1, S_EC.x0, -40, -20), R(S_PX1, S_EC.x0, 20, 40), R(S_WC.x1, S_PX0, -40, -20), R(S_WC.x1, S_PX0, 20, 40),
-    R(S_EC.x0, S_EC.x1, -70, 86), R(S_WC.x0, S_WC.x1, -70, 86), R(S_WC.x1, S_EC.x0, 72, 86), ...wellsN, ...wellsS, S_ITOI, R(57, 60, -58, -57)];
+    R(S_EC.x0, S_EC.x1, -70, 86), R(S_WC.x0, S_WC.x1, -70, 86), ...wellsN, ...wellsS, S_ITOI, R(57, 60, -58, -57)];
   const ceilQ = (f, y, hs) => { for (const r of subRects(f, hs)) floorQuad('sCeil', r.x0, r.z0, r.x1, r.z1, y, [r.x0 / 5, r.z0 / 5, r.x1 / 5, r.z1 / 5]); };
   for (const f of floors1) { for (const r of subRects(f, UG_OPEN)) floorQuad('sFloor', r.x0, r.z0, r.x1, r.z1, 0.03, [r.x0 / 4, r.z0 / 4, r.x1 / 4, r.z1 / 4]); ceilQ(f, SCEIL - 0.02, [...holes, S_ATR]); }
   {
@@ -434,7 +438,7 @@ beginStage('station', OX);
   wallP(S_PX0, S_PX1, 40, -1);
   for (const { X } of S_ISL) for (const [za, zb] of [[-20, -10], [10, 20]]) { wallPx(za, zb, X - 3.0, 1); wallPx(za, zb, X + 3.0, -1); }
   for (const [za, zb] of [[-20, -4], [4, 20]]) { wallPx(za, zb, MX0, -1); wallPx(za, zb, MX1, 1); }
-  wallP(S_PX0, S_PX1, 72, 1); wallP(S_WC.x0, S_EC.x0, 86, -1); wallP(S_EC.x0, S_EC.x1, -70, 1); wallP(S_WC.x0, S_WC.x1, -70, 1); wallP(S_EC.x0, S_EC.x1, 86, -1);
+  wallP(S_WC.x0, S_WC.x1, 86, -1); wallPx(72, 86, S_WC.x1, -1); wallPx(72, 86, S_EC.x0, 1); wallP(S_EC.x0, S_EC.x1, -70, 1); wallP(S_WC.x0, S_WC.x1, -70, 1); wallP(S_EC.x0, S_EC.x1, 86, -1);
   for (const [a, b] of [[-70, -14], [14, 86]]) wallPx(a, b, S_WC.x0, 1);
   for (const [x, nx] of [[S_PX1 + 3, 1], [S_PX0 - 3, -1]]) for (const [a, b] of [[-70, -40], [-20, 20], [40, 72]]) wallPx(a, b, x, nx);
   for (const [x, nx] of [[S_PX1, -1], [S_PX0, 1]]) for (const [a, b] of [[-72, -40], [-20, 20], [40, 72]]) wallPx(a, b, x, nx);
@@ -467,7 +471,7 @@ beginStage('station', OX);
   secretLockers(108.2, 121, 121, 121.8, 106.5, 121, 112, 116, 107.35);
   const PILL = [];
   for (const { X, k } of S_ISL) if (k < 3) for (const z of [-29, 29]) PILL.push([X - 8, z]);
-  PILL.push([118, -45], [118, 60], [-4, -45], [-4, 62], [25, 82], [55, 82], [85, 82]);
+  PILL.push([118, -45], [118, 60], [-4, -45], [-4, 62]);
   PILL.forEach(([x, z], i) => {
     V(x - 0.85, x + 0.85, z - 0.85, z + 0.85, SCEIL, 0, 'pillar'); S_RADAR.solid.push(sAbs(R(x - 0.85, x + 0.85, z - 0.85, z + 0.85)));
     cyl(GLOW, 1.0, 1.0, SCEIL, x, SCEIL / 2, z, 0xf4f4f2, 16); cyl(OUT, 1.08, 1.08, 0.25, x, 0.12, z, 0x8a8e96, 16); cyl(OUT, 1.2, 1.2, 0.6, x, SCEIL - 0.3, z, 0xb8bcc4, 16);
@@ -488,14 +492,14 @@ beginStage('station', OX);
     for (const s of [1, -1]) { if (rot) quad('sSign', x + s * 1.62, 3.3, z, s, 0, 3.4, 0.64, signUV(7)); else quad('sSign', x, 3.3, z + s * 1.62, 0, s, 3.4, 0.64, signUV(7)); }
   };
   for (const { X, k } of S_ISL) if (k < 3) { kiosk(X - 12.5, -24, false); kiosk(X - 12.5, 24, false); }
-  kiosk(126, -55, true); kiosk(126, 64, true); kiosk(-4, 20, true); kiosk(18, 79, false); kiosk(68, 79, false);
+  kiosk(126, -55, true); kiosk(126, 64, true); kiosk(-4, 20, true);
   const clockTower = (x, z) => {
     solid(R(x - 0.9, x + 0.9, z - 0.9, z + 0.9), 0, 6.4, 0x6a6e78, 'pillar', OUT);
     bx(OUT, x - 1.3, x + 1.3, 5.6, 7.6, z - 1.3, z + 1.3, 0x2a2e38);
     for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) quad('sClock', x + nx * 1.32, 6.6, z + nz * 1.32, nx, nz, 1.8, 1.8, null);
     for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) quad('sAd', x + nx * 0.92, 2.6, z + nz * 0.92, nx, nz, 1.4, 2.8, adUV((srand() * 8) | 0));
   };
-  clockTower(124, -30); clockTower(-4, -20); clockTower(43, 79); clockTower(178, -32);
+  clockTower(124, -30); clockTower(-4, -20); clockTower(178, -32);
   for (const x of [119, -4]) {
     solid(R(x - 4, x + 4, -6, 6), 0, 1.2, 0x2a2e38, 'counter'); bx(GLOW, x - 4.1, x + 4.1, 1.2, 1.28, -6.1, 6.1, 0xe8f0ff);
     solid(R(x - 0.5, x + 0.5, -6, 6), 1.28, 4.2, 0x20242c, 'counter', IN, false);
@@ -505,8 +509,6 @@ beginStage('station', OX);
     solid(s > 0 ? R(xw, xw + 0.9, z - 2.4, z + 2.4) : R(xw - 0.9, xw, z - 2.4, z + 2.4), 0, 2.2, 0xd8dce2, 'kiosk');
     for (let k = -1.5; k <= 1.5; k++) quad('sKippu', xw + s * 0.92, 1.3, z + k * 1.15, s, 0, 1.05, 1.3, null);
   }
-  for (let x = S_WC.x1 + 6; x < S_EC.x0 - 4; x += 8) shopQ(x, 3.0, 85.9, 0, -1, 7.2, (srand() * 8) | 0);
-  for (let x = S_PX0 + 4; x < S_PX1 - 3; x += 8) shopQ(x, 3.0, 72.02, 0, 1, 7.2, (srand() * 8) | 0);
   // きっぷうりば(西のコンコース。券売機と運賃表、みどりの窓口)
   {
     solid(R(S_WC.x0, S_WC.x0 + 0.9, 62, 80), 0, 2.2, 0xd8dce2, 'kiosk');
@@ -636,12 +638,10 @@ beginStage('station', OX);
 
   // ---------------- 2階:ホーム・線路・屋根 ----------------
   for (const T of S_TRACKS) {
-    bx(OUT, T.x - 2.5, T.x + 2.5, 6.8, 7.2, -460, 69, 0x4a4440);
-    for (const o of [-0.8, 0.8]) bx(OUT, T.x + o - 0.07, T.x + o + 0.07, 7.2, 7.5, -460, 68.5, 0xa8a8b0);
-    for (let z = -70; z < 68; z += 1.2) bx(OUT, T.x - 1.4, T.x + 1.4, 7.18, 7.26, z, z + 0.3, 0x6a5a4a);
-    bx(OUT, T.x - 1.5, T.x + 1.5, 7.2, 8.6, 68.6, 69.6, 0xd8302a);
+    bx(OUT, T.x - 2.5, T.x + 2.5, 6.8, 7.2, -460, 460, 0x4a4440);
+    for (const o of [-0.8, 0.8]) bx(OUT, T.x + o - 0.07, T.x + o + 0.07, 7.2, 7.5, -460, 460, 0xa8a8b0);
+    for (let z = -90; z < 90; z += 1.2) bx(OUT, T.x - 1.4, T.x + 1.4, 7.18, 7.26, z, z + 0.3, 0x6a5a4a);
   }
-  floorQuad('sPlat', S_PX0, S_PZ + 0.3, S_PX1, 86, SF2 - 0.3, null, 0x6a6660);
   S_ISL.forEach(({ X, k }) => {
     const P = R(X - S_HW, X + S_HW, -S_PZ, S_PZ);
     for (const r of subRects(P, holes)) { bx(OUT, r.x0, r.x1, 7.0, SF2 - 0.02, r.z0, r.z1, 0x8e8c88); floorQuad('sPlat', r.x0, r.z0, r.x1, r.z1, SF2 + 0.01, null, 0x9c9a96); }
@@ -794,7 +794,7 @@ beginStage('station', OX);
 }
 
 // ---------------------------------------------------------------------
-//  電車(北から入ってきて止まり、北へ戻る)
+//  電車(南北に通り抜ける)
 //  走っている間は大きな壁。止まっている間はドアが開き、車内を通ってとなりのホームへ行ける
 // ---------------------------------------------------------------------
 const S_TRAIN_LEN = S_CAR.len * S_CAR.n, S_TRAIN_RUN = 420;
@@ -848,20 +848,22 @@ for (const T of S_TRACKS) {
   }
   for (const ez of [tz0, -tz0]) addVol(T.x - hw + OX, T.x + hw + OX, ez - 0.15, ez + 0.15, () => (T.docked ? top : 0), SF2 - 0.2, 'twall');
 }
+// 電車は通り抜け:片方から入ってきて止まり、反対側へ出ていく(線路ごとに向きが逆)
 function stationTrainZ(T, t, ev) {
-  if (ev && ev.id === 'last') { const e = EVENTS.last.dur - ev.t; return e < 9 ? [-S_TRAIN_RUN * (1 - e / 9) ** 2, false] : [0, true]; }
+  const D = T.no % 2 ? -1 : 1, RUN = S_TRAIN_RUN;
+  if (ev && ev.id === 'last') { const e = EVENTS.last.dur - ev.t; return e < 9 ? [-D * RUN * (1 - e / 9) ** 2, false] : [0, true]; }
   // 遅延のお知らせ:全部の電車がホームに止まったまま(最後にいっせいに発車)
   if (ev && ev.id === 'delay') {
     const e = EVENTS.delay.dur - ev.t;
-    if (ev.t < 9) return [-S_TRAIN_RUN * ((9 - ev.t) / 9) ** 2, false];
+    if (ev.t < 9) return [D * RUN * ((9 - ev.t) / 9) ** 2, false];
     const [z0, d0] = stationTrainZ(T, t - e, null);
     if (z0 === 0) return [0, d0 || e > 0.4];
-    return e < 9 ? [-S_TRAIN_RUN * (1 - e / 9) ** 2, false] : [0, true];
+    return e < 9 ? [-D * RUN * (1 - e / 9) ** 2, false] : [0, true];
   }
   const tau = (((t + T.off) % T.P) + T.P) % T.P;
-  if (tau < 9) return [-S_TRAIN_RUN * (1 - tau / 9) ** 2, false];
+  if (tau < 9) return [-D * RUN * (1 - tau / 9) ** 2, false];
   if (tau < 23) return [0, tau > 9.3 && tau < 22.6];
-  if (tau < 32) return [-S_TRAIN_RUN * ((tau - 23) / 9) ** 2, false];
+  if (tau < 32) return [D * RUN * ((tau - 23) / 9) ** 2, false];
   return [null, false];
 }
 // 電車・エレベーター・エスカレーター・噴水の動き(試合中は G.t に合わせる)。電車で運ばれた人を返す
@@ -963,7 +965,6 @@ const S_SPECIAL = {};
     S_SPECIAL.out1 = o[1];
   }
   S_SPECIAL.conc1 = ec[2]; S_SPECIAL['conc-1'] = wc[2];
-  const sh = [5, 30, 55, 80, 102].map((x) => N(x, 75)); chain(sh); link(wc[5], sh[0]); link(ec[5], sh[4]);
   // 秘密の地下通路(西のロッカーの裏・改札内のトイレの奥・東のロッカーの裏)
   const tun = [-5, 14, 34, 58.5, 80, 100, 114].map((x) => N(x, -68.5, SUG)); chain(tun);
   { const a = N(-5, -57), b = N(-0.35, -57), c = N(-0.35, -53); link(tun[0], a); link(a, b); link(b, c); link(c, wc[0]); }
@@ -996,7 +997,7 @@ function stationRoadPoint() {
     else if (r < 0.8) { x = rand(S_EC.x0 + 2, S_EC.x1 - 1); z = rand(-68, 84); y = [SF2, SF3][(Math.random() * 2) | 0]; }
     else if (r < 0.84) { x = rand(108, 134); z = rand(-68, 84); y = TOPY; }
     else if (r < 0.88) { x = rand(S_TUN.x0 + 1, S_TUN.x1 - 1); z = rand(-70, -67); y = SUG; }
-    else if (r < 0.93) { x = rand(S_WC.x1, S_EC.x0); z = rand(73, 85); y = 0; }
+    else if (r < 0.93) { x = Math.random() < 0.5 ? rand(S_EC.x0 + 1, S_EC.x1 - 1) : rand(S_WC.x0 + 1, S_WC.x1 - 1); z = rand(60, 84); y = 0; }
     else { x = rand(155, 201); z = rand(-50, 50); y = 0; }
     const lx = x; x += OX;
     if ([...S_HOLES, S_ATR, S_ROOF_HOLE].some((h) => inRect(lx, z, h, 0.6) && !(y > 1 && [...S_BR2, ...S_BR3].some((b) => inRect(lx, z, b)))) || S_SHAFTS.some((h) => inRect(lx, z, h, 0.8))) continue;
