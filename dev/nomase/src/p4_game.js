@@ -192,6 +192,7 @@ function applyFx(ev) {
 // ---------------------------------------------------------------------
 const OP = (x, z, yaw, y = 0) => ({ x: x + OX, z, yaw, y });
 const KP = (x, z, yaw, y = 0) => ({ x: x + KX, z, yaw, y });
+const GP = (x, z, yaw, y = 0) => ({ x: x + GX, z, yaw, y });
 const STAGES = {
   city: {
     name: '二丁目の街', sub: '仲通り・二丁目大通り・新宿御苑',
@@ -233,6 +234,18 @@ const STAGES = {
     roadPoint: () => kabukiPoint(),
     special: () => [...K_SPECIAL.floors.flat(), ...K_SPECIAL.plaza],
     zone: { id: 'live', in: (p) => kNearStage(p), nodes: () => K_SPECIAL.stage },
+  },
+  gym: {
+    name: 'SOMETIME FITNESS', sub: 'ジム・ロッカー・サウナ・銭湯・駐車場',
+    bound: { x0: GX - 10, x1: GX + 104, z0: -6, z1: 104 },
+    spawns: [GP(44, 70, Math.PI), GP(63.5, 34, 0), GP(52, 8, 0), GP(70, 52, -Math.PI / 2), GP(30, 53, 0), GP(11, 32, 0), GP(96, 30, Math.PI / 2), GP(80, 85, Math.PI), GP(44, 25, 0), GP(84, 8, 0)],
+    events: ['happy', 'champ', 'king', 'tequila', 'full', 'night', 'crowd', 'protein'],
+    tequila: { x: GX + 63.5, z: 32, y: 0 },
+    items: () => [[GP(27, 8, 0), 'rocket'], [GP(84, 6, 0), 'rocket'], [GP(87, 9, 0), 'tequila'], [GP(96, 15, 0), 'champagne'], [GP(44, 58, 0), 'water'], [GP(63.5, 30, 0), 'highball'], [GP(46, 7.5, 0), 'chamisul'],
+      [GP(70, 10, 0), 'highball'], [GP(30, 30, 0), 'ukon'], [GP(11, 30, 0), 'water'], [GP(17, 48, 0), 'champagne'], [GP(17, 56, 0), 'highball'], [GP(6, 58, 0), 'ukon'], [GP(76, 31.6, 0), 'tequila'], [GP(70, 58, 0), 'highball'],
+      [GP(20, 85, 0), 'chamisul'], [GP(60, 85, 0), 'rocket'], [GP(97, 45, 0), 'highball'], [GP(30, 18, 0), 'champagne']],
+    roadPoint: () => gymPoint(),
+    special: () => G_SPECIAL.all,
   },
 };
 const STAGE_IDS = Object.keys(STAGES);
@@ -519,6 +532,7 @@ function startEvent() {
   const platItem = () => { const I = S_ISL[(Math.random() * S_ISL.length) | 0]; spawnItem(weightedItem(), { x: OX + I.X + (Math.random() < 0.5 ? -1 : 1) * rand(3.8, S_HW - 0.8), z: rand(-64, 64), y: SF2 }); };
   if (id === 'last') for (let k = 0; k < 4; k++) platItem();
   if (id === 'lost') for (let k = 0; k < 12; k++) platItem();
+  if (id === 'protein') for (let k = 0; k < 12; k++) spawnItem(weightedItem(), gymPoint('lobby'));
   if (id === 'gacha') for (let k = 0; k < 12; k++) { const n = K_SPECIAL.gacha[(Math.random() * K_SPECIAL.gacha.length) | 0]; spawnItem(weightedItem(), { x: n.x, z: n.z, y: n.y }); }
 }
 function endEvent() {
@@ -778,7 +792,7 @@ function updateAI(f, dt) {
     if (e === f || !targetable(e)) continue;
     const d = Math.hypot(e.pos.x - f.pos.x, e.pos.z - f.pos.z, e.pos.y - f.pos.y);
     const isKing = e.idx === kingIdx;
-    const sight = P.sight * (isKing ? 1.4 : 1) * (f.rockets > 0 ? 2.4 : 1) * (G.event.id === 'rain' ? 0.6 : G.event.id === 'black' ? 0.55 : 1);
+    const sight = P.sight * (isKing ? 1.4 : 1) * (f.rockets > 0 ? 2.4 : 1) * (G.event.id === 'rain' ? 0.6 : (G.event.id === 'black' || G.event.id === 'night') ? 0.55 : 1);
     const score = d * (isKing ? 0.5 : 1);
     if (d < sight && score < tscore && canSee(E, chest(e))) { tscore = score; td = d; tgt = e; }
   }
@@ -1407,6 +1421,10 @@ function drawRadar() {
     for (const r of S_RADAR.floor2) if (near(r)) poly(r, up ? 'rgba(120,170,255,.75)' : 'rgba(120,170,255,.22)');
     for (const r of S_RADAR.stairs) if (near(r)) poly(r, 'rgba(240,200,60,.75)');
     if (me.pos.y < -1) for (const r of S_RADAR.under) poly(r, 'rgba(90,220,140,.6)');
+  } else if (G.stageId === 'gym') {
+    const near = (r) => Math.abs((r.x0 + r.x1) / 2 - me.pos.x) < 90 && Math.abs((r.z0 + r.z1) / 2 - me.pos.z) < 90;
+    poly({ x0: GX, x1: GX + 90, z0: 0, z1: 64 }, 'rgba(70,50,120,.55)');
+    for (const r of G_RADAR.solid) if (near(r)) poly(r, 'rgba(160,110,230,.95)');
   } else if (G.stageId === 'kabuki') {
     const near = (r) => Math.abs((r.x0 + r.x1) / 2 - me.pos.x) < 90 && Math.abs((r.z0 + r.z1) / 2 - me.pos.z) < 90;
     const j = kFloorOf(me.pos.y), Bx = KX;
@@ -1613,7 +1631,7 @@ addEventListener('resize', resize); resize();
 
 function step(dt) {
   if (G.mode === 'play' && G.fighters.length) {
-    if (G.stageId === 'station') { for (const f of updateStation(dt, G.t, G.event, NET.role === 'guest' ? null : G.fighters)) if (f === G.me) toast('🚃 電車に乗って、となりのホームへ!'); } else if (G.stageId === 'kabuki') updateKabuki(dt, G.t, G.event); else updateDoors(dt, G.fighters);
+    if (G.stageId === 'station') { for (const f of updateStation(dt, G.t, G.event, NET.role === 'guest' ? null : G.fighters)) if (f === G.me) toast('🚃 電車に乗って、となりのホームへ!'); } else if (G.stageId === 'kabuki') updateKabuki(dt, G.t, G.event); else if (G.stageId === 'gym') updateGym(dt, G.t, G.event); else updateDoors(dt, G.fighters);
     if (NET.role === 'guest') guestStep(dt);
     else { const cmd = buildLocalCmd(dt); hostStep(dt, cmd); if (NET.role === 'host') hostBroadcast(dt); }
     for (const f of G.fighters) updateVisual(f, dt);

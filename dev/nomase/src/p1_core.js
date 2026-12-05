@@ -70,6 +70,9 @@ const EVENTS = {
   gacha: { name: 'ガチャ大当たり', icon: '🎰', dur: 14, desc: '2階のガチャからアイテムがたくさん出てきた!' },
   movie: { name: '上映開始', icon: '🎬', dur: 24, desc: '映画館が暗くなり、スクリーンの光だけで戦う' },
   live: { name: '屋外ライブ', icon: '🎤', dur: 20, desc: 'シネシティ広場のステージでライブ!近くにいると酔いがさめていく' },
+  night: { name: '夜間の無人タイム', icon: '🌙', dur: 20, desc: 'スタッフがいない時間。照明が落ちて紫のライトだけに!相手が見えにくい' },
+  crowd: { name: '混雑タイム', icon: '🏋️', dur: 20, desc: '仕事帰りの利用者でジムが混雑!通路がふさがる' },
+  protein: { name: 'プロテイン配布', icon: '🥤', dur: 14, desc: '受付のまわりにアイテムがたくさん!' },
 };
 const EVENT_IDS = Object.keys(EVENTS);
 
