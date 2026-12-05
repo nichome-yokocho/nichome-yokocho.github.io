@@ -230,7 +230,7 @@ const STAGES = {
     tequila: { x: KX + 88, z: 30, y: 0 },
     items: () => [[KP(60, 23, 0), 'highball'], [KP(43, 52, 0), 'champagne'], [KP(88, 30, 0), 'highball'], [KP(104, 40, 0, 1.0), 'ukon'], [KP(23.5, 14.5, 0, KL(1)), 'chamisul'], [KP(40, 46, 0, KL(1)), 'highball'],
       [KP(56, 70, 0, KL(1)), 'tequila'], [KP(70, 18, 0, KL(1)), 'rocket'], [KP(40, 10, 0, KL(2)), 'rocket'], [KP(20, 44, 0, KL(2)), 'water'], [KP(24, 14, 0, KL(3)), 'champagne'], [KP(40, 64, 0, KL(3)), 'ukon'], [KP(68, 48, 0, KL(3)), 'rocket'],
-      [KP(40, 24, 0, KL(3)), 'highball'], [KP(18.5, 10, 0, KL(4)), 'tequila'], [KP(44, 38, 0, KL(4)), 'water'], [KP(35.4, 70, 0, KL(5)), 'rocket'], [KP(28, 38, 0, KL(5)), 'champagne'], [KP(31, 50, 0), 'chamisul'], [KP(12, 74, 0, KL(6)), 'chamisul'], [KP(50, 30, 0, KL(6)), 'tequila']],
+      [KP(40, 24, 0, KL(3)), 'highball'], [KP(18.5, 10, 0, KL(4)), 'tequila'], [KP(44, 38, 0, KL(4)), 'water'], [KP(35.4, 70, 0, KL(5)), 'rocket'], [KP(28, 38, 0, KL(5)), 'champagne'], [KP(34, 52, 0), 'chamisul'], [KP(12, 74, 0, KL(6)), 'chamisul'], [KP(50, 30, 0, KL(6)), 'tequila']],
     roadPoint: () => kabukiPoint(),
     special: () => [...K_SPECIAL.floors.flat(), ...K_SPECIAL.plaza],
     zone: { id: 'live', in: (p) => kNearStage(p), nodes: () => K_SPECIAL.stage },
@@ -242,8 +242,8 @@ const STAGES = {
     events: ['happy', 'champ', 'king', 'tequila', 'full', 'night', 'crowd', 'protein'],
     tequila: { x: GX + 63.5, z: 32, y: 0 },
     items: () => [[GP(27, 8, 0), 'rocket'], [GP(84, 6, 0), 'rocket'], [GP(87, 9, 0), 'tequila'], [GP(96, 15, 0), 'champagne'], [GP(44, 58, 0), 'water'], [GP(63.5, 30, 0), 'highball'], [GP(46, 7.5, 0), 'chamisul'],
-      [GP(70, 10, 0), 'highball'], [GP(30, 30, 0), 'ukon'], [GP(11, 30, 0), 'water'], [GP(17, 48, 0), 'champagne'], [GP(17, 56, 0), 'highball'], [GP(6, 58, 0), 'ukon'], [GP(76, 31.6, 0), 'tequila'], [GP(70, 58, 0), 'highball'],
-      [GP(20, 85, 0), 'chamisul'], [GP(60, 85, 0), 'rocket'], [GP(97, 45, 0), 'highball'], [GP(30, 18, 0), 'champagne']],
+      [GP(70, 10, 0), 'highball'], [GP(30, 30, 0), 'ukon'], [GP(11, 30, 0), 'water'], [GP(17, 48, 0), 'champagne'], [GP(17, 56, 0), 'highball'], [GP(6, 58, 0), 'ukon'], [GP(74, 26.3, 0), 'tequila'], [GP(70, 58, 0), 'highball'],
+      [GP(20, 85, 0), 'chamisul'], [GP(60, 85, 0), 'rocket'], [GP(97, 45, 0), 'highball'], [GP(30, 18, 0), 'champagne'], [GP(36.1, 66, 0, -4), 'rocket']],
     roadPoint: () => gymPoint(),
     special: () => G_SPECIAL.all,
   },
@@ -305,7 +305,7 @@ function enterPlayScreen() {
 }
 function startMatch() {
   audioInit();
-  setStage(G.forceStage || STAGE_IDS[(Math.random() * STAGE_IDS.length) | 0]);
+  setStage(G.forceStage || (STAGES[G.pickStage] ? G.pickStage : STAGE_IDS[(Math.random() * STAGE_IDS.length) | 0]));
   resetCommon(0);
   const slots = [{ name: PROFILE.name, look: PROFILE.look, human: true, ctrl: 'local' }];
   const guests = NET.role === 'host' ? [...NET.guests.values()].filter((g) => g.ready).slice(0, MAX_HUMANS - 1) : [];
@@ -1672,6 +1672,13 @@ Object.assign(G, { step, render: () => renderer.render(scene, camera), input, st
 document.querySelectorAll('.diffseg button').forEach((b) => b.addEventListener('click', () => {
   G.diff = b.dataset.d;
   document.querySelectorAll('.diffseg button').forEach((x) => x.classList.toggle('on', x.dataset.d === G.diff));
+}));
+G.pickStage = 'random';
+try { const v = localStorage.getItem('nomase.stage'); if (v && (v === 'random' || STAGES[v])) G.pickStage = v; } catch (e) {}
+const syncStageSeg = () => document.querySelectorAll('.stageseg button').forEach((x) => x.classList.toggle('on', x.dataset.s === G.pickStage));
+syncStageSeg();
+document.querySelectorAll('.stageseg button').forEach((b) => b.addEventListener('click', () => {
+  G.pickStage = b.dataset.s; syncStageSeg(); try { localStorage.setItem('nomase.stage', G.pickStage); } catch (e) {}
 }));
 function goTitle() {
   G.paused = false; $('pause').classList.add('hidden');

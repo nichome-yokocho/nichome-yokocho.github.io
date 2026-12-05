@@ -9,6 +9,11 @@
 const GX = 7200, GH = 7.5;
 const G_B = { x0: 0, x1: 90, z0: 0, z1: 64 };
 const G_BATH = { x0: 4, x1: 18, z0: 12, z1: 24 };
+// 秘密の地下通路:ロッカーの奥の「開いたロッカー」から階段で降りて、駐車場の点検口(マンホール)へ出る
+const GUG = -4;
+const G_TUN = { x0: 34.8, x1: 37.4, z0: 50, z1: 80 };
+const G_UG_ST = [{ x0: 34.8, x1: 37.4, zb: 50, zt: 44, y0: GUG, y1: 0 }, { x0: 34.8, x1: 37.4, zb: 80, zt: 85.5, y0: GUG, y1: 0 }];
+for (const r of [G_TUN, ...G_UG_ST.map((S) => ({ x0: S.x0, x1: S.x1, z0: Math.min(S.zb, S.zt), z1: Math.max(S.zb, S.zt) }))]) UNDER.push({ x0: r.x0 + GX, x1: r.x1 + GX, z0: r.z0, z1: r.z1, y: GUG });
 const G_RADAR = { solid: [] };
 const G_DIM = { mats: [], crowd: null };
 const G_DOORS = []; // CPUの道案内用:[x, z, 向き] 向き 'z' = 南北に通り抜ける
@@ -22,6 +27,8 @@ beginStage('gym', GX);
   const IN = 'gIn', OUT = 'gOut', GLOW = 'gGlow', GL = 'gGlass';
   const bx = (key, x0, x1, y0, y1, z0, z1, col) => box(key, x1 - x0, y1 - y0, z1 - z0, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, col);
   const R = (x0, x1, z0, z1) => ({ x0, x1, z0, z1 });
+  const wHx = (r, len, x, y, z, col, seg = 10) => { const g = new THREE.CylinderGeometry(r, r, len, seg); g.rotateZ(Math.PI / 2); g.translate(x, y, z); bag(OUT, colorize(g, col)); };
+  const wHz = (r, len, x, y, z, col, seg = 10) => { const g = new THREE.CylinderGeometry(r, r, len, seg); g.rotateX(Math.PI / 2); g.translate(x, y, z); bag(OUT, colorize(g, col)); };
   const solid = (r, y0, y1, col, tag = 'bldg', key = IN, radar = true) => { V(r.x0, r.x1, r.z0, r.z1, y1, y0, tag); bx(key, r.x0, r.x1, y0, y1, r.z0, r.z1, col); if (radar && y1 - y0 > 0.8) G_RADAR.solid.push(gAbs(r)); };
   const repT = (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
   const WALL = 0x2a2834, PUR = 0x7a3fd8, PUR2 = 0x5a2ab8, NEONP = 0xb36bff, NEONW = 0xf4f0ff;
@@ -62,9 +69,10 @@ beginStage('gym', GX);
   const sign = (k, x, y, z, nx, nz, w) => quad('gSign', x, y, z, nx, nz, w, w / 8, signUV(k));
 
   // ---------------- 地面・駐車場・まわり ----------------
-  floorQuad('gAsph', -200, -150, 300, 260, -0.01, null, 0x26262c);
-  floorQuad('gLot', -10, 64.6, 104, 104, 0.02, [0, 0, 1, 1], 0x34343c); floorQuad('gLot', 90.6, -6, 104, 64.6, 0.02, [0, 0, 1, 1], 0x34343c); floorQuad('gLot', -10, -6, 0, 64.6, 0.02, [0, 0, 1, 1], 0x2e2e34);
-  floorQuad('gWalk', -2, 64.6, 92, 68, 0.03, [0, 0, 24, 1]);
+  const MH = R(34.8, 37.4, 80, 85.5), LH = R(34.8, 37.4, 44, 50);
+  for (const q of subRects(R(-200, 300, -150, 260), [MH])) floorQuad('gAsph', q.x0, q.z0, q.x1, q.z1, -0.01, null, 0x26262c);
+  for (const q of subRects(R(-10, 104, 64.6, 104), [MH])) floorQuad('gLot', q.x0, q.z0, q.x1, q.z1, 0.02, [0, 0, 1, 1], 0x34343c); floorQuad('gLot', 90.6, -6, 104, 64.6, 0.02, [0, 0, 1, 1], 0x34343c); floorQuad('gLot', -10, -6, 0, 64.6, 0.02, [0, 0, 1, 1], 0x2e2e34);
+  floorQuad('gWalk', -2, 64.6, 92, 70.5, 0.03, [0, 0, 24, 1.6]);
   for (let x = -6; x < 100; x += 4.5) floorQuad('gLine', x, 72, x + 0.15, 80, 0.04, null, 0xe8e8e8);
   for (let x = -6; x < 100; x += 4.5) floorQuad('gLine', x, 90, x + 0.15, 98, 0.04, null, 0xe8e8e8);
   for (let z = 4; z < 60; z += 4.5) floorQuad('gLine', 98, z, 104, z + 0.15, 0.04, null, 0xe8e8e8);
@@ -112,7 +120,7 @@ beginStage('gym', GX);
     sento: R(0, 22, 8, 40), tanning: R(0, 22, 40, 52), shower: R(12, 22, 52, 64), toilet: R(0, 12, 52, 64), store: R(78, 90, 0, 12),
   };
   floorQuad('gRub', 38, 0, 90, 64, 0.02, [38 / 4, 0, 90 / 4, 16]);
-  for (const k of ['lobby', 'office', 'locker', 'powder']) { const r = ROOMS[k]; floorQuad('gDtile', r.x0, r.z0, r.x1, r.z1, 0.035, [r.x0 / 3, r.z0 / 3, r.x1 / 3, r.z1 / 3]); }
+  for (const k of ['lobby', 'office', 'locker', 'powder']) for (const r of subRects(ROOMS[k], [LH])) floorQuad('gDtile', r.x0, r.z0, r.x1, r.z1, 0.035, [r.x0 / 3, r.z0 / 3, r.x1 / 3, r.z1 / 3]);
   for (const k of ['sento', 'tanning', 'shower', 'toilet']) { const r = ROOMS[k]; floorQuad('gTile', r.x0, r.z0, r.x1, r.z1, 0.035, [r.x0 / 3, r.z0 / 3, r.x1 / 3, r.z1 / 3]); }
   for (const k of ['sauna', 'hidden']) { const r = ROOMS[k]; floorQuad('gWood', r.x0, r.z0, r.x1, r.z1, 0.035, [r.x0 / 3, r.z0 / 3, r.x1 / 3, r.z1 / 3]); }
   floorQuad('gDtile', ROOMS.store.x0, ROOMS.store.z0, ROOMS.store.x1, ROOMS.store.z1, 0.035, [0, 0, 4, 4]);
@@ -145,9 +153,27 @@ beginStage('gym', GX);
   wall(R(0, 22, 64, 64.6)); wall(R(22, 40.5, 64, 64.6)); wall(R(47.5, 52, 64, 64.6));
   for (const x of [38, 40.5, 47.5]) void x;
   { V(52, 90, 64, 64.6, GH, 0, 'glass'); G_RADAR.solid.push(gAbs(R(52, 90, 64, 64.6))); bx(GL, 52, 90, 0.4, 4.9, 64.2, 64.4, 0xcfd8ff); bx(OUT, 52, 90, 0, 0.4, 64, 64.6, 0x1a1920); bx(OUT, 52, 90, 4.9, GH, 64, 64.6, 0x1a1920); for (let x = 52; x <= 90.01; x += 4.75) bx(OUT, x - 0.12, x + 0.12, 0, 4.9, 64, 64.6, 0x1a1920); bx(GLOW, 52, 90, 0.38, 0.45, 64.6, 64.65, 0x5a4aff); }
-  // 入口(青く光る枠のドア)
-  bx(GLOW, 40.4, 40.8, 0, 4.9, 64.1, 64.7, 0xbfe4ff); bx(GLOW, 47.2, 47.6, 0, 4.9, 64.1, 64.7, 0xbfe4ff); bx(GLOW, 40.4, 47.6, 4.6, 4.9, 64.1, 64.7, 0xbfe4ff);
-  bx(IN, 40.8, 47.2, 4.9, GH, 64, 64.6, 0x1a1920); V(40.5, 47.5, 64, 64.6, GH, 4.9, 'bldg');
+  // 入口:ガラス張りの風除室つきの二重ドア(外のドアは白く光る太い枠、中のドアは黒い枠のガラス)
+  bx(IN, 40.5, 47.5, 4.9, GH, 64, 64.6, 0x1a1920); V(40.5, 47.5, 64, 64.6, GH, 4.9, 'bldg');
+  for (const [a, b] of [[40.5, 42.2], [45.8, 47.5]]) { V(a, b, 64.1, 64.5, 4.9, 0, 'glass'); bx(GL, a, b, 0.1, 4.8, 64.25, 64.35, 0xcfd8ff); G_RADAR.solid.push(gAbs(R(a, b, 64.1, 64.5))); }
+  for (const x of [40.5, 42.2, 45.8, 47.5]) bx(OUT, x - 0.07, x + 0.07, 0, 4.9, 64.15, 64.45, 0x121116);
+  bx(OUT, 40.5, 47.5, 4.75, 4.9, 64.15, 64.45, 0x121116); bx(OUT, 40.5, 47.5, 0, 0.1, 64.15, 64.45, 0x121116);
+  { const VX0 = 39.4, VX1 = 48.6, VZ = 69, VH = 4.6;
+    for (const [a, b] of [[VX0, VX0 + 0.2], [VX1 - 0.2, VX1]]) { V(a, b, 64.6, VZ, VH, 0, 'glass'); bx(GL, a + 0.05, b - 0.05, 0.1, VH, 64.6, VZ, 0xcfd8ff); G_RADAR.solid.push(gAbs(R(a, b, 64.6, VZ))); for (let z = 64.7; z <= VZ + 0.01; z += 2.15) bx(OUT, a, b, 0, VH, z - 0.07, z + 0.07, 0x121116); }
+    for (const [a, b] of [[VX0, 42.3], [45.7, VX1]]) { V(a, b, VZ - 0.2, VZ, VH, 0, 'glass'); bx(GL, a, b, 0.1, VH, VZ - 0.15, VZ - 0.05, 0xcfd8ff); G_RADAR.solid.push(gAbs(R(a, b, VZ - 0.2, VZ))); bx(OUT, a, b, 0, 0.12, VZ - 0.2, VZ, 0x121116); }
+    for (const x of [VX0 + 1.45, 41.0]) bx(OUT, x - 0.06, x + 0.06, 0, VH, VZ - 0.2, VZ, 0x121116); for (const x of [47.0, VX1 - 1.45]) bx(OUT, x - 0.06, x + 0.06, 0, VH, VZ - 0.2, VZ, 0x121116);
+    V(42.3, 45.7, VZ - 0.2, VZ, VH, 3.7, 'bldg'); bx(GL, 42.6, 45.4, 3.7, VH, VZ - 0.15, VZ - 0.05, 0xcfd8ff);
+    // 外のドアの光る枠(写真のように白〜水色に光る太い枠)
+    bx(GLOW, 42.3, 42.62, 0, 3.72, VZ - 0.28, VZ + 0.08, 0xe8f6ff); bx(GLOW, 45.38, 45.7, 0, 3.72, VZ - 0.28, VZ + 0.08, 0xe8f6ff); bx(GLOW, 42.3, 45.7, 3.4, 3.72, VZ - 0.28, VZ + 0.08, 0xe8f6ff);
+    for (const [x0, x1, y0, y1] of [[42.18, 42.3, 0, 3.84], [45.7, 45.82, 0, 3.84], [42.18, 45.82, 3.72, 3.84]]) bx(GLOW, x0, x1, y0, y1, VZ - 0.3, VZ + 0.1, 0x7a9aff);
+    // 開いた自動ドアのガラス(両わきに引いてある)
+    for (const [a, b] of [[42.62, 43.4], [44.6, 45.38]]) bx(GL, a, b, 0.05, 3.4, VZ - 0.32, VZ - 0.26, 0xbfe4ff);
+    for (const [a, b] of [[42.2, 42.9], [45.1, 45.8]]) bx(GL, a, b, 0.05, 4.7, 64.48, 64.54, 0xbfe4ff);
+    bx(OUT, VX0, VX1, VH, VH + 0.3, 64.6, VZ, 0x1a1920); bx(GLOW, VX0, VX1, VH - 0.05, VH, VZ - 0.1, VZ, 0x5a4aff); bx(GLOW, VX0, VX1, 0.38, 0.45, VZ, VZ + 0.05, 0x5a4aff);
+    for (const z of [65.8, 67.8]) bx(GLOW, 43.2, 44.8, VH - 0.06, VH - 0.02, z - 0.2, z + 0.2, 0xffffff);
+    floorQuad('gStripe', VX0 + 0.2, 64.6, VX1 - 0.2, VZ - 0.2, 0.05, null, 0x26242e); floorQuad('gStripe', 42.4, 65.6, 45.6, 68.2, 0.055, null, 0x3a2a5a);
+    bx(OUT, 46.4, 47.6, 0, 1.3, 66.2, 66.3, 0x1a1820); quad('gProt', 47.0, 0.85, 66.32, 0, 1, 1.0, 0.8, null);
+    G_DOORS.push([44, VZ - 0.1, 'z']); }
   G_DOORS.push([44, 64.3, 'z']);
   // 事務所(受付カウンターとプロテインバー)
   { const r = ROOMS.office;
@@ -173,6 +199,40 @@ beginStage('gym', GX);
     for (const [x, z0, z1] of [[29.8, 44, 51], [29.8, 55, 61]]) solid(R(x - 0.45, x + 0.45, z0, z1), 0, 0.5, 0x8a6a4a, 'bench', OUT);
     for (const z of [42, 63]) { quad('gMirror', 36, 1.8, z === 42 ? 40.42 : 63.98, 0, z === 42 ? 1 : -1, 2.4, 2.6, null); }
     artx(41, 56, r.x1 - 0.42, -1, 3.0, 6.8); }
+  // 秘密の地下通路(ロッカーの奥 → 地下 → 駐車場の点検口)
+  {
+    // ロッカーの奥:階段のまわりはロッカーの箱に見せる。北側の一番右の扉だけ開いていて中に入れる
+    const LK = 0x3a2a5a;
+    solid(R(34.5, 34.8, 44, 50.3), 0, 2.4, LK, 'locker'); solid(R(34.5, 37.6, 50, 50.3), 0, 2.4, LK, 'locker'); solid(R(34.8, 35.9, 44, 44.3), 0, 2.4, LK, 'locker');
+    V(34.5, 37.6, 44, 50.3, 2.4, 2.0, 'bldg'); bx(IN, 34.5, 37.6, 2.0, 2.4, 44, 50.3, LK); bx(GLOW, 34.48, 37.6, 2.4, 2.48, 43.98, 50.3, NEONP);
+    for (let z = 44.5; z < 50; z += 1) quad('gLock', 34.48, 1.2, z, -1, 0, 0.95, 2.3, null);
+    quad('gLock', 35.35, 1.2, 43.98, 0, 1, 1.0, 2.3, null); quad('gLock', 36.6, 2.2, 43.98, 0, 1, 1.5, 0.35, [0, 0.82, 1, 1]);
+    { const g = new THREE.BoxGeometry(0.04, 1.95, 1.0); g.translate(0, 0, 0.5); g.rotateY(-0.9); g.translate(37.4, 0.98, 43.95); bag(OUT, colorize(g, LK)); }
+    bx(GLOW, 35.95, 37.35, 1.96, 2.0, 43.96, 44.02, 0x2a1a3a);
+    // 地下:床・壁・天井・パイプ・ライト
+    const T = G_TUN, TW = 0x5a5650, yc = -0.3;
+    V(T.x0, T.x1, T.z0, T.z1, 0, yc, 'ceil');
+    floorQuad('gDtile', T.x0, T.z0, T.x1, T.z1, GUG + 0.02, [0, 0, 1, 10]);
+    for (const x of [T.x0 - 0.2, T.x1]) bx(IN, x, x + 0.2, GUG, 0, 44, 85.5, TW);
+    bx(IN, T.x0, T.x1, yc, -0.02, T.z0, T.z1, 0x2a2824);
+    for (const [y, c] of [[-0.8, 0x8a8a92], [-1.1, 0x6a3a2a], [-3.4, 0x3a6a8a]]) wHz(0.09, 36, T.x0 + 0.15, y, 65, c, 8);
+    wHz(0.06, 36, T.x1 - 0.12, -0.7, 65, 0x9a9aa2, 8);
+    for (let z = 52; z < 80; z += 5) { bx(GLOW, 35.6, 36.6, yc - 0.08, yc - 0.02, z - 0.1, z + 0.1, 0xffd890); bx(GLOW, T.x1 - 0.03, T.x1 - 0.01, GUG + 0.3, GUG + 0.5, z + 2, z + 2.8, 0x3ad06a); }
+    floorQuad('gStripe', 36.0, 50.5, 36.2, 79.5, GUG + 0.04, null, 0xe8c83a);
+    // 階段(段だけ見せる)
+    for (const S of G_UG_ST) {
+      const z0 = Math.min(S.zb, S.zt), z1 = Math.max(S.zb, S.zt), d = Math.sign(S.zt - S.zb), L = z1 - z0, n = Math.round(L / 0.5);
+      V(S.x0, S.x1, z0, z1, (x, z) => S.y0 + (S.y1 - S.y0) * Math.max(0, Math.min(1, (z - S.zb) / (S.zt - S.zb))), S.y0, 'stair');
+      for (let k = 0; k < n; k++) { const za = S.zb + d * k * L / n, zb2 = za + d * L / n, hh = S.y0 + (S.y1 - S.y0) * (k + 1) / n; bx(IN, S.x0, S.x1, Math.max(S.y0, hh - 0.6), hh, Math.min(za, zb2), Math.max(za, zb2) + 0.01, k % 2 ? 0x6a6660 : 0x7a766e); }
+    }
+    // 駐車場の点検口:開いたふた、黄色と黒の柵、コーン
+    for (const r of [R(34.6, 34.8, 80, 85.5), R(37.4, 37.6, 80, 85.5), R(34.6, 37.6, 79.8, 80)]) { V(r.x0, r.x1, r.z0, r.z1, 1.0, 0, 'rail'); bx(OUT, r.x0, r.x1, 0, 0.9, r.z0, r.z1, 0x2a2a30); bx(OUT, r.x0 - 0.02, r.x1 + 0.02, 0.85, 1.0, r.z0 - 0.02, r.z1 + 0.02, 0xe8c83a); }
+    for (let z = 80.4; z < 85.5; z += 0.8) for (const x of [34.6, 37.4]) bx(OUT, x, x + 0.2, 0.45, 0.6, z, z + 0.4, 0x1a1a1e);
+    { const g = new THREE.CylinderGeometry(0.9, 0.9, 0.08, 18); g.rotateZ(1.2); g.translate(38.6, 0.75, 84); bag(OUT, colorize(g, 0x4a4a50)); }
+    for (const [x, z] of [[34.0, 86.2], [38.2, 86.2], [38.2, 79.4], [34.0, 79.4]]) { cyl(OUT, 0.02, 0.22, 0.75, x, 0.4, z, 0xff6a2a, 10); cyl(OUT, 0.13, 0.17, 0.12, x, 0.45, z, 0xf4f4f4, 10); bx(OUT, x - 0.25, x + 0.25, 0, 0.05, z - 0.25, z + 0.25, 0x1a1a1e); }
+    bx(GLOW, 35.2, 37.0, GUG + 2.6, GUG + 3.0, 79.98, 80.02, 0x3ad06a);
+    G_RADAR.solid.push(gAbs(R(34.5, 37.6, 44, 50.3)));
+  }
   // パウダールーム(鏡のカウンター)
   { const r = ROOMS.powder;
     wall(R(r.x1 - 0.4, r.x1, r.z0, r.z1)); doorGap(R(r.x0, r.x0 + 0.4, r.z0, r.z1), 'z', 30, 35);
@@ -246,9 +306,8 @@ beginStage('gym', GX);
   const MACH = (r, h, tag = 'machine') => { V(r.x0, r.x1, r.z0, r.z1, h, 0, tag); G_RADAR.solid.push(gAbs(r)); };
   const FR = 0x2c2b33, FR2 = 0x3e3c48, CHR = 0xc4c8d2, PAD = 0x19171f, PADP = 0x5a2ab8, PLT = 0x4a4a54, RUBB = 0x151518, IRON = 0x232328;
   // 部品を置く(f=1 なら +z が使う人の側、f=-1 なら180度まわす)
-  const put = (g, col, x, y, z, f = 1, lx = 0, lz = 0, key = OUT) => { if (f < 0) g.rotateY(Math.PI); g.translate(x + f * lx, y, z + f * lz); bag(key, colorize(g, col)); };
-  const wHx = (r, len, x, y, z, col, seg = 10) => { const g = new THREE.CylinderGeometry(r, r, len, seg); g.rotateZ(Math.PI / 2); g.translate(x, y, z); bag(OUT, colorize(g, col)); };
-  const wHz = (r, len, x, y, z, col, seg = 10) => { const g = new THREE.CylinderGeometry(r, r, len, seg); g.rotateX(Math.PI / 2); g.translate(x, y, z); bag(OUT, colorize(g, col)); };
+  let MS = 1; // 大きさの倍率(マシンは1.5倍)
+  const put = (g, col, x, y, z, f = 1, lx = 0, lz = 0, key = OUT) => { if (MS !== 1) g.scale(MS, MS, MS); if (f < 0) g.rotateY(Math.PI); g.translate(x + f * lx * MS, y * MS, z + f * lz * MS); bag(key, colorize(g, col)); };
   const loc = (x, z, f = 1) => {
     const L = {
       b: (lx0, lx1, y0, y1, lz0, lz1, col, key) => put(new THREE.BoxGeometry(lx1 - lx0, y1 - y0, lz1 - lz0), col, x, (y0 + y1) / 2, z, f, (lx0 + lx1) / 2, (lz0 + lz1) / 2, key),
@@ -274,7 +333,7 @@ beginStage('gym', GX);
     for (let y = 0.14; y < 1.1; y += 0.072) L.b(-0.22, 0.22, y, y + 0.064, -1.02, -0.78, PLT);
     L.b(-0.22, 0.22, 1.1, 1.16, -1.02, -0.78, CHR); L.b(0.2, 0.3, 0.62, 0.66, -0.92, -0.88, 0xe83a3a); L.c(0.016, 0.95, 0, 1.6, -0.9, CHR, 6);
     L.b(-0.48, 0.48, 2.0, 2.22, -1.2, -0.6, FR); L.hx(0.07, 0.06, 0, 1.95, -0.6, CHR, 12);
-    quad('gMlab', x + f * 0, 2.11, z + f * -0.595, 0, f, 0.84, 0.16, mlabUV(k));
+    quad('gMlab', x, 2.11 * MS, z - f * 0.595 * MS, 0, f, 0.84 * MS, 0.16 * MS, mlabUV(k));
   };
   const MBUILD = [
     (L, P) => { // チェストプレス
@@ -343,10 +402,10 @@ beginStage('gym', GX);
     },
   ];
   const machine = (x, z, face, type, k) => {
-    MACH(R(x - 0.85, x + 0.85, z - 1.2, z + 1.2), 2.2);
-    const L = loc(x, z, face), P = k % 3 === 2 ? PAD : PADP;
+    const M = 1.5; MACH(R(x - 0.85 * M, x + 0.85 * M, z - 1.2 * M, z + 1.2 * M), 2.25 * M);
+    MS = M; const L = loc(x, z, face), P = k % 3 === 2 ? PAD : PADP;
     stack(x, z, face, L, type); MBUILD[type](L, P);
-    L.b(-0.62, 0.62, 0, 0.012, -1.2, 1.12, 0x24222c);
+    L.b(-0.62, 0.62, 0, 0.012, -1.2, 1.12, 0x24222c); MS = 1;
   };
   // ランニングマシン(窓の方を向く)
   const treadmill = (x, z) => {
@@ -373,22 +432,25 @@ beginStage('gym', GX);
   };
   for (let x = 54.5; x < 89; x += 2.25) treadmill(x, 60.6);
   { let k = 0; for (let x = 54.5; x < 89; x += 2.0) (k++ % 3 === 2 ? elliptical : bike)(x, 55.4); }
-  // マシンエリア:列ごとに部位をまとめて、全部ちがうマシンを並べる
-  const ROWT = [[0, 6, 1, 9], [2, 3, 11, 7], [10, 4, 5, 8], [0, 2, 10, 7, 4, 3, 1, 5, 6, 8, 11, 9]];
+  // マシンエリア:人より大きいマシン(1.5倍)を3列。列ごとに部位をまとめる
+  const ROWT = [[0, 6, 1, 9, 2, 3, 11, 7, 0], [10, 4, 5, 8, 10, 4, 5, 8, 10], [2, 3, 11, 7, 0, 6, 1, 9, 4]];
   let mk = 0;
-  [[22, 1], [28.4, -1], [34.8, 1], [41.2, -1]].forEach(([z, face], row) => { let j = 0; for (let x = 41; x < 88; x += 3.0) { if (x > 61 && x < 66) continue; machine(x, z, face, ROWT[row][j++ % ROWT[row].length], mk++); } });
-  // ケーブルクロスオーバー(左右のタワーに重り、上に懸垂バー)
-  for (const z of [25.2, 38]) {
-    MACH(R(86.4, 89.6, z - 1.2, z + 1.2), 2.6);
+  [[22.4, 1], [30.2, -1], [36.6, 1]].forEach(([z, face], row) => { let j = 0; for (const x of [41.6, 45.8, 50, 54.2, 58.4, 67.6, 71.8, 76, 80.2]) machine(x, z, face, ROWT[row][j++], mk++); });
+  // ケーブルクロスオーバー2台(人より大きい。左右のタワーに重り、上に懸垂バー)
+  for (const z of [24.6, 35.4]) {
+    const H = 3.4, W = 2.6; MACH(R(85.4, 89.8, z - W, z + W), H);
     for (const s of [-1, 1]) {
-      const zc = z + s * 0.9; bx(OUT, 87.4, 89.6, 0, 2.6, zc - 0.3, zc + 0.3, FR2); bx(OUT, 87.36, 89.6, 0.1, 2.5, zc - 0.2, zc + 0.2, 0x1a1a20);
-      for (let y = 0.2; y < 1.2; y += 0.072) bx(OUT, 87.5, 87.9, y, y + 0.064, zc - 0.16, zc + 0.16, PLT);
-      bx(GLOW, 87.38, 87.42, 0.3, 2.3, zc - s * 0.28 - 0.015, zc - s * 0.28 + 0.015, NEONP);
-      const rz = zc - s * 0.34; cyl(OUT, 0.02, 0.02, 2.3, 87.2, 1.25, rz, CHR, 6); bx(OUT, 87.1, 87.3, 1.6, 1.78, rz - 0.06, rz + 0.06, FR); wHx(0.05, 0.05, 87.08, 1.62, rz, CHR, 12);
-      bx(OUT, 86.9, 87.0, 1.2, 1.6, rz - 0.004, rz + 0.004, CHR); wHz(0.022, 0.18, 86.95, 1.18, rz, RUBB, 8);
+      const zc = z + s * (W - 0.45); bx(OUT, 86.6, 89.8, 0, H, zc - 0.45, zc + 0.45, FR2); bx(OUT, 86.55, 89.8, 0.15, H - 0.15, zc - 0.32, zc + 0.32, 0x15141a);
+      for (let y = 0.3; y < 1.7; y += 0.09) bx(OUT, 86.7, 87.3, y, y + 0.08, zc - 0.24, zc + 0.24, PLT); bx(OUT, 86.7, 87.3, 1.7, 1.78, zc - 0.24, zc + 0.24, CHR);
+      for (const d of [-0.12, 0.12]) cyl(OUT, 0.015, 0.015, H - 0.4, 87.0, H / 2, zc + d, CHR, 6);
+      bx(GLOW, 86.56, 86.6, 0.4, H - 0.3, zc - s * 0.42 - 0.02, zc - s * 0.42 + 0.02, NEONP); bx(GLOW, 86.56, 86.6, 0.4, H - 0.3, zc + s * 0.42 - 0.02, zc + s * 0.42 + 0.02, NEONP);
+      const rz = zc - s * 0.6; cyl(OUT, 0.03, 0.03, H - 0.3, 86.3, H / 2, rz, CHR, 8); bx(OUT, 86.15, 86.45, 1.9, 2.2, rz - 0.09, rz + 0.09, FR); wHx(0.08, 0.07, 86.1, 1.95, rz, CHR, 14);
+      bx(OUT, 85.8, 85.96, 1.3, 1.92, rz - 0.006, rz + 0.006, CHR); wHz(0.03, 0.26, 85.88, 1.26, rz, RUBB, 8);
+      bx(OUT, 85.6, 86.6, 0, 0.08, rz - 0.5, rz + 0.5, FR);
     }
-    bx(OUT, 87.4, 87.6, 2.48, 2.6, z - 1.2, z + 1.2, FR); wHz(0.025, 1.4, 87.0, 2.45, z, CHR, 8); for (const s of [-1, 1]) bx(OUT, 86.98, 87.4, 2.43, 2.47, z + s * 0.6 - 0.02, z + s * 0.6 + 0.02, FR);
-    bx(GLOW, 87.4, 89.5, 2.6, 2.64, z - 0.2, z + 0.2, NEONP); quad('gMlab', 87.34, 2.3, z, -1, 0, 0.9, 0.18, mlabUV(12));
+    bx(OUT, 86.0, 86.3, H - 0.18, H, z - W, z + W, FR); bx(OUT, 86.3, 89.8, H - 0.18, H, z - 0.1, z + 0.1, FR);
+    wHz(0.03, 2.4, 85.7, H - 0.35, z, CHR, 8); for (const s of [-1, 1]) { bx(OUT, 85.66, 86.0, H - 0.37, H - 0.33, z + s * 1.0 - 0.03, z + s * 1.0 + 0.03, FR); wHz(0.034, 0.3, 85.7, H - 0.35, z + s * 1.05, RUBB, 8); }
+    bx(GLOW, 86.0, 89.8, H, H + 0.05, z - 0.25, z + 0.25, NEONP); quad('gMlab', 85.98, H - 0.65, z, -1, 0, 1.4, 0.27, mlabUV(12));
   }
   // ストレッチエリア(マット・バランスボール・フォームローラー)
   floorQuad('gStripe', 66, 44.2, 86, 47.2, 0.04, null, 0x3a2a5a); for (let k = 0; k < 6; k++) wHx(0.075, 0.9, 68 + k * 3.2, 0.08, 45.7, 0x7a3fd8, 10);
@@ -415,7 +477,7 @@ beginStage('gym', GX);
   dbRack(40, 50, 1.2, 1); dbRack(51, 61, 1.2, 1); dbRack(40, 50, 13.2, -1); dbRack(51, 61, 13.2, -1);
   // アジャスタブルベンチ(フラットと角度つき)。脚・レール・後ろのタイヤ
   const bench = (x, z, dir, inc) => {
-    MACH(R(x - 0.3, x + 0.3, z - 0.7, z + 0.7), 0.5, 'bench'); if (inc) V(x - 0.25, x + 0.25, dir > 0 ? z - 0.7 : z + 0.05, dir > 0 ? z - 0.05 : z + 0.7, 1.05, 0.5, 'bench');
+    const m = MS; MACH(R(x - 0.3 * m, x + 0.3 * m, z - 0.7 * m, z + 0.7 * m), 0.5 * m, 'bench'); if (inc) V(x - 0.25 * m, x + 0.25 * m, dir > 0 ? z - 0.7 * m : z + 0.05 * m, dir > 0 ? z - 0.05 * m : z + 0.7 * m, 1.05 * m, 0.5 * m, 'bench');
     const L = loc(x, z, dir);
     L.b(-0.04, 0.04, 0.12, 0.2, -0.62, 0.6, FR); L.b(-0.28, 0.28, 0, 0.06, 0.55, 0.65, FR); L.b(-0.28, 0.28, 0, 0.06, -0.66, -0.56, FR);
     for (const s of [-1, 1]) { L.b(s * 0.27 - 0.03, s * 0.27 + 0.03, 0, 0.05, 0.53, 0.67, RUBB); L.hx(0.055, 0.04, s * 0.22, 0.06, -0.7, RUBB, 12); }
@@ -424,7 +486,7 @@ beginStage('gym', GX);
     if (!inc) { L.b(-0.15, 0.15, 0.38, 0.47, -0.62, 0.11, PAD); L.b(-0.155, 0.155, 0.37, 0.39, -0.62, 0.11, PADP); L.b(-0.04, 0.04, 0.2, 0.38, -0.3, -0.22, FR2); }
     else { const a = 0.6, c = Math.cos(a), sn = Math.sin(a); L.t(0.3, 0.09, 0.78, 0, 0.44 + 0.39 * sn, 0.11 - 0.39 * c, PAD, a); L.bar(0, 0.2, -0.4, 0.4 + 0.3 * sn, 0.11 - 0.55 * c, FR2, 0.05); for (let k = 0; k < 4; k++) L.b(-0.06, 0.06, 0.2, 0.24, -0.45 + k * 0.09, -0.41 + k * 0.09, CHR); }
   };
-  { let k = 0; for (let x = 42; x < 61; x += 3.6) { bench(x, 5.6, 1, k % 2 === 0); bench(x, 9.4, -1, k % 3 === 1); if (k % 2) { dumbbell(x + 0.55, 0.11, 5.4, 0.35, 'x'); dumbbell(x + 0.55, 0.11, 5.9, 0.35, 'x'); } k++; } }
+  MS = 1.5; for (const [x, z, d, inc] of [[45, 4.9, 1, true], [55.5, 4.9, 1, false], [45, 9.9, -1, false], [55.5, 9.9, -1, true]]) { bench(x, z, d, inc); dumbbell(x + 1.1, 0.13, z - 0.25, 0.4, 'x'); dumbbell(x + 1.1, 0.13, z + 0.35, 0.4, 'x'); } MS = 1;
   // パワーラック(穴あきの柱、Jフック、セーフティ、懸垂バー、プレートを掛ける所、バンパープレートのバーベル)
   const BUMP = [[0.225, 0.065, 0xc83a3a], [0.225, 0.055, 0x2a5ab8], [0.225, 0.045, 0xe8c83a], [0.225, 0.04, 0x3a9a5a]];
   const barbell = (x, y, z, plates) => {
@@ -440,7 +502,7 @@ beginStage('gym', GX);
     for (const dx of [-PX, PX]) { const sx = Math.sign(dx); wHx(0.225, 0.06, x + dx + sx * 0.12, 0.45, z - PZ, 0x1e1e24, 18); wHx(0.17, 0.045, x + dx + sx * 0.18, 0.45, z - PZ, 0x2a5ab8, 16); wHx(0.17, 0.045, x + dx + sx * 0.12, 0.95, z - PZ, 0x3a9a5a, 16); }
     bx(GLOW, x - PX, x + PX, 2.33, 2.36, z - PZ - 0.02, z - PZ + 0.02, NEONP);
     floorQuad('gWood', x - 1.6, z - 1.4, x + 1.6, z + 1.6, 0.04, [0, 0, 2, 2]);
-    if (kind === 0) { barbell(x, 1.0, z + PZ + 0.08, [BUMP[1]]); bench(x, z + 0.25, -1, false); }
+    if (kind === 0) barbell(x, 1.0, z + PZ + 0.08, [BUMP[1]]);
     else if (kind === 1) barbell(x, 1.42, z + PZ + 0.08, [BUMP[0], BUMP[2]]);
     else { barbell(x, 0.225, z + 1.1, [BUMP[0], BUMP[1], BUMP[3]]); bx(OUT, x - 1.3, x + 1.3, 0.04, 0.06, z + 0.75, z + 1.45, 0x2a2a30); }
   };
@@ -464,7 +526,7 @@ beginStage('gym', GX);
   bx(GLOW, 40, 76, GH - 0.06, GH - 0.03, 0.4, 0.6, PUR);
   // 混雑タイムの利用者(イベントの時だけ現れて通路をふさぐ)
   {
-    const pos = [[44, 25.2], [50, 25.2], [56, 31.6], [70, 31.6], [76, 38], [82, 38], [63.5, 26], [63.5, 40], [56, 49], [60, 51.5], [72, 51.5], [84, 51.5], [46, 7.5], [53, 7.5], [62, 10], [72, 10], [80, 15.5], [30, 53], [44, 58], [24, 58]];
+    const pos = [[44, 25.2], [50, 25.2], [56, 31.6], [70, 31.6], [76, 40], [82, 39.6], [63.5, 26], [63.5, 40], [56, 49], [60, 51.5], [72, 51.5], [84, 51.5], [46, 7.5], [53, 7.5], [62, 10], [72, 10], [80, 15.5], [30, 53], [44, 58], [24, 58]];
     const geos = [];
     pos.forEach(([x, z], k) => {
       V(x - 0.4, x + 0.4, z - 0.4, z + 0.4, () => (G_CROWD_ON ? 1.9 : 0), 0, 'npc');
@@ -557,6 +619,10 @@ let gReach = () => true;
   }
   // サウナの奥(段の上を通る)と隠し部屋
   { const a = addNode(27.4 + GX, 14.2, 0.9), b = addNode(27.4 + GX, 16.3, 0.45), c = addNode(27.4 + GX, 18.5, 0), d = addNode(27.4 + GX, 11.4, 0); link(a, b); link(b, c); link(a, d); for (const m of near(c)) link(c, m); for (const m of near(d)) link(d, m); all.push(c, d); }
+  // 秘密の地下通路(ロッカーの奥 → 駐車場の点検口)
+  { const ch = [[36.6, 42.6, 0], [36.6, 45.2, -0.8], [36.1, 48.2, -2.8], [36.1, 51.5, GUG], [36.1, 58, GUG], [36.1, 65, GUG], [36.1, 72, GUG], [36.1, 78.8, GUG], [36.1, 82.6, -1.75], [36.1, 87, 0]].map(([x, z, y]) => addNode(x + GX, z, y));
+    for (let k = 1; k < ch.length; k++) link(ch[k - 1], ch[k]);
+    for (const e of [ch[0], ch[ch.length - 1]]) { for (const m of near(e)) link(e, m); all.push(e); } }
   // メインにつながらない点は消す
   const start = all.find((n) => Math.abs(n.x - GX - 44) < 3 && Math.abs(n.z - 70) < 3) || all[0];
   const seen = new Set([start]), q = [start]; while (q.length) for (const v of q.pop().n) if (!seen.has(v)) { seen.add(v); q.push(v); }

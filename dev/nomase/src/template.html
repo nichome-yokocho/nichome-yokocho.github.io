@@ -93,6 +93,7 @@ h1{margin:4px 0 2px;font-size:38px;line-height:1.1;font-weight:900;color:#ffd24d
 .btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5);box-shadow:none;font-size:15px;padding:10px}
 .seg{display:flex;gap:6px;margin:6px 0 12px}
 .seg button{flex:1;padding:10px 0;border-radius:12px;border:2px solid rgba(255,255,255,.4);background:transparent;color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.stageseg{flex-wrap:wrap}.stageseg button{flex:1 1 30%;font-size:13px;padding:8px 0}
 .seg button.on{background:#7ff6ff;color:#2a1450;border-color:#7ff6ff}
 .howto{text-align:left;font-size:12.5px;line-height:1.7;background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;margin-top:10px}
 .howto b{color:#ffd24d}
@@ -162,6 +163,14 @@ h1{margin:4px 0 2px;font-size:38px;line-height:1.1;font-weight:900;color:#ffd24d
     <div class="logo">SHINJUKU 2-CHOME</div>
     <h1><span style="display:block;font-size:.5em">呑ませろ！</span>二丁目アルコール<br>大乱闘</h1>
     <div class="sub">お酒を投げ合い、最後まで立っていた人の勝ち!</div>
+    <div style="font-size:13px;font-weight:800;text-align:left">ステージ</div>
+    <div class="seg stageseg">
+      <button data-s="random" class="on">🎲 ランダム</button>
+      <button data-s="city">🌈 二丁目の街</button>
+      <button data-s="station">🚃 新宿駅</button>
+      <button data-s="kabuki">🎰 歌舞伎町タワー</button>
+      <button data-s="gym">🏋️ SOMETIME FITNESS</button>
+    </div>
     <div style="font-size:13px;font-weight:800;text-align:left">CPUの強さ</div>
     <div class="seg diffseg">
       <button data-d="easy">やさしい</button>
@@ -205,6 +214,14 @@ h1{margin:4px 0 2px;font-size:38px;line-height:1.1;font-weight:900;color:#ffd24d
       <div class="members" id="members"></div>
       <button class="btn ghost" id="editProf">名前・キャラを変える</button>
       <div id="hostOnly">
+        <div style="font-size:13px;font-weight:800;text-align:left">ステージ</div>
+        <div class="seg stageseg">
+          <button data-s="random" class="on">🎲 ランダム</button>
+          <button data-s="city">🌈 二丁目の街</button>
+          <button data-s="station">🚃 新宿駅</button>
+          <button data-s="kabuki">🎰 歌舞伎町タワー</button>
+          <button data-s="gym">🏋️ SOMETIME FITNESS</button>
+        </div>
         <div style="font-size:13px;font-weight:800;text-align:left">人は最大4人。空いた枠(10人まで)はCPU。CPUの強さ</div>
         <div class="seg diffseg">
           <button data-d="easy">やさしい</button>

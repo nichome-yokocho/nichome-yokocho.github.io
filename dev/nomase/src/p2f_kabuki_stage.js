@@ -20,8 +20,7 @@ const K_TERR = { x0: 64, x1: 72, z0: 42, z1: 78 }; // 4F の屋外テラス
 const K_DECK = { x0: 64, x1: 74, z0: 12, z1: 24 }; // 広場から外のエスカレーターで上がる2Fのデッキ
 const K_STAGEZ = { x0: 76, x1: 90, z0: 54, z1: 70 }; // 広場の屋外ステージ
 const K_PLZ = { x0: 65, x1: 112, z0: -6, z1: 86 };
-const K_GACHA = { x0: 2, z0: 1, cell: 3, C: 15, R: 9 };
-const K_CRANE = { x0: 17, z0: 30, cell: 4, C: 11, R: 11 };
+const K_GACHA = { x0: 2, z0: 1, cell: 3.2, C: 14, R: 8 };
 const K_RADAR = { floors: [...Array(KFL)].map(() => []), stairs: [...Array(KFL)].map(() => []), plaza: [] };
 const K_THN = [], K_FLIGHTS = [], K_HOLES = [...Array(KFL + 1)].map(() => []), K_ELEVS = [], K_ESC_MESHES = [], K_ANIM = [];
 const K_DIM = { mats: [], th: [], screens: [], crowd: null, spots: [] };
@@ -138,12 +137,23 @@ beginStage('kabuki', KX);
       g.fillStyle = '#888'; g.fillRect(x + 44, 100, 40, 12); g.fillStyle = '#333'; g.beginPath(); g.arc(x + 64, 106, 7, 0, Math.PI * 2); g.fill();
     });
   });
+  const PTITLE = ['二丁目の夜明け', '終電を逃して', '歌舞伎町ゾンビ', '恋するテキーラ', '新宿デッドヒート', 'ネオンの彼方へ', 'ハイボール大作戦', 'シャンパンタワー'];
+  const POSTER_T = canvasTex(1024, 192, (g) => {
+    PTITLE.forEach((t, k) => {
+      const x = k * 128, c1 = ['#ff4f7a', '#2a3a8a', '#1a1a1a', '#ff9a3a', '#c83a3a', '#7a3fff', '#2a8a6a', '#e8c83a'][k], c2 = ['#2a0a3a', '#ffb070', '#7aff6a', '#ff3a8a', '#1a1a2a', '#26e8ff', '#ffe66a', '#3a1a4a'][k];
+      const gr = g.createLinearGradient(x, 0, x, 192); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.fillRect(x, 0, 128, 192);
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(x + 64, 92, 34 + (k % 3) * 6, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(x + 64, 80, 14, 18, 0, 0, Math.PI * 2); g.fill(); g.fillRect(x + 46, 98, 36, 40);
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; fitText(g, t, x + 64, 158, 116, 18, FONT, '900'); g.font = `700 9px ${FONT}`; g.fillText('KABU CINEMAS', x + 64, 180); g.fillStyle = '#ffe66a'; g.font = `900 12px ${FONT}`; g.fillText('NOW SHOWING', x + 64, 16);
+    });
+  });
+  const posterUV = (k) => [(k % 8) / 8, 0, (k % 8 + 1) / 8, 1];
   const gachaUV = (k) => [k / 4, 0, (k + 1) / 4, 1];
   const NEONS = [['新宿カブ吉hall', '#ffd23a'], ['KABUKI CAFE', '#ff4fb8'], ['nanco TOKYO', '#ffffff'], ['BIG CRANE', '#26e8ff'], ['クレーンゲーム', '#ff4fd8'], ['ガチャ天国', '#ffd23a'], ['GAME ZONE', '#26e8ff'], ['HOTEL MOVE', '#ffe0a0'],
     ['Y PLACE', '#ffffff'], ['KABU CINEMAS', '#ffd23a'], ['THEATER 1', '#ffffff'], ['THEATER 2', '#ffffff'], ['THEATER 3', '#ffffff'], ['THEATER 4', '#ffffff'], ['THEATER 5', '#ffffff'], ['THEATER 6', '#ffffff'],
     ['焼肉', '#ff5a3a'], ['餃子', '#ffd23a'], ['ラーメン', '#ff4f7a'], ['たこ焼き', '#ffa23a'], ['もつ焼', '#ff5a3a'], ['中華', '#ff3a3a'], ['LIVE STAGE', '#ff4fd8'], ['歌舞伎町タワー', '#ffffff'],
     ['ELEVATOR', '#9ad8ff'], ['STAIRS 階段', '#7aff9a'], ['EXIT', '#7aff9a'], ['PRIZE', '#ffd23a'], ['POOL', '#26e8ff'], ['LOUNGE', '#ffe0a0'], ['1F', '#ffffff'], ['2F', '#ffffff'], ['3F', '#ffffff'], ['4F', '#ffffff'],
-    ['5F', '#ffffff'], ['6F', '#ffffff'], ['7F', '#ffffff'], ['飲み放題', '#ff4fb8'], ['カラオケ', '#26e8ff'], ['ネオン横丁', '#ff4fd8'], ['FIRST STAGE', '#ffd23a'], ['ホテル受付 RECEPTION', '#ffe0a0'], ['KABUKICHO TOWER', '#f4e8d8'], ['展望フロア OBSERVATION', '#ffe0a0'], ['ポップコーン', '#ffd23a']];
+    ['5F', '#ffffff'], ['6F', '#ffffff'], ['7F', '#ffffff'], ['飲み放題', '#ff4fb8'], ['カラオケ', '#26e8ff'], ['ネオン横丁', '#ff4fd8'], ['FIRST STAGE', '#ffd23a'], ['ホテル受付 RECEPTION', '#ffe0a0'], ['KABUKICHO TOWER', '#f4e8d8'], ['展望フロア OBSERVATION', '#ffe0a0'], ['ポップコーン', '#ffd23a'], ['TICKET チケット', '#26e8ff'], ['POPCORN & DRINK', '#ffd23a'], ['GOODS グッズ', '#ff4fd8'], ['NOW SHOWING', '#ffffff'], ['POOL BAR', '#26e8ff'], ['MUSIC GAME', '#ff4fd8']];
   const NN = NEONS.length;
   const NEON_T = canvasTex(512, 80 * NN, (g) => {
     NEONS.forEach(([t, col], k) => {
@@ -151,6 +161,7 @@ beginStage('kabuki', KX);
       glowText(g, col, 16, () => { g.fillStyle = col; fitText(g, t, 256, y + 42, 480, 56, FONT, '900'); });
     });
   });
+  const NI = (t) => NEONS.findIndex((n) => n[0] === t);
   const neonUV = (k) => [0, 1 - (k + 1) / NN + 0.001, 1, 1 - k / NN - 0.001];
   const neon = (k, x, y, z, nx, nz, w) => quad('kNeon', x, y, z, nx, nz, w, w / 6.4, neonUV(k));
   const ESC_T = repT(canvasTex(64, 64, (g) => { g.fillStyle = '#3a3e48'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#6a6e78'; for (let i = 0; i < 8; i++) g.fillRect(i * 8, 0, 3, 64); g.fillStyle = '#26e8ff'; g.fillRect(0, 0, 64, 4); }));
@@ -328,6 +339,11 @@ beginStage('kabuki', KX);
     for (const r of rails) { V(r.x0, r.x1, r.z0, r.z1, y + 1.15, y, 'rail'); bx(GL, r.x0, r.x1, y, y + 1.05, r.z0, r.z1, 0x8a4fd8); bx(GLOW, r.x0 - 0.02, r.x1 + 0.02, y + 1.05, y + 1.12, r.z0 - 0.02, r.z1 + 0.02, 0xff4fd8); }
   };
   for (let j = 1; j < KFL; j++) for (const h of K_HOLES[j]) if (!h.shaft) holeRails(h, KL(j));
+  // 最上階(7F)への階段・エスカレーターは横に落ちないよう、ガラスの壁で天井までふさぐ
+  { const y0 = KL(K_OBS - 1), y1 = KL(K_OBS);
+    const tallGlass = (r, a, b) => { V(r.x0, r.x1, r.z0, r.z1, b, a, 'glass'); bx(GL, r.x0, r.x1, a, b, r.z0, r.z1, 0x8a4fd8); bx(GLOW, r.x0 - 0.02, r.x1 + 0.02, b - 0.08, b, r.z0, r.z1, 0x26e8ff); };
+    for (const h of K_HOLES[K_OBS]) if (!h.shaft) { tallGlass(R(h.x0 - 0.15, h.x0, h.z0, h.z1), y1, KTOP); tallGlass(R(h.x1, h.x1 + 0.15, h.z0, h.z1), y1, KTOP); if (h.open === 'z0') tallGlass(R(h.x0 - 0.15, h.x1 + 0.15, h.z1, h.z1 + 0.15), y1, KTOP); else tallGlass(R(h.x0 - 0.15, h.x1 + 0.15, h.z0 - 0.15, h.z0), y1, KTOP); }
+    for (const S of K_FLIGHTS) if (S.y1 === y1 && S.kind !== 'mrail') { const [z0, z1] = zr(S); if (S.railL) tallGlass(R(S.x0 - 0.3, S.x0 - 0.15, z0, z1), y0, y1); if (S.railR) tallGlass(R(S.x1 + 0.15, S.x1 + 0.3, z0, z1), y0, y1); } }
   for (let j = 0; j < KFL; j++) { neon(24, 25, KL(j) + 3.6, 74.3, 0, -1, 6); neon(30 + j, 10, KL(j) + 4.6, 31.5, 0, 1, 3); neon(25, 50.8, KL(j) + 3.2, 9, -1, 0, 4); neon(25, 50.8, KL(j) + 3.2, 69, -1, 0, 4); }
 
   // ---------------- エレベーター(2基。数人乗れる大きなかご。奥はガラスで新宿の景色) ----------------
@@ -352,6 +368,35 @@ beginStage('kabuki', KX);
     K_ELEVS.push(e);
   });
 
+  // ---------------- 大きい機械を組み立てる道具(rot:0=+z 1=+x 2=-z 3=-x が正面) ----------------
+  const KLOC = (x, y, z, rot) => {
+    const th = rot * Math.PI / 2, cs = Math.cos(th), sn = Math.sin(th);
+    const put = (g, col, lx, ly, lz, key) => { g.rotateY(th); g.translate(x + lx * cs + lz * sn, y + ly, z - lx * sn + lz * cs); bag(key, colorize(g, col)); };
+    return {
+      b: (lx0, lx1, y0, y1, lz0, lz1, col, key = OUT) => put(new THREE.BoxGeometry(lx1 - lx0, y1 - y0, lz1 - lz0), col, (lx0 + lx1) / 2, (y0 + y1) / 2, (lz0 + lz1) / 2, key),
+      c: (r, h, lx, ly, lz, col, seg = 10, key = OUT) => put(new THREE.CylinderGeometry(r, r, h, seg), col, lx, ly, lz, key),
+      s: (r, lx, ly, lz, col, key = OUT) => put(new THREE.IcosahedronGeometry(r, 0), col, lx, ly, lz, key),
+      q: (lx, ly, lz, w, h, uv, key) => { const nx = sn, nz = cs; quad(key, x + lx * cs + lz * sn, y + ly, z - lx * sn + lz * cs, nx, nz, w, h, uv); },
+    };
+  };
+  const PLUSH = [0xff9ab8, 0xffd23a, 0x9ad8ff, 0xffffff, 0xffa24a, 0xb89aff, 0x9aff9a, 0xff6a6a];
+  // 人より大きいクレーンゲーム(幅2.2・奥行2.4・高さ3.15)。正面に操作パネル
+  const bigCrane = (x, z, y, k, rot) => {
+    const W = 1.1, D = 1.2, H = 3.15, r = rot % 2 === 0 ? R(x - W, x + W, z - D, z + D) : R(x - D, x + D, z - W, z + W);
+    V(r.x0, r.x1, r.z0, r.z1, y + H, y, 'crane'); K_RADAR.floors[kFloorOf(y)].push(kAbs(r));
+    const L = KLOC(x, y, z, rot), c = NEON_COLS[k % NEON_COLS.length], body = [0xf4f2f8, 0xffe4f0, 0xe4f2ff][k % 3], trim = [0xff6ab0, 0x4ab8ff, 0xffa23a, 0x9a6aff][k % 4];
+    L.b(-W, W, 0, 1.05, -D, D, body, IN); L.b(-W + 0.06, W - 0.06, 0.1, 0.8, D, D + 0.02, trim, IN);
+    L.b(-0.8, 0.8, 0.9, 1.12, D, D + 0.42, body, IN); L.b(-0.75, 0.75, 1.12, 1.14, D + 0.03, D + 0.4, 0x2a2a34, IN);
+    L.c(0.025, 0.2, -0.38, 1.24, D + 0.22, 0x222228, 8); L.s(0.07, -0.38, 1.36, D + 0.22, 0xff3a3a); L.c(0.08, 0.05, 0.1, 1.16, D + 0.22, trim, 12, GLOW); L.b(0.35, 0.72, 1.12, 1.4, D + 0.05, D + 0.12, 0x5ac8ff, GLOW);
+    L.b(-W + 0.04, W - 0.04, 1.05, 2.75, -D + 0.04, D - 0.04, 0xd8f0ff, GL);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) L.b(sx * W - 0.05, sx * W + 0.05, 1.05, 2.75, sz * D - 0.05, sz * D + 0.05, sz > 0 ? c : 0xe8e8f0, sz > 0 ? GLOW : IN);
+    L.b(-W + 0.05, W - 0.05, 1.05, 1.12, -D + 0.05, D - 0.05, 0xffffff, IN); L.b(0.35, 0.95, 1.12, 1.6, 0.4, 1.12, 0xffffff, GL);
+    for (let q = 0; q < 7; q++) L.s(0.2 + (q % 3) * 0.03, -0.75 + (q % 4) * 0.36, 1.32 + Math.floor(q / 4) * 0.3, -0.75 + ((q * 5) % 7) * 0.2, PLUSH[(k + q) % PLUSH.length]);
+    L.c(0.012, 0.5, -0.2, 2.45, -0.1, 0xc8c8d0, 6); L.s(0.12, -0.2, 2.15, -0.1, 0xd8d8e0);
+    L.b(-W, W, 2.75, H, -D, D, body, IN); L.b(-W + 0.08, W - 0.08, 2.8, H - 0.05, D, D + 0.03, c, GLOW);
+  };
+  // 縦に3段積んだガチャ(背中合わせ。幅1.45・奥行1.0・高さ3.3)
+  const GH3 = 3.3;
   // ---------------- 機械(クレーンゲーム・ガチャ) ----------------
   const NEON_COLS = [0xff4fd8, 0x26e8ff, 0xffd23a, 0x7aff6a, 0xff6a3a, 0xb84fff];
   const crane = (x, z, y, k) => {
@@ -362,11 +407,13 @@ beginStage('kabuki', KX);
     for (let q = 0; q < 4; q++) bx(GLOW, x - 0.6 + (q % 2) * 0.7, x - 0.2 + (q % 2) * 0.7, y + 1.05, y + 1.4, z - 0.5 + Math.floor(q / 2) * 0.6, z - 0.1 + Math.floor(q / 2) * 0.6, NEON_COLS[(k + q + 1) % NEON_COLS.length]);
     bx(IN, x - 0.9, x + 0.9, y + 2.25, y + 2.6, z - 0.9, z + 0.9, 0x1e1a2a); for (const [a0, a1, b0, b1] of [[-0.92, 0.92, -0.92, -0.86], [-0.92, 0.92, 0.86, 0.92], [-0.92, -0.86, -0.92, 0.92], [0.86, 0.92, -0.92, 0.92]]) bx(GLOW, x + a0, x + a1, y + 2.3, y + 2.55, z + b0, z + b1, c); bx(IN, x - 0.05, x + 0.05, y + 1.7, y + 2.25, z - 0.05, z + 0.05, 0xc8c8d0);
   };
-  const gacha = (x, z, y, k, alongX) => { // 背中合わせの2台(厚さ1.0、幅1.45)
-    const w = 0.72, d = 0.5; K_RADAR.floors[kFloorOf(y)].push(kAbs(alongX ? R(x - w, x + w, z - d, z + d) : R(x - d, x + d, z - w, z + w)));
-    if (alongX) { V(x - w, x + w, z - d, z + d, y + 2.1, y, 'gacha'); bx(IN, x - w, x + w, y, y + 2.1, z - d, z + d, 0xd8d8e0); for (const s of [1, -1]) for (const h of [0.7, 1.6]) quad('kGacha', x, y + h, z + s * (d + 0.01), 0, s, 1.4, 0.88, gachaUV((k + (h > 1 ? 1 : 0) + (s > 0 ? 2 : 0)) % 4)); }
-    else { V(x - d, x + d, z - w, z + w, y + 2.1, y, 'gacha'); bx(IN, x - d, x + d, y, y + 2.1, z - w, z + w, 0xd8d8e0); for (const s of [1, -1]) for (const h of [0.7, 1.6]) quad('kGacha', x + s * (d + 0.01), y + h, z, s, 0, 1.4, 0.88, gachaUV((k + (h > 1 ? 1 : 0) + (s > 0 ? 2 : 0)) % 4)); }
-    bx(GLOW, x - (alongX ? w : d) - 0.02, x + (alongX ? w : d) + 0.02, y + 2.1, y + 2.2, z - (alongX ? d : w) - 0.02, z + (alongX ? d : w) + 0.02, NEON_COLS[k % NEON_COLS.length]);
+  const gacha = (x, z, y, k, alongX) => { // 背中合わせの2台を3段に積む(厚さ1.0、幅1.45、高さ3.3)
+    const w = 0.72, d = 0.5, H = GH3; K_RADAR.floors[kFloorOf(y)].push(kAbs(alongX ? R(x - w, x + w, z - d, z + d) : R(x - d, x + d, z - w, z + w)));
+    const hs = [0.55, 1.6, 2.65];
+    if (alongX) { V(x - w, x + w, z - d, z + d, y + H, y, 'gacha'); bx(IN, x - w, x + w, y, y + H, z - d, z + d, 0xd8d8e0); for (const s of [1, -1]) hs.forEach((h, t) => quad('kGacha', x, y + h, z + s * (d + 0.01), 0, s, 1.4, 0.88, gachaUV((k + t + (s > 0 ? 2 : 0)) % 4))); for (const t of [1.08, 2.13]) bx(GLOW, x - w - 0.01, x + w + 0.01, y + t, y + t + 0.04, z - d - 0.01, z + d + 0.01, NEON_COLS[(k + 2) % NEON_COLS.length]); }
+    else { V(x - d, x + d, z - w, z + w, y + H, y, 'gacha'); bx(IN, x - d, x + d, y, y + H, z - w, z + w, 0xd8d8e0); for (const s of [1, -1]) hs.forEach((h, t) => quad('kGacha', x + s * (d + 0.01), y + h, z, s, 0, 1.4, 0.88, gachaUV((k + t + (s > 0 ? 2 : 0)) % 4))); for (const t of [1.08, 2.13]) bx(GLOW, x - d - 0.01, x + d + 0.01, y + t, y + t + 0.04, z - w - 0.01, z + w + 0.01, NEON_COLS[(k + 2) % NEON_COLS.length]); }
+    bx(GLOW, x - (alongX ? w : d) - 0.02, x + (alongX ? w : d) + 0.02, y + H, y + H + 0.12, z - (alongX ? d : w) - 0.02, z + (alongX ? d : w) + 0.02, NEON_COLS[k % NEON_COLS.length]);
+    quad('kGacha', x, y + H + 0.45, z, alongX ? 0 : 1, alongX ? 1 : 0, 1.2, 0.5, gachaUV(k % 4)); quad('kGacha', x, y + H + 0.45, z, alongX ? 0 : -1, alongX ? -1 : 0, 1.2, 0.5, gachaUV((k + 1) % 4));
   };
   const buildMaze = (M, y, seed, blocked, braid, unit, per) => {
     const walls = kMaze(M.C, M.R, seed, blocked, braid); let k = 0;
@@ -385,7 +432,13 @@ beginStage('kabuki', KX);
     neon(4, 34, 5.4, 28.25, 0, -1, 12); neon(4, 34, 5.4, 27.75, 0, 1, 12);
     V(24, 36, 19.5, 22.1, 3.2, 0, 'car'); bx(OUT, 24, 36, 0.4, 3.2, 19.5, 22.1, 0x2a6a4a); bx(GLOW, 24.4, 35.6, 1.8, 2.6, 22.12, 22.14, 0xbfe0f4);
     for (let x = 2; x < 64; x += 6) floorQuad('kNeonFloor', x, 22.8, x + 3, 23.2, 0.04, null, 0xffd23a);
-    buildMaze(K_CRANE, y, 1101, (c, r) => c >= 9 && r >= 8, 0.22, crane, 2);
+    // 人より大きいクレーンゲームでフロアを埋める(写真のように通路をはさんで向かい合う列。壁ぎわにも並べる)
+    let ck = 0;
+    for (const a of [19.6, 27.6, 35.6, 43.6, 51.6]) for (const [z0, z1] of [[33.6, 50.6], [53.4, a > 50 ? 59.6 : 69.4]]) for (let z = z0 + 1.1; z + 1.1 <= z1 + 1e-6; z += 2.2) { bigCrane(a + 1.2, z, y, ck++, 3); bigCrane(a + 3.6, z, y, ck++, 1); }
+    for (const [x0, x1] of [[12.4, 23.6], [28.4, 39.6], [44.4, 61.4]]) for (let x = x0 + 1.1; x + 1.1 <= x1 + 1e-6; x += 2.2) bigCrane(x, 29.4, y, ck++, 0);
+    for (const [z0, z1] of [[30.8, 36], [42, 60]]) for (let z = z0 + 1.1; z + 1.1 <= z1 + 1e-6; z += 2.2) bigCrane(62.8, z, y, ck++, 3);
+    for (let z = 59.1; z + 1.1 <= 68.2; z += 2.2) { bigCrane(9.2, z, y, ck++, 3); bigCrane(11.6, z, y, ck++, 1); bigCrane(1.2, z, y, ck++, 1); }
+    for (const z of [43, 63]) neon(NI('クレーンゲーム'), 19.55, 3.9, z, -1, 0, 4);
     // ホテルのエントランス(1F 南西)
     neon(7, 8, 4.4, 79.95, 0, -1, 10); solid(R(2, 8, 74, 76), 0, 0.6, 0x5a2a3a, 'bench'); bx(GLOW, 2, 14, 5.6, 5.8, 70, 79, 0xffe0a0);
     neon(27, 60, 3.6, 29.5, -1, 0, 4);
@@ -394,18 +447,22 @@ beginStage('kabuki', KX);
   {
     const y = KL(1);
     buildMaze(K_GACHA, y, 2202, () => false, 0.2, gacha, 2);
+    { let k = 500; for (let x = 2.8; x < 46.6; x += 1.6) gacha(x, 0.5, y, k++, true); for (let z = 1.8; z < 26.4; z += 1.6) gacha(0.5, z, y, k++, false); for (const [z0, z1] of [[3, 13.4], [17, 26]]) for (let z = z0 + 0.8; z < z1; z += 1.6) gacha(50.2, z, y, k++, false); }
     neon(2, 24, y + 4.8, 29.3, 0, 1, 14); neon(5, 24, y + 4.8, 0.05, 0, 1, 10);
     for (let x = 4; x < 46; x += 6) bx(GLOW, x - 0.15, x + 0.15, y + 5.6, y + 5.9, 1, 28, 0x26e8ff);
     // KABUKI CAFE(休憩所)とホールの看板・LEDの壁
     solid(R(30, 50, 30, 30.6), y, y + 5.8, 0x120e1a); solid(R(30, 50, 31.4, 32.6), y, y + 1.1, 0x5a1a3a, 'counter');
     bx(GLOW, 30, 50, y + 1.1, y + 1.18, 31.3, 32.7, 0xff4fb8); for (let x = 31; x < 50; x += 1.2) bx(GLOW, x, x + 0.6, y + 1.6, y + 2.4, 30.62, 30.7, NEON_COLS[(x | 0) % 6]);
     neon(1, 40, y + 3.2, 30.66, 0, 1, 9); neon(0, 40, y + 5.0, 30.67, 0, 1, 16);
-    quad('kLed', 0.05, y + 3, 14, 1, 0, 24, 5, [0, 0, 6, 1]);
+    quad('kLed', 1.05, y + 5.3, 14, 1, 0, 24, 3, [0, 0, 6, 1]);
     // 屋台(東と南)
     for (let z = 34, k = 0; z < 58; z += 6, k++) { solid(R(57, 58.2, z, z + 5), y, y + 1.1, 0x3a1a1a, 'counter'); solid(R(58.2, 64, z, z + 5), y, y + 5.8, 0x1a1218); neon(16 + k, 57.98, y + 3.6, z + 2.5, -1, 0, 4.2); for (let q = 0; q < 3; q++) bx(GLOW, 56.6, 57.0, y + 4.4, y + 4.9, z + 0.8 + q * 1.6, z + 1.2 + q * 1.6, 0xff5a3a); }
     for (let x = 36, k = 4; x < 52; x += 8, k++) { solid(R(x, x + 7, 75, 76.2), y, y + 1.1, 0x3a1a1a, 'counter'); solid(R(x, x + 7, 76.2, 80), y, y + 5.8, 0x1a1218); neon(16 + (k % 6), x + 3.5, y + 3.6, 75.98, 0, -1, 4.2); }
     for (let x = 22; x <= 52; x += 6) for (let z = 40; z <= 52; z += 6) { solid(R(x - 0.7, x + 0.7, z - 0.7, z + 0.7), y, y + 0.8, 0x8a3a5a, 'table', OUT); for (const [dx, dz] of [[1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1]]) bx(OUT, x + dx - 0.25, x + dx + 0.25, y, y + 0.9, z + dz - 0.25, z + dz + 0.25, 0xc8a86a); }
     solid(R(36, 46, 62, 70), y, y + 0.6, 0x2a2232, 'stage'); floorQuad('kNeonFloor', 36, 62, 46, 70, y + 0.62, null, 0x26e8ff); neon(40, 41, y + 3.4, 61.95, 0, -1, 7);
+    // フードホールの太い柱(ネオンの提灯)と、追加のテーブル
+    for (const [x, z] of [[20, 60], [30, 60], [52, 61], [16.5, 68], [49.5, 70], [33.5, 56]]) { solid(R(x - 0.8, x + 0.8, z - 0.8, z + 0.8), y, y + KH(1) - 0.5, 0x1a1218); for (const t of [1.2, 2.8, 4.4]) bx(GLOW, x - 0.84, x + 0.84, y + t, y + t + 0.12, z - 0.84, z + 0.84, t > 2 ? 0xff4f7a : 0xffa23a); for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) quad('kGacha', x + nx * 0.82, y + 2.0, z + nz * 0.82, nx, nz, 1.3, 0.8, gachaUV((x + z) % 4 | 0)); }
+    for (const x of [40, 46]) { const z = 57.5; solid(R(x - 0.7, x + 0.7, z - 0.7, z + 0.7), y, y + 1.05, 0x3a2a3a, 'table', OUT); for (const dx of [-1.1, 1.1]) bx(OUT, x + dx - 0.25, x + dx + 0.25, y, y + 1.0, z - 0.25, z + 0.25, 0xc8a86a); }
     for (let k = 0; k < 14; k++) { const x = 20 + (k % 7) * 6, z = 38 + Math.floor(k / 7) * 14; cyl(GLOW, 0.35, 0.35, 0.6, x, y + 5.2, z, k % 2 ? 0xff4a3a : 0xffa23a, 10); }
   }
   // ---------------- 3F:ゲームセンター ----------------
@@ -414,8 +471,16 @@ beginStage('kabuki', KX);
     solid(R(18, 30, 5, 17), y, y + 1.2, 0x1e1a2a, 'crane'); V(18, 30, 5, 17, y + 5.4, y + 1.2, 'crane'); bx(GL, 18.2, 29.8, y + 1.2, y + 5.0, 5.2, 16.8, 0xa8d8ff); bx(GLOW, 17.9, 30.1, y + 5.0, y + 5.6, 4.9, 17.1, 0xff4fd8);
     for (let q = 0; q < 10; q++) bx(GLOW, 19 + (q % 5) * 2.1, 20.2 + (q % 5) * 2.1, y + 1.2, y + 2.2, 7 + Math.floor(q / 5) * 5, 9 + Math.floor(q / 5) * 5, NEON_COLS[q % 6]);
     neon(3, 24, y + 5.9, 17.15, 0, 1, 10);
-    const cab = (x, z, k, face) => { V(x - 0.6, x + 0.6, z - 0.7, z + 0.7, y + 1.9, y, 'cab'); bx(IN, x - 0.6, x + 0.6, y, y + 1.9, z - 0.7, z + 0.7, 0x1e1a2a); bx(GLOW, x - 0.5, x + 0.5, y + 1.0, y + 1.7, face > 0 ? z + 0.7 : z - 0.72, face > 0 ? z + 0.72 : z - 0.7, NEON_COLS[k % 6]); };
-    for (const zr2 of [6, 13, 20]) for (let x = 34, k = 0; x < 48; x += 1.3, k++) { if (k === 5) continue; cab(x, zr2 - 0.7, k, -1); cab(x, zr2 + 0.7, k + 2, 1); }
+    // 大きいゲーム機(高さ2.7)。rot は正面の向き
+    const cab = (x, z, k, face) => { const L = KLOC(x, y, z, face > 0 ? 0 : 2); V(x - 0.7, x + 0.7, z - 0.9, z + 0.9, y + 2.7, y, 'cab'); K_RADAR.floors[2].push(kAbs(R(x - 0.7, x + 0.7, z - 0.9, z + 0.9)));
+      L.b(-0.7, 0.7, 0, 2.7, -0.9, 0.3, 0x1e1a2a, IN); L.b(-0.7, 0.7, 0, 1.0, 0.3, 0.9, 0x26222f, IN); L.b(-0.62, 0.62, 1.0, 1.1, 0.3, 0.85, 0x3a3448, IN); L.b(-0.55, 0.55, 1.35, 2.25, 0.3, 0.32, NEON_COLS[k % 6], GLOW); L.b(-0.7, 0.7, 2.35, 2.7, 0.3, 0.34, NEON_COLS[(k + 3) % 6], GLOW);
+      L.c(0.03, 0.16, -0.25, 1.18, 0.6, 0x222228, 8); L.s(0.06, -0.25, 1.28, 0.6, 0xff3a3a); for (let q = 0; q < 3; q++) L.c(0.05, 0.04, 0.1 + q * 0.16, 1.12, 0.6, NEON_COLS[(k + q) % 6], 10, GLOW); };
+    for (const zr2 of [6, 13, 20]) for (let x = 34, k = 0; x < 48.5; x += 1.45, k++) { if (k === 5) continue; cab(x, zr2 - 0.9, k, -1); cab(x, zr2 + 0.9, k + 2, 1); }
+    // 東:音楽ゲームの列(壁ぎわ)と、大きいクレーンゲームの島
+    { let k = 900; for (let z = 19.5; z < 56.5; z += 1.5) { const L = KLOC(63.0, y, z, 3); V(62.1, 63.9, z - 0.7, z + 0.7, y + 2.8, y, 'cab'); K_RADAR.floors[2].push(kAbs(R(62.1, 63.9, z - 0.7, z + 0.7))); L.b(-0.7, 0.7, 0, 2.8, -0.9, 0.2, 0x1a1626, IN); L.b(-0.65, 0.65, 0.9, 1.05, 0.2, 0.9, 0x2a2438, IN); for (let q = 0; q < 4; q++) L.c(0.1, 0.03, -0.45 + q * 0.3, 1.07, 0.55, NEON_COLS[(k + q) % 6], 12, GLOW); L.b(-0.6, 0.6, 1.3, 2.4, 0.2, 0.23, NEON_COLS[k % 6], GLOW); L.b(-0.72, 0.72, 2.8, 2.9, -0.9, 0.9, NEON_COLS[(k + 2) % 6], GLOW); k++; }
+      neon(NI('MUSIC GAME'), 61.2, y + 4.4, 38, -1, 0, 5);
+      for (let z = 20.6; z + 1.1 <= 55.2; z += 2.2) { bigCrane(54.2, z, y, k++, 3); bigCrane(56.6, z, y, k++, 1); } }
+    for (const zr2 of [58.5, 66]) for (let x = 17, k = 3; x < 30; x += 1.45, k++) { cab(x, zr2 - 0.9, k, -1); cab(x, zr2 + 0.9, k + 1, 1); }
     for (const [x, z] of [[20, 36], [24, 44], [20, 52]]) { V(x - 1.6, x + 1.6, z - 1.6, z + 1.6, y + 1.1, y, 'cab'); cyl(IN, 1.6, 1.6, 1.1, x, y + 0.55, z, 0x2a2240, 16); cyl(GLOW, 1.65, 1.65, 0.1, x, y + 1.1, z, 0xffd23a, 16); }
     for (const x of [36, 42, 48]) { solid(R(x - 1.4, x + 1.4, 74, 79), y, y + 2.4, 0x1e1a2a, 'booth'); bx(GLOW, x - 1.4, x + 1.4, y + 2.4, y + 2.6, 74, 79, 0xff4fd8); }
     for (const [x, z] of [[38, 58], [44, 58], [50, 58], [38, 66], [44, 66], [50, 66]]) cab(x, z, (x + z) | 0, 1);
@@ -433,6 +498,17 @@ beginStage('kabuki', KX);
     solid(R(18, 26, 33, 34.2), y, y + 1.1, 0xe8e8f0, 'counter');
     for (const [x, z0, z1] of [[22, 40, 52], [44, 56, 70], [56, 24, 50]]) { solid(R(x - 0.5, x + 0.5, z0, z1), y, y + 1.0, 0x2a4a3a, 'planter'); for (let z = z0 + 1; z < z1; z += 2) { const t = new THREE.IcosahedronGeometry(0.7, 0); t.translate(x, y + 1.5, z); bag('kLeaf', colorize(t, 0x3a8a4e)); } }
     for (const [x, z] of [[24, 10], [34, 10], [44, 10], [24, 20], [34, 20], [44, 20]]) solid(R(x - 1.2, x + 1.2, z - 0.6, z + 0.6), y, y + 0.5, 0xe8e8f0, 'bench', OUT);
+    // ヤシの木、デッキチェア、パラソル、カバナ、プールバー
+    const palm = (x, z) => { V(x - 0.35, x + 0.35, z - 0.35, z + 0.35, y + 6, y, 'pole'); K_RADAR.floors[K_YP].push(kAbs(R(x - 0.5, x + 0.5, z - 0.5, z + 0.5))); solid(R(x - 0.8, x + 0.8, z - 0.8, z + 0.8), y, y + 0.7, 0x5a4a3a, 'planter', OUT); for (let k = 0; k < 6; k++) cyl(OUT, 0.26 - k * 0.02, 0.3 - k * 0.02, 1.0, x + Math.sin(k * 0.5) * 0.12, y + 1.2 + k * 0.95, z, k % 2 ? 0x8a6a4a : 0x7a5a3a, 8); for (let k = 0; k < 7; k++) { const a = k * 0.9, t = new THREE.ConeGeometry(0.5, 2.6, 4); t.rotateZ(Math.PI / 2 + 0.5); t.rotateY(a); t.translate(x + Math.cos(a) * 1.1, y + 6.3, z - Math.sin(a) * 1.1); bag('kLeaf', colorize(t, k % 2 ? 0x2a8a4e : 0x3aa05a)); } };
+    for (const [x, z] of [[16.5, 26], [16.5, 62], [30, 58], [52, 58], [28, 3], [52, 26]]) palm(x, z);
+    const lounger = (x, z, c) => { solid(R(x - 0.42, x + 0.42, z - 1.0, z + 1.0), y, y + 0.42, c, 'bench', OUT); bx(OUT, x - 0.42, x + 0.42, y + 0.42, y + 1.05, z - 1.0, z - 0.75, c); bx(OUT, x - 0.38, x + 0.38, y + 0.44, y + 0.5, z - 0.7, z + 0.9, 0xf4f4f4); };
+    for (const x of [17.5, 20.5, 23.5, 26.5]) for (const z of [64.5, 69.5]) lounger(x, z, (x | 0) % 2 ? 0x26a8d8 : 0xf4f4f4);
+    const umb = (x, z, c) => { cyl(OUT, 0.05, 0.05, 2.6, x, y + 1.3, z, 0xe8e8e8, 6); const g = new THREE.ConeGeometry(1.7, 0.7, 8); g.translate(x, y + 2.8, z); bag(OUT, colorize(g, c)); solid(R(x - 0.6, x + 0.6, z - 0.6, z + 0.6), y, y + 0.75, 0xf4f4f4, 'table', OUT); for (const [dx, dz] of [[1.1, 0], [-1.1, 0]]) bx(OUT, x + dx - 0.25, x + dx + 0.25, y, y + 0.85, z + dz - 0.25, z + dz + 0.25, 0xe8d8b8); };
+    umb(36, 60, 0xff6a8a); umb(38, 68, 0x26c8e8); umb(48, 64, 0xffd23a); umb(36, 6, 0xff6a8a); umb(46, 15, 0x26c8e8);
+    const cabana = (x, z) => { for (const [dx, dz] of [[-1.8, -1.8], [1.8, -1.8], [-1.8, 1.8], [1.8, 1.8]]) { V(x + dx - 0.1, x + dx + 0.1, z + dz - 0.1, z + dz + 0.1, y + 3.2, y, 'pole'); bx(OUT, x + dx - 0.08, x + dx + 0.08, y, y + 3.2, z + dz - 0.08, z + dz + 0.08, 0xe8e0d0); } bx(OUT, x - 2.1, x + 2.1, y + 3.2, y + 3.45, z - 2.1, z + 2.1, 0xf4f0e8); for (const s of [-1, 1]) bx(GL, x - 1.9, x + 1.9, y + 0.6, y + 3.2, z + s * 1.85 - 0.03, z + s * 1.85 + 0.03, 0xfff4e8); solid(R(x - 1.3, x + 1.3, z - 1.0, z + 1.0), y, y + 0.55, 0xf4f4f4, 'bench', OUT); bx(OUT, x - 1.3, x + 1.3, y + 0.55, y + 0.75, z - 0.9, z + 0.9, 0x26a8d8); K_RADAR.floors[K_YP].push(kAbs(R(x - 1.3, x + 1.3, z - 1, z + 1))); };
+    cabana(60, 30); cabana(60, 40); cabana(60, 50);
+    solid(R(34, 48, 75, 76.2), y, y + 1.1, 0x1a4a5a, 'counter'); bx(GLOW, 34, 48, y + 1.1, y + 1.18, 74.9, 76.3, 0x26e8ff); solid(R(34, 48, 79, 80), y, y + 3.2, 0x14202a); for (let x = 34.5; x < 47.5; x += 0.5) bx(GLOW, x, x + 0.25, y + 1.6 + ((x * 3) % 2) * 0.6, y + 2.0 + ((x * 3) % 2) * 0.6, 78.7, 79, NEON_COLS[(x * 2 | 0) % 6]); neon(NI('POOL BAR'), 41, y + 4.0, 78.95, 0, -1, 6);
+    for (let x = 35, k = 0; x < 48; x += 2, k++) { cyl(OUT, 0.25, 0.25, 0.75, x, y + 0.375, 73.6, 0xe8e8e8, 10); V(x - 0.3, x + 0.3, 73.3, 73.9, y + 0.75, y, 'chair'); }
   }
   // ---------------- 5F・6F:映画館 KABU CINEMAS(天井が高い) ----------------
   for (const j of [4, 5]) {
@@ -470,9 +546,30 @@ beginStage('kabuki', KX);
     theater(17, 33, 1, 28, -1, o); theater(34, 48, 1, 28, -1, o + 1); theater(34, 52, 48, 79, 1, o + 2);
     solid(R(18, 31, 50, 51.4), y, y + 1.1, 0x3a1a24, 'counter'); bx(GLOW, 18, 31, y + 1.1, y + 1.18, 49.9, 51.5, 0xffd23a); neon(44, 24.5, y + 4.2, 49.8, 0, -1, 8);
     for (let x = 19.5; x < 31; x += 3) cyl(GLOW, 0.45, 0.45, 1.0, x, y + 1.7, 50.7, 0xfff0a0, 10);
-    for (const [x, z] of [[22, 60], [28, 60], [22, 66], [28, 66]]) solid(R(x - 1.4, x + 1.4, z - 0.5, z + 0.5), y, y + 0.55, 0x5a1a2a, 'bench', OUT);
     for (let z = 52; z < 72; z += 4) quad('kScreen', 16.6, y + 4, z, 1, 0, 2.4, 3.4, null);
     quad('kLed', 52.02, y + 3, 56, 1, 0, 12, 3.4, [0, 0, 4, 1]);
+    // ポスター(シアターの外の壁)
+    let pk = j * 3;
+    const poster = (px, pz, nx, nz, s = 1) => { quad('kPoster', px, y + 2.3 * s, pz, nx, nz, 1.6 * s, 2.4 * s, posterUV(pk++)); const hw = 0.9 * s; if (nz) bx(GLOW, px - hw, px + hw, y + 2.3 * s - 1.3 * s, y + 2.3 * s + 1.3 * s, pz - nz * 0.03, pz - nz * 0.01, 0xfff2d8); else bx(GLOW, px - nx * 0.03, px - nx * 0.01, y + 2.3 * s - 1.3 * s, y + 2.3 * s + 1.3 * s, pz - hw, pz + hw, 0xfff2d8); };
+    for (let x = 21; x <= 29; x += 2.6) poster(x, 28.03, 0, 1); for (const x of [38.5, 41, 43.5]) poster(x, 28.03, 0, 1);
+    for (let x = 38.5; x <= 47; x += 2.4) poster(x, 47.97, 0, -1); for (let z = 55; z <= 77; z += 2.4) poster(33.97, z, -1, 0); for (let z = 4; z <= 26; z += 2.4) poster(48.03, z, 1, 0);
+    // 立て看板のポスター(両面。障害物)
+    for (const [x, z, ax] of [[37, 33, 0], [50.5, 33, 0], [37.5, 43.5, 1], [43, 42.5, 0], [51, 44.5, 1], [58, 44, 0]]) { const r = ax ? R(x - 0.12, x + 0.12, z - 0.9, z + 0.9) : R(x - 0.9, x + 0.9, z - 0.12, z + 0.12); solid(r, y, y + 2.9, 0x1a1420, 'board', OUT); if (ax) { quad('kPoster', x + 0.13, y + 1.6, z, 1, 0, 1.6, 2.4, posterUV(pk++)); quad('kPoster', x - 0.13, y + 1.6, z, -1, 0, 1.6, 2.4, posterUV(pk++)); } else { quad('kPoster', x, y + 1.6, z + 0.13, 0, 1, 1.6, 2.4, posterUV(pk++)); quad('kPoster', x, y + 1.6, z - 0.13, 0, -1, 1.6, 2.4, posterUV(pk++)); } bx(GLOW, r.x0 - 0.02, r.x1 + 0.02, y + 2.9, y + 2.96, r.z0 - 0.02, r.z1 + 0.02, 0xffd23a); }
+    // チケット売り場(カウンター、上映スケジュールのLED、券売機、行列のロープ)
+    solid(R(52, 64, 21.6, 22.2), y, y + KH(j) - 0.5, 0x120e1a); solid(R(52.6, 63.4, 24.8, 26.0), y, y + 1.1, 0x2a1a3a, 'counter'); bx(GLOW, 52.6, 63.4, y + 1.1, y + 1.18, 24.7, 26.1, 0x26e8ff);
+    for (let x = 53.5; x < 63; x += 3) { quad('kLed', x + 0.8, y + 3.4, 22.23, 0, 1, 2.6, 1.4, [0, 0, 1, 1]); bx(OUT, x + 0.3, x + 0.9, y + 1.1, y + 1.5, 25.0, 25.3, 0x1a1a20); }
+    neon(NI('TICKET チケット'), 58, y + 5.4, 22.25, 0, 1, 6);
+    for (let x = 54; x <= 62; x += 2) { V(x - 0.4, x + 0.4, 30.2, 30.9, y + 1.9, y, 'kiosk'); bx(IN, x - 0.4, x + 0.4, y, y + 1.9, 30.2, 30.9, 0xe8e8f0); bx(GLOW, x - 0.3, x + 0.3, y + 1.0, y + 1.6, 30.18, 30.2, 0x3ab8ff); bx(GLOW, x - 0.4, x + 0.4, y + 1.9, y + 2.0, 30.2, 30.9, 0xffd23a); K_RADAR.floors[j].push(kAbs(R(x - 0.4, x + 0.4, 30.2, 30.9))); }
+    for (const z of [27.6]) { for (let x = 53; x <= 63.01; x += 2) { V(x - 0.12, x + 0.12, z - 0.12, z + 0.12, y + 1.0, y, 'rail'); cyl(OUT, 0.05, 0.05, 1.0, x, y + 0.5, z, 0xc8a050, 8); cyl(OUT, 0.18, 0.18, 0.04, x, y + 0.02, z, 0xc8a050, 10); } for (const [a, b] of [[53, 57], [59, 63]]) { V(a, b, z - 0.05, z + 0.05, y + 0.95, y + 0.75, 'rail'); bx(OUT, a, b, y + 0.8, y + 0.9, z - 0.03, z + 0.03, 0x8a1a2a); } }
+    // ポップコーンとドリンクの売店(後ろの棚にドリンクの機械とメニュー)
+    solid(R(18, 31, 54.4, 55.2), y, y + 3.2, 0x1a1218); solid(R(18, 31, 53.4, 54.4), y, y + 1.0, 0x3a1a24, 'counter');
+    for (let x = 19; x < 31; x += 1.6) { bx(IN, x, x + 0.9, y + 1.0, y + 1.9, 53.6, 54.3, 0xd8d8e0); bx(GLOW, x + 0.1, x + 0.8, y + 1.5, y + 1.8, 53.58, 53.6, NEON_COLS[(x | 0) % 6]); }
+    for (let x = 18.5; x < 31; x += 4.2) quad('kLed', x + 1.8, y + 2.6, 53.38, 0, 1, 3.6, 1.1, [0, 0, 1, 1]);
+    for (const x of [20.5, 28.5]) { bx(GL, x - 0.5, x + 0.5, y + 1.18, y + 2.2, 50.2, 51.2, 0xfff4c0); for (let q = 0; q < 8; q++) { const g = new THREE.IcosahedronGeometry(0.12, 0); g.translate(x - 0.3 + (q % 4) * 0.2, y + 1.3 + Math.floor(q / 4) * 0.15, 50.5 + (q % 2) * 0.3); bag(OUT, colorize(g, 0xffe08a)); } bx(GLOW, x - 0.52, x + 0.52, y + 2.2, y + 2.3, 50.18, 51.22, 0xff4f4f); }
+    neon(NI('POPCORN & DRINK'), 24.5, y + 4.6, 53.37, 0, 1, 7);
+    // グッズ売り場(棚の列とレジ)
+    for (const x of [19, 23, 27]) { solid(R(x - 0.5, x + 0.5, 59, 66), y, y + 1.9, 0x2a2432, 'shelf', OUT); for (const sx of [-1, 1]) for (let lv = 0; lv < 3; lv++) for (let z = 59.3; z < 65.8; z += 0.55) bx(OUT, x + sx * 0.5 - (sx > 0 ? 0 : 0.12), x + sx * 0.5 + (sx > 0 ? 0.12 : 0), y + 0.3 + lv * 0.55, y + 0.7 + lv * 0.55, z, z + 0.4, [0xff4f7a, 0xffd23a, 0x26e8ff, 0xffffff, 0x9a6aff, 0x7aff6a][(lv + (z * 2 | 0) + x) % 6]); bx(GLOW, x - 0.52, x + 0.52, y + 1.9, y + 1.98, 59, 66, 0xff4fd8); }
+    solid(R(26, 30, 69, 70.2), y, y + 1.1, 0x2a1a3a, 'counter'); bx(GLOW, 26, 30, y + 1.1, y + 1.16, 68.9, 70.3, 0xff4fd8); neon(NI('GOODS グッズ'), 23, y + 4.2, 57.6, 0, -1, 6);
   }
 
   // ---------------- 7F:展望フロア(四方ガラス。新宿の景色) ----------------
@@ -485,6 +582,12 @@ beginStage('kabuki', KX);
     for (let c = 0; c < 9; c++) bx(GLOW, 23.0 + c * 2.2, 23.4 + c * 2.2, y + 6.3, y + 6.4, 40.8, 43.2, 0xfff2d8);
     for (const [x0, x1, z0, z1] of [[57, 58, 24, 32], [57, 58, 40, 48], [8, 9, 68, 76], [36, 44, 74, 75]]) solid(R(x0, x1, z0, z1), y, y + 0.5, 0x8a6a4a, 'bench', OUT);
     neon(43, 32, y + 6.9, 41.3, 0, -1, 12); neon(43, 32, y + 6.9, 42.7, 0, 1, 12);
+    // 望遠鏡、ソファ、植木
+    const scope = (x, z) => { V(x - 0.3, x + 0.3, z - 0.3, z + 0.3, y + 1.5, y, 'pole'); cyl(OUT, 0.07, 0.07, 1.1, x, y + 0.55, z, 0x3a3a42, 8); cyl(OUT, 0.25, 0.3, 0.08, x, y + 0.04, z, 0x3a3a42, 10); bx(OUT, x - 0.35, x + 0.35, y + 1.1, y + 1.5, z - 0.22, z + 0.22, 0xc8a050); };
+    for (let z = 10; z < 75; z += 16) { scope(2.2, z); scope(61.8, z); } for (let x = 10; x < 60; x += 16) { scope(x, 2.2); scope(x, 77.4); }
+    const sofa = (x, z, c) => { solid(R(x - 1.8, x + 1.8, z - 0.5, z + 0.5), y, y + 0.5, c, 'bench', OUT); bx(OUT, x - 1.8, x + 1.8, y + 0.5, y + 1.1, z - 0.5, z - 0.25, c); bx(OUT, x - 1.8, x - 1.55, y + 0.5, y + 0.8, z - 0.5, z + 0.5, c); bx(OUT, x + 1.55, x + 1.8, y + 0.5, y + 0.8, z - 0.5, z + 0.5, c); solid(R(x - 0.7, x + 0.7, z + 1.1, z + 1.9), y, y + 0.45, 0x5a4030, 'table', OUT); };
+    for (const [x, z] of [[12, 20], [12, 58], [52, 20], [52, 58], [32, 30], [32, 54]]) sofa(x, z, 0x3a2a20);
+    for (const [x, z] of [[18, 30], [46, 30], [18, 54], [46, 54], [32, 12], [32, 70]]) { solid(R(x - 0.7, x + 0.7, z - 0.7, z + 0.7), y, y + 0.9, 0x5a4a3a, 'planter', OUT); for (let k = 0; k < 4; k++) { const t = new THREE.IcosahedronGeometry(0.55, 0); t.translate(x + (k % 2 - 0.5) * 0.5, y + 1.3 + Math.floor(k / 2) * 0.6, z + (k % 2 ? 0.2 : -0.2)); bag('kLeaf', colorize(t, 0x3a8a4e)); } }
   }
 
   // ---------------- 広場で見る屋外ライブの人とスポットライト(イベントの時だけ) ----------------
@@ -533,6 +636,7 @@ beginStage('kabuki', KX);
   K_ANIM.push(flushQuads('kLed', new THREE.MeshBasicMaterial({ map: LEDBAR_T, side: THREE.DoubleSide })));
   K_DIM.screens.push(flushQuads('kScreen', new THREE.MeshBasicMaterial({ map: SCREEN_T, color: 0x8a8a8a })));
   flushQuads('kGacha', new THREE.MeshBasicMaterial({ map: GACHA_T }));
+  reg(flushQuads('kPoster', new THREE.MeshBasicMaterial({ map: POSTER_T })), K_DIM.mats);
   flushQuads('kNeon', new THREE.MeshBasicMaterial({ map: NEON_T, transparent: true, depthWrite: false }));
   QUADS.clear();
 }
@@ -602,7 +706,7 @@ let kReach = () => true;
   const near = (list, p, maxD = 7) => list.filter((n) => Math.abs(n.y - p.y) < 0.5 && Math.hypot(n.x - p.x, n.z - p.z) < maxD && clearSeg(p, n)).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).slice(0, 3);
   const floors = [];
   for (let j = 0; j < KFL; j++) {
-    const y = KL(j), step = j === 1 ? 3 : 4, x0 = j === 1 ? 0.5 : 3, z0 = j === 1 ? 2.5 : 0;
+    const y = KL(j), step = j === 1 ? 1.6 : j === 0 || j === 2 ? 2 : 4, x0 = j === 1 ? 0.4 : j === 0 || j === 2 ? 2 : 3, z0 = j === 1 ? 1.0 : 0;
     const list = grid(x0, j === K_YP ? 70 : j === 1 ? 73 : 63, z0, 79, step, y);
     floors.push(list);
   }
