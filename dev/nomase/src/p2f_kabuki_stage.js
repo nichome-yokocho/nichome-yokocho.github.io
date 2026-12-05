@@ -153,7 +153,7 @@ beginStage('kabuki', KX);
     ['Y PLACE', '#ffffff'], ['KABU CINEMAS', '#ffd23a'], ['THEATER 1', '#ffffff'], ['THEATER 2', '#ffffff'], ['THEATER 3', '#ffffff'], ['THEATER 4', '#ffffff'], ['THEATER 5', '#ffffff'], ['THEATER 6', '#ffffff'],
     ['焼肉', '#ff5a3a'], ['餃子', '#ffd23a'], ['ラーメン', '#ff4f7a'], ['たこ焼き', '#ffa23a'], ['もつ焼', '#ff5a3a'], ['中華', '#ff3a3a'], ['LIVE STAGE', '#ff4fd8'], ['歌舞伎町タワー', '#ffffff'],
     ['ELEVATOR', '#9ad8ff'], ['STAIRS 階段', '#7aff9a'], ['EXIT', '#7aff9a'], ['PRIZE', '#ffd23a'], ['POOL', '#26e8ff'], ['LOUNGE', '#ffe0a0'], ['1F', '#ffffff'], ['2F', '#ffffff'], ['3F', '#ffffff'], ['4F', '#ffffff'],
-    ['5F', '#ffffff'], ['6F', '#ffffff'], ['7F', '#ffffff'], ['飲み放題', '#ff4fb8'], ['カラオケ', '#26e8ff'], ['ネオン横丁', '#ff4fd8'], ['FIRST STAGE', '#ffd23a'], ['ホテル受付 RECEPTION', '#ffe0a0'], ['KABUKICHO TOWER', '#f4e8d8'], ['展望フロア OBSERVATION', '#ffe0a0'], ['ポップコーン', '#ffd23a'], ['TICKET チケット', '#26e8ff'], ['POPCORN & DRINK', '#ffd23a'], ['GOODS グッズ', '#ff4fd8'], ['NOW SHOWING', '#ffffff'], ['POOL BAR', '#26e8ff'], ['MUSIC GAME', '#ff4fd8']];
+    ['5F', '#ffffff'], ['6F', '#ffffff'], ['7F', '#ffffff'], ['飲み放題', '#ff4fb8'], ['カラオケ', '#26e8ff'], ['ネオン横丁', '#ff4fd8'], ['FIRST STAGE', '#ffd23a'], ['ホテル受付 RECEPTION', '#ffe0a0'], ['KABUKICHO TOWER', '#f4e8d8'], ['展望フロア OBSERVATION', '#ffe0a0'], ['ポップコーン', '#ffd23a'], ['TICKET チケット', '#26e8ff'], ['POPCORN & DRINK', '#ffd23a'], ['GOODS グッズ', '#ff4fd8'], ['NOW SHOWING', '#ffffff'], ['POOL BAR', '#26e8ff'], ['MUSIC GAME', '#ff4fd8'], ['SKY RESTAURANT 天空', '#ffe0a0'], ['BAR', '#ffd23a'], ['WINE', '#ff6a8a']];
   const NN = NEONS.length;
   const NEON_T = canvasTex(512, 80 * NN, (g) => {
     NEONS.forEach(([t, col], k) => {
@@ -578,16 +578,60 @@ beginStage('kabuki', KX);
     const wcol = (x, z) => { V(x - 0.8, x + 0.8, z - 0.8, z + 0.8, y + 7.5, y, 'pillar'); K_RADAR.floors[K_OBS].push(kAbs(R(x - 0.8, x + 0.8, z - 0.8, z + 0.8))); for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) quad(WOODK, x + nx * 0.8, y + 3.75, z + nz * 0.8, nx, nz, 1.6, 7.5, [0, 0, 1, 3]); };
     for (const [x, z] of [[24, 22], [40, 22], [24, 62], [40, 62], [48, 42]]) wcol(x, z);
     solid(R(22, 42, 41.4, 42.6), y, y + 6.4, 0xf2ede4, 'bldg', OUT);
-    for (const [nz, zf] of [[1, 42.62], [-1, 41.38]]) for (let c = 0; c < 9; c++) for (let r = 0; r < 3; r++) quad('kFrame', 23.2 + c * 2.2, y + 1.4 + r * 1.75, zf, 0, nz, 1.4, 1.6, [((c * 3 + r) % 8) / 8, 0, ((c * 3 + r) % 8 + 1) / 8, 1]);
+    for (const [nz, zf] of [[-1, 41.38]]) for (let c = 0; c < 9; c++) for (let r = 0; r < 3; r++) quad('kFrame', 23.2 + c * 2.2, y + 1.4 + r * 1.75, zf, 0, nz, 1.4, 1.6, [((c * 3 + r) % 8) / 8, 0, ((c * 3 + r) % 8 + 1) / 8, 1]);
     for (let c = 0; c < 9; c++) bx(GLOW, 23.0 + c * 2.2, 23.4 + c * 2.2, y + 6.3, y + 6.4, 40.8, 43.2, 0xfff2d8);
-    for (const [x0, x1, z0, z1] of [[57, 58, 24, 32], [57, 58, 40, 48], [8, 9, 68, 76], [36, 44, 74, 75]]) solid(R(x0, x1, z0, z1), y, y + 0.5, 0x8a6a4a, 'bench', OUT);
-    neon(43, 32, y + 6.9, 41.3, 0, -1, 12); neon(43, 32, y + 6.9, 42.7, 0, 1, 12);
+    for (const [x0, x1, z0, z1] of [[57, 58, 24, 32], [57, 58, 32.5, 39]]) solid(R(x0, x1, z0, z1), y, y + 0.5, 0x8a6a4a, 'bench', OUT);
+    neon(43, 32, y + 6.9, 41.3, 0, -1, 12);
     // 望遠鏡、ソファ、植木
     const scope = (x, z) => { V(x - 0.3, x + 0.3, z - 0.3, z + 0.3, y + 1.5, y, 'pole'); cyl(OUT, 0.07, 0.07, 1.1, x, y + 0.55, z, 0x3a3a42, 8); cyl(OUT, 0.25, 0.3, 0.08, x, y + 0.04, z, 0x3a3a42, 10); bx(OUT, x - 0.35, x + 0.35, y + 1.1, y + 1.5, z - 0.22, z + 0.22, 0xc8a050); };
-    for (let z = 10; z < 75; z += 16) { scope(2.2, z); scope(61.8, z); } for (let x = 10; x < 60; x += 16) { scope(x, 2.2); scope(x, 77.4); }
+    for (const z of [10, 26]) { scope(2.2, z); scope(61.8, z); } for (let x = 10; x < 60; x += 16) scope(x, 2.2);
     const sofa = (x, z, c) => { solid(R(x - 1.8, x + 1.8, z - 0.5, z + 0.5), y, y + 0.5, c, 'bench', OUT); bx(OUT, x - 1.8, x + 1.8, y + 0.5, y + 1.1, z - 0.5, z - 0.25, c); bx(OUT, x - 1.8, x - 1.55, y + 0.5, y + 0.8, z - 0.5, z + 0.5, c); bx(OUT, x + 1.55, x + 1.8, y + 0.5, y + 0.8, z - 0.5, z + 0.5, c); solid(R(x - 0.7, x + 0.7, z + 1.1, z + 1.9), y, y + 0.45, 0x5a4030, 'table', OUT); };
-    for (const [x, z] of [[12, 20], [12, 58], [52, 20], [52, 58], [32, 30], [32, 54]]) sofa(x, z, 0x3a2a20);
-    for (const [x, z] of [[18, 30], [46, 30], [18, 54], [46, 54], [32, 12], [32, 70]]) { solid(R(x - 0.7, x + 0.7, z - 0.7, z + 0.7), y, y + 0.9, 0x5a4a3a, 'planter', OUT); for (let k = 0; k < 4; k++) { const t = new THREE.IcosahedronGeometry(0.55, 0); t.translate(x + (k % 2 - 0.5) * 0.5, y + 1.3 + Math.floor(k / 2) * 0.6, z + (k % 2 ? 0.2 : -0.2)); bag('kLeaf', colorize(t, 0x3a8a4e)); } }
+    for (const [x, z] of [[12, 20], [52, 20], [32, 30], [12, 32], [52, 30]]) sofa(x, z, 0x3a2a20);
+    for (const [x, z] of [[18, 30], [46, 30], [32, 12], [6, 38], [60, 14]]) { solid(R(x - 0.7, x + 0.7, z - 0.7, z + 0.7), y, y + 0.9, 0x5a4a3a, 'planter', OUT); for (let k = 0; k < 4; k++) { const t = new THREE.IcosahedronGeometry(0.55, 0); t.translate(x + (k % 2 - 0.5) * 0.5, y + 1.3 + Math.floor(k / 2) * 0.6, z + (k % 2 ? 0.2 : -0.2)); bag('kLeaf', colorize(t, 0x3a8a4e)); } }
+    // ---------- 展望エリアとレストランを壁で分ける(北:展望エリア/南:高級展望レストラン) ----------
+    const TOPY = KTOP - 0.5;
+    for (const [x0, x1] of [[0, 16], [20, 22], [42, 52], [56, 64]]) { solid(R(x0, x1, 41.4, 42.6), y, TOPY, 0xf2ede4, 'bldg', OUT); quad('kPWood', (x0 + x1) / 2, y + 3.6, 42.62, 0, 1, x1 - x0, 7.2, [0, 0, (x1 - x0) / 1.6, 3]); }
+    solid(R(22, 42, 41.4, 42.6), y + 6.4, TOPY, 0xf2ede4, 'bldg', OUT); quad('kPWood', 32, y + 3.6, 42.62, 0, 1, 20, 7.2, [0, 0, 12.5, 3]);
+    for (const [g0, g1] of [[16, 20], [52, 56]]) { bx(GLOW, g0 - 0.12, g0, y, y + 4.2, 41.3, 42.7, 0xffd890); bx(GLOW, g1, g1 + 0.12, y, y + 4.2, 41.3, 42.7, 0xffd890); bx(OUT, g0, g1, y + 4.2, TOPY, 41.4, 42.6, 0x2a1e14); bx(GLOW, g0, g1, y + 4.1, y + 4.2, 41.3, 42.7, 0xffd890);
+      for (const s2 of [-1, 1]) { const g = new THREE.BoxGeometry(1.0, 3.9, 0.05); g.translate(s2 * 0.5, 0, 0); g.rotateY(s2 * 1.2); g.translate(s2 > 0 ? g1 - 0.05 : g0 + 0.05, y + 2.0, 42.7); bag(GL, colorize(g, 0xfff4d8)); }
+      neon(NI('SKY RESTAURANT 天空'), (g0 + g1) / 2, y + 5.2, 41.35, 0, -1, 5); neon(NI('SKY RESTAURANT 天空'), (g0 + g1) / 2, y + 5.2, 42.65, 0, 1, 5); }
+    // じゅうたん
+    for (const r of subRects(R(0, 64, 42.6, 80), K_HOLES[K_OBS])) floorQuad('kRest', r.x0, r.z0, r.x1, r.z1, y + 0.03, [r.x0 / 3, r.z0 / 3, r.x1 / 3, r.z1 / 3]);
+    // テーブルの上:白いクロス、お皿、ワイングラス、ワインのボトル、キャンドル
+    const GLASS = 0xe8f4ff, WINE = [0x5a0a1a, 0x1a3a1a, 0x3a1a0a];
+    const wineGlass = (x, z, h, full) => { cyl(OUT, 0.06, 0.06, 0.01, x, h + 0.005, z, GLASS, 8); cyl(OUT, 0.008, 0.008, 0.12, x, h + 0.07, z, GLASS, 6); const g = new THREE.CylinderGeometry(0.055, 0.035, 0.1, 8); g.translate(x, h + 0.18, z); bag(GL, colorize(g, GLASS)); if (full) cyl(OUT, 0.04, 0.03, 0.04, x, h + 0.15, z, 0x8a0a2a, 8); };
+    const bottle = (x, z, h, k) => { cyl(OUT, 0.045, 0.045, 0.24, x, h + 0.12, z, WINE[k % 3], 8); cyl(OUT, 0.015, 0.03, 0.1, x, h + 0.29, z, WINE[k % 3], 6); cyl(OUT, 0.016, 0.016, 0.03, x, h + 0.355, z, 0xc8a050, 6); bx(OUT, x - 0.03, x + 0.03, h + 0.07, h + 0.15, z + 0.044, z + 0.048, 0xf4ecd8); };
+    const chair = (x, z, nx, nz) => { V(x - 0.25, x + 0.25, z - 0.25, z + 0.25, y + 1.05, y, 'chair'); bx(OUT, x - 0.24, x + 0.24, y + 0.45, y + 0.52, z - 0.24, z + 0.24, 0x5a1a24); for (const [dx, dz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) bx(OUT, x + dx - 0.025, x + dx + 0.025, y, y + 0.45, z + dz - 0.025, z + dz + 0.025, 0x3a2414);
+      const bxp = x - nx * 0.22, bzp = z - nz * 0.22; bx(OUT, bxp - (nz ? 0.24 : 0.03), bxp + (nz ? 0.24 : 0.03), y + 0.52, y + 1.05, bzp - (nx ? 0.24 : 0.03), bzp + (nx ? 0.24 : 0.03), 0x3a2414); bx(GLOW, bxp - (nz ? 0.24 : 0.035), bxp + (nz ? 0.24 : 0.035), y + 1.02, y + 1.05, bzp - (nx ? 0.24 : 0.035), bzp + (nx ? 0.24 : 0.035), 0xc8a050); };
+    let wk = 0;
+    const rtable = (x, z) => {
+      V(x - 0.8, x + 0.8, z - 0.8, z + 0.8, y + 0.8, y, 'table'); K_RADAR.floors[K_OBS].push(kAbs(R(x - 0.8, x + 0.8, z - 0.8, z + 0.8)));
+      cyl(OUT, 0.35, 0.45, 0.05, x, y + 0.025, z, 0x2a1e14, 12); cyl(OUT, 0.06, 0.06, 0.7, x, y + 0.4, z, 0xc8a050, 8); cyl(OUT, 0.8, 0.8, 0.04, x, y + 0.77, z, 0xfaf8f2, 20); cyl(OUT, 0.81, 0.86, 0.3, x, y + 0.62, z, 0xf2efe6, 20);
+      for (let q = 0; q < 4; q++) { const a = q * Math.PI / 2 + Math.PI / 4, cx = x + Math.cos(a) * 1.2, cz = z + Math.sin(a) * 1.2; chair(cx, cz, Math.abs(Math.cos(a)) > 0.7 ? -Math.sign(Math.cos(a)) : 0, Math.abs(Math.cos(a)) > 0.7 ? 0 : -Math.sign(Math.sin(a))); const px = x + Math.cos(a) * 0.5, pz = z + Math.sin(a) * 0.5; cyl(OUT, 0.17, 0.17, 0.015, px, y + 0.8, pz, 0xffffff, 12); wineGlass(px + Math.cos(a + 1.1) * 0.22, pz + Math.sin(a + 1.1) * 0.22, y + 0.79, q % 2 === 0); }
+      bottle(x + 0.12, z - 0.08, y + 0.79, wk++); cyl(OUT, 0.03, 0.03, 0.1, x - 0.12, y + 0.84, z + 0.1, 0xfff4e0, 6); bx(GLOW, x - 0.14, x - 0.1, y + 0.89, y + 0.93, z + 0.08, z + 0.12, 0xffb040);
+      bx(GLOW, x - 0.5, x + 0.5, TOPY - 0.9, TOPY - 0.85, z - 0.05, z + 0.05, 0xffe0a0); bx(GLOW, x - 0.05, x + 0.05, TOPY - 0.9, TOPY - 0.85, z - 0.5, z + 0.5, 0xffe0a0); cyl(OUT, 0.01, 0.01, 0.85, x, TOPY - 0.43, z, 0xc8a050, 4); for (let q = 0; q < 6; q++) { const a = q * Math.PI / 3; cyl(GLOW, 0.05, 0.05, 0.12, x + Math.cos(a) * 0.45, TOPY - 0.8, z + Math.sin(a) * 0.45, 0xfff0c0, 6); }
+    };
+    for (const x of [18, 24.5, 31, 37.5, 44, 50.5]) for (const z of [47.5, 53.5, 59.5, 65.5]) { if (x === 24.5 && z === 59.5) continue; rtable(x, z); }
+    // 窓ぎわのテーブル席(2人がけ)
+    const wtable = (x, z, ax) => { V(x - 0.45, x + 0.45, z - 0.45, z + 0.45, y + 0.78, y, 'table'); bx(OUT, x - 0.45, x + 0.45, y + 0.74, y + 0.78, z - 0.45, z + 0.45, 0xfaf8f2); bx(OUT, x - 0.05, x + 0.05, y, y + 0.74, z - 0.05, z + 0.05, 0xc8a050);
+      for (const s2 of [-1, 1]) { if (ax === 'z') chair(x + s2 * 0.8, z, -s2, 0); else chair(x, z + s2 * 0.8, 0, -s2); wineGlass(x + (ax === 'z' ? s2 * 0.2 : 0.15), z + (ax === 'z' ? 0.15 : s2 * 0.2), y + 0.78, true); }
+      bottle(x, z, y + 0.78, wk++); cyl(GLOW, 0.03, 0.03, 0.08, x - 0.15, y + 0.82, z - 0.15, 0xffb040, 6); };
+    for (const z of [45.5, 50, 54.5]) { wtable(62.6, z, 'x'); wtable(1.4, z, 'x'); }
+    for (const z of [71, 75.5]) wtable(62.6, z, 'x');
+    for (let x = 35; x < 58; x += 4.5) wtable(x, 78.6, 'z');
+    // バー(西の窓ぎわ):カウンター、後ろの棚にワインとグラス、スツール、グラスを吊るす棚
+    solid(R(0.3, 1.4, 58, 74), y, y + 3.4, 0x2a1a10); for (let lv = 0; lv < 4; lv++) { bx(OUT, 1.4, 1.55, y + 0.5 + lv * 0.7, y + 0.54 + lv * 0.7, 58, 74, 0xc8a050); for (let z = 58.3; z < 73.8; z += 0.22) ((z * 10 | 0) % 3 === 0 ? (lv % 2 ? wineGlass : (a, b2, c) => bottle(a, b2, c, lv + (z * 3 | 0))) : (a, b2, c) => bottle(a, b2, c, lv + (z * 7 | 0)))(1.35, z, y + 0.54 + lv * 0.7, true); }
+    for (let lv = 0; lv < 4; lv++) bx(GLOW, 1.4, 1.44, y + 1.1 + lv * 0.7, y + 1.14 + lv * 0.7, 58, 74, 0xffb070); neon(NI('BAR'), 1.5, y + 4.2, 66, 1, 0, 3); neon(NI('WINE'), 1.5, y + 3.6, 61, 1, 0, 2);
+    solid(R(4.2, 5.4, 58.5, 73.5), y, y + 1.1, 0x3a2414, 'counter'); bx(OUT, 4.1, 5.5, y + 1.1, y + 1.16, 58.4, 73.6, 0xf2ede4); bx(GLOW, 4.12, 4.16, y + 0.1, y + 1.0, 58.5, 73.5, 0xffb040);
+    for (let z = 59.2; z < 73.2; z += 1.4) { wineGlass(4.6, z, y + 1.16, true); if ((z * 10 | 0) % 2) bottle(5.0, z + 0.4, y + 1.16, z | 0); }
+    for (let z = 59.4; z < 73; z += 1.4) { V(6.15, 6.65, z - 0.25, z + 0.25, y + 0.85, y, 'chair'); cyl(OUT, 0.04, 0.04, 0.8, 6.4, y + 0.4, z, 0xc8a050, 6); cyl(OUT, 0.24, 0.24, 0.08, 6.4, y + 0.82, z, 0x5a1a24, 12); cyl(OUT, 0.2, 0.25, 0.03, 6.4, y + 0.015, z, 0xc8a050, 10); }
+    bx(OUT, 3.6, 5.6, y + 2.9, y + 3.0, 58.5, 73.5, 0x2a1a10); for (let z = 58.8; z < 73.4; z += 0.3) for (const x of [3.9, 4.4, 4.9, 5.3]) { const g = new THREE.CylinderGeometry(0.035, 0.055, 0.1, 8); g.translate(x, y + 2.8, z); bag(GL, colorize(g, GLASS)); }
+    // ワインセラー(仕切りの壁のレストラン側。ガラスの棚にワインを並べる)
+    solid(R(23, 41, 42.6, 43.4), y, y + 2.8, 0x2a1a10); bx(GL, 23, 41, y + 0.1, y + 2.7, 43.4, 43.46, 0xd8e8f0); for (let lv = 0; lv < 5; lv++) { bx(OUT, 23, 41, y + 0.2 + lv * 0.52, y + 0.23 + lv * 0.52, 42.7, 43.38, 0x8a6a3a); for (let x = 23.2; x < 40.9; x += 0.2) bottle(x, 43.05, y + 0.23 + lv * 0.52, lv + (x * 5 | 0)); }
+    bx(GLOW, 23, 41, y + 2.75, y + 2.8, 43.36, 43.42, 0xffb070); neon(NI('WINE'), 32, y + 3.6, 43.42, 0, 1, 3);
+    // ウェイティングのワゴン(ワインクーラー)と鉢植え
+    for (const [x, z] of [[13, 62], [56, 50], [44, 72]]) { V(x - 0.5, x + 0.5, z - 0.35, z + 0.35, y + 1.0, y, 'table'); bx(OUT, x - 0.5, x + 0.5, y + 0.8, y + 0.85, z - 0.35, z + 0.35, 0xc8a050); for (const dx of [-0.45, 0.45]) bx(OUT, x + dx - 0.03, x + dx + 0.03, y, y + 0.85, z - 0.03, z + 0.03, 0xc8a050); cyl(OUT, 0.16, 0.13, 0.3, x, y + 1.0, z, 0xd8dce4, 12); bottle(x + 0.03, z, y + 0.92, x | 0); bottle(x - 0.06, z + 0.05, y + 0.92, (x | 0) + 1); }
+
   }
 
   // ---------------- 広場で見る屋外ライブの人とスポットライト(イベントの時だけ) ----------------
@@ -636,6 +680,7 @@ beginStage('kabuki', KX);
   K_ANIM.push(flushQuads('kLed', new THREE.MeshBasicMaterial({ map: LEDBAR_T, side: THREE.DoubleSide })));
   K_DIM.screens.push(flushQuads('kScreen', new THREE.MeshBasicMaterial({ map: SCREEN_T, color: 0x8a8a8a })));
   flushQuads('kGacha', new THREE.MeshBasicMaterial({ map: GACHA_T }));
+  reg(flushQuads('kRest', new THREE.MeshBasicMaterial({ map: repT(canvasTex(128, 128, (g) => { g.fillStyle = '#3a1218'; g.fillRect(0, 0, 128, 128); g.strokeStyle = 'rgba(200,160,80,.45)'; g.lineWidth = 2; for (const [cx, cy] of [[0, 0], [128, 0], [0, 128], [128, 128], [64, 64]]) { g.beginPath(); g.arc(cx, cy, 26, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(cx, cy, 12, 0, Math.PI * 2); g.stroke(); } })), polygonOffset: true, polygonOffsetFactor: -2 })), K_DIM.mats);
   reg(flushQuads('kPoster', new THREE.MeshBasicMaterial({ map: POSTER_T })), K_DIM.mats);
   flushQuads('kNeon', new THREE.MeshBasicMaterial({ map: NEON_T, transparent: true, depthWrite: false }));
   QUADS.clear();
@@ -671,7 +716,7 @@ for (const h of [
   { name: 'KABUKI CAFE', zx: 40, zz: 34.6, nx: 0, nz: 1, zy: KL(1), sign: { x: 44.5, y: KL(1) + 2.6, z: 31.3, ry: 0 } },
   { name: 'Y PLACE プールサイド', zx: 68, zz: 74, nx: -1, nz: 0, zy: KL(K_YP), sign: { x: 71.6, y: KL(K_YP) + 2.0, z: 74, ry: -Math.PI / 2 } },
   { name: 'KABU CINEMAS ラウンジ', zx: 48, zz: 41, nx: 0, nz: -1, zy: KL(4), sign: { x: 52, y: KL(4) + 2.4, z: 45.4, ry: Math.PI } },
-  { name: '展望ラウンジ', zx: 32, zz: 56, nx: 0, nz: -1, zy: KL(K_OBS), sign: { x: 36, y: KL(K_OBS) + 2.4, z: 58.6, ry: Math.PI } },
+  { name: '展望ラウンジ', zx: 32, zz: 35, nx: 0, nz: -1, zy: KL(K_OBS), sign: { x: 36, y: KL(K_OBS) + 2.4, z: 37.6, ry: Math.PI } },
 ]) {
   const hh = { ...h, park: true, stage: 'kabuki', closed: 0, assigned: true, x: h.zx + KX, z: h.zz, zx: h.zx + KX, sign: { ...h.sign, x: h.sign.x + KX } };
   HOTELS.push(hh);

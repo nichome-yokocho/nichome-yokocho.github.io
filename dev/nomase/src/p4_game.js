@@ -225,7 +225,7 @@ const STAGES = {
     name: '歌舞伎町タワー', sub: '1〜7階・クレーンとガチャの迷路・映画館・展望フロア・シネシティ広場',
     bound: { x0: KX - 1, x1: KX + 112, z0: -6, z1: 86 },
     spawns: [KP(43, 52, Math.PI), KP(44, 60, Math.PI, KL(1)), KP(90, 30, Math.PI / 2), KP(44, 35, 0, KL(4)),
-      KP(40, 26, 0, KL(2)), KP(40, 56, Math.PI, KL(3)), KP(71, 62, Math.PI / 2, KL(3)), KP(30, 50, 0, KL(6)), KP(56, 23, -Math.PI / 2), KP(23.5, 14.5, 0, KL(1))],
+      KP(40, 26, 0, KL(2)), KP(40, 56, Math.PI, KL(3)), KP(71, 62, Math.PI / 2, KL(3)), KP(34.2, 50.5, 0, KL(6)), KP(56, 23, -Math.PI / 2), KP(23.5, 14.5, 0, KL(1))],
     events: ['happy', 'champ', 'king', 'tequila', 'full', 'black', 'gacha', 'movie', 'live'],
     tequila: { x: KX + 88, z: 30, y: 0 },
     items: () => [[KP(60, 23, 0), 'highball'], [KP(43, 52, 0), 'champagne'], [KP(88, 30, 0), 'highball'], [KP(104, 40, 0, 1.0), 'ukon'], [KP(23.5, 14.5, 0, KL(1)), 'chamisul'], [KP(40, 46, 0, KL(1)), 'highball'],
@@ -238,7 +238,7 @@ const STAGES = {
   gym: {
     name: 'SOMETIME FITNESS', sub: 'ジム・ロッカー・サウナ・銭湯・駐車場',
     bound: { x0: GX - 10, x1: GX + 104, z0: -6, z1: 104 },
-    spawns: [GP(44, 70, Math.PI), GP(63.5, 34, 0), GP(52, 8, 0), GP(70, 52, -Math.PI / 2), GP(30, 53, 0), GP(11, 32, 0), GP(96, 30, Math.PI / 2), GP(80, 85, Math.PI), GP(44, 25, 0), GP(84, 8, 0)],
+    spawns: [GP(44, 70, Math.PI), GP(63.5, 34, 0), GP(52, 8, 0), GP(70, 52, -Math.PI / 2), GP(30, 53, 0), GP(11, 32, 0), GP(96, 30, Math.PI / 2), GP(80, 85, Math.PI), GP(44, 27.6, 0), GP(84, 8, 0)],
     events: ['happy', 'champ', 'king', 'tequila', 'full', 'night', 'crowd', 'protein'],
     tequila: { x: GX + 63.5, z: 32, y: 0 },
     items: () => [[GP(27, 8, 0), 'rocket'], [GP(84, 6, 0), 'rocket'], [GP(87, 9, 0), 'tequila'], [GP(96, 15, 0), 'champagne'], [GP(44, 58, 0), 'water'], [GP(63.5, 30, 0), 'highball'], [GP(46, 7.5, 0), 'chamisul'],
@@ -649,7 +649,7 @@ for (const b of modesEl.querySelectorAll('button')) b.addEventListener('pointerd
   setAtkMode(atkMode === m ? 'drink' : m);
 });
 // 視点の切り替え:近い3人称 → 遠い3人称 → 1人称
-const VIEWS = [{ name: '3人称', back: 4.7, right: 0.95, up: 2.25 }, { name: '遠め', back: 8.5, right: 0.6, up: 3.3 }, { name: '1人称', back: -0.25, right: 0, up: 1.95, fp: true }];
+const VIEWS = [{ name: '3人称', back: 4.7, right: 0, up: 2.25 }, { name: '遠め', back: 8.5, right: 0, up: 3.3 }, { name: '1人称', back: -0.25, right: 0, up: 1.95, fp: true }];
 G.view = 0;
 function cycleView() { G.view = (G.view + 1) % VIEWS.length; $('viewBtn').textContent = '👁 ' + VIEWS[G.view].name; try { localStorage.setItem('nomase-view', G.view); } catch (e) { /* 何もしない */ } }
 try { const v = +localStorage.getItem('nomase-view'); if (v >= 0 && v < 3) G.view = v; } catch (e) { /* 何もしない */ }
