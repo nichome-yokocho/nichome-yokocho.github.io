@@ -131,23 +131,23 @@ beginStage('gym', GX);
   const wall = (r, col = WALL, h = GH, tag = 'bldg') => solid(r, 0, h, col, tag);
   const art = (x0, x1, z, nz, y0 = 0.4, y1 = 5.4) => quad('gArt', (x0 + x1) / 2, (y0 + y1) / 2, z + nz * 0.02, 0, nz, x1 - x0, y1 - y0, [x0 / 12, 0, x1 / 12, 1]);
   const artx = (z0, z1, x, nx, y0 = 0.4, y1 = 5.4) => quad('gArt', x + nx * 0.02, (y0 + y1) / 2, (z0 + z1) / 2, nx, 0, z1 - z0, y1 - y0, [z0 / 12, 0, z1 / 12, 1]);
-  const doorGap = (r, axis, a, b, list = true) => { // 壁 r に a〜b の入口(高さ2.7の上は壁)
+  const doorGap = (r, axis, a, b, list = true) => { // 壁 r に a〜b の入口(高さ5.2の上は壁)
     const parts = axis === 'x' ? subRects(r, [R(a, b, r.z0 - 1, r.z1 + 1)]) : subRects(r, [R(r.x0 - 1, r.x1 + 1, a, b)]);
     for (const p of parts) wall(p);
-    const top = axis === 'x' ? R(a, b, r.z0, r.z1) : R(r.x0, r.x1, a, b); V(top.x0, top.x1, top.z0, top.z1, GH, 2.8, 'bldg'); bx(IN, top.x0, top.x1, 2.8, GH, top.z0, top.z1, WALL);
-    bx(GLOW, top.x0 - 0.02, top.x1 + 0.02, 2.75, 2.85, top.z0 - 0.02, top.z1 + 0.02, NEONP);
+    const top = axis === 'x' ? R(a, b, r.z0, r.z1) : R(r.x0, r.x1, a, b); V(top.x0, top.x1, top.z0, top.z1, GH, 5.2, 'bldg'); bx(IN, top.x0, top.x1, 5.2, GH, top.z0, top.z1, WALL);
+    bx(GLOW, top.x0 - 0.02, top.x1 + 0.02, 5.15, 5.25, top.z0 - 0.02, top.z1 + 0.02, NEONP);
     if (list) G_DOORS.push(axis === 'x' ? [(a + b) / 2, (r.z0 + r.z1) / 2, 'z'] : [(r.x0 + r.x1) / 2, (a + b) / 2, 'x']);
   };
   // 外壁(北・西・東。東に裏口)
   wall(R(-0.6, 90.6, -0.6, 0)); wall(R(-0.6, 0, 0, 64.6)); doorGap(R(90, 90.6, 0, 64.6), 'z', 13.2, 16.8);
-  bx(GLOW, 90.6, 90.7, 2.7, 3.0, 13, 17, 0x7aff9a); sign(13, 90.72, 3.4, 15, 1, 0, 2.4);
+  bx(GLOW, 90.6, 90.7, 5.2, 5.5, 13, 17, 0x7aff9a); sign(13, 90.72, 5.9, 15, 1, 0, 2.4);
   // 南の面:ロッカーとシャワーの所は壁、入口、有酸素エリアの大きな窓
   wall(R(0, 22, 64, 64.6)); wall(R(22, 40.5, 64, 64.6)); wall(R(47.5, 52, 64, 64.6));
   for (const x of [38, 40.5, 47.5]) void x;
   { V(52, 90, 64, 64.6, GH, 0, 'glass'); G_RADAR.solid.push(gAbs(R(52, 90, 64, 64.6))); bx(GL, 52, 90, 0.4, 4.9, 64.2, 64.4, 0xcfd8ff); bx(OUT, 52, 90, 0, 0.4, 64, 64.6, 0x1a1920); bx(OUT, 52, 90, 4.9, GH, 64, 64.6, 0x1a1920); for (let x = 52; x <= 90.01; x += 4.75) bx(OUT, x - 0.12, x + 0.12, 0, 4.9, 64, 64.6, 0x1a1920); bx(GLOW, 52, 90, 0.38, 0.45, 64.6, 64.65, 0x5a4aff); }
   // 入口(青く光る枠のドア)
-  bx(GLOW, 40.4, 40.8, 0, 4.0, 64.1, 64.7, 0xbfe4ff); bx(GLOW, 47.2, 47.6, 0, 4.0, 64.1, 64.7, 0xbfe4ff); bx(GLOW, 40.4, 47.6, 3.8, 4.1, 64.1, 64.7, 0xbfe4ff);
-  bx(IN, 40.8, 47.2, 4.1, GH, 64, 64.6, 0x1a1920); V(40.5, 47.5, 64, 64.6, GH, 4.1, 'bldg');
+  bx(GLOW, 40.4, 40.8, 0, 4.9, 64.1, 64.7, 0xbfe4ff); bx(GLOW, 47.2, 47.6, 0, 4.9, 64.1, 64.7, 0xbfe4ff); bx(GLOW, 40.4, 47.6, 4.6, 4.9, 64.1, 64.7, 0xbfe4ff);
+  bx(IN, 40.8, 47.2, 4.9, GH, 64, 64.6, 0x1a1920); V(40.5, 47.5, 64, 64.6, GH, 4.9, 'bldg');
   G_DOORS.push([44, 64.3, 'z']);
   // 事務所(受付カウンターとプロテインバー)
   { const r = ROOMS.office;
@@ -167,7 +167,7 @@ beginStage('gym', GX);
     doorGap(R(r.x1 - 0.4, r.x1, 54, 64), 'z', 57, 62); wall(R(r.x1 - 0.4, r.x1, 44, 54));
     doorGap(R(r.x0, r.x1, r.z0, r.z0 + 0.4), 'x', 28, 32);
     doorGap(R(r.x0, r.x0 + 0.4, r.z0, 52), 'z', 44, 48); doorGap(R(r.x0, r.x0 + 0.4, 52, r.z1), 'z', 56, 60);
-    sign(1, r.x1 + 0.03, 3.4, 59.5, 1, 0, 3);
+    sign(1, r.x1 + 0.03, 5.9, 59.5, 1, 0, 3);
     const lockRow = (x, z0, z1) => { solid(R(x - 0.6, x + 0.6, z0, z1), 0, 2.4, 0x3a2a5a, 'locker'); for (let z = z0 + 0.5; z < z1; z += 1) for (const s of [1, -1]) quad('gLock', x + s * 0.61, 1.2, z, s, 0, 0.95, 2.3, null); bx(GLOW, x - 0.62, x + 0.62, 2.4, 2.48, z0, z1, NEONP); };
     lockRow(26.6, 43, 52); lockRow(26.6, 54, 62); lockRow(33, 43, 52); lockRow(33, 54, 62);
     for (const [x, z0, z1] of [[29.8, 44, 51], [29.8, 55, 61]]) solid(R(x - 0.45, x + 0.45, z0, z1), 0, 0.5, 0x8a6a4a, 'bench', OUT);
@@ -178,12 +178,12 @@ beginStage('gym', GX);
     wall(R(r.x1 - 0.4, r.x1, r.z0, r.z1)); doorGap(R(r.x0, r.x0 + 0.4, r.z0, r.z1), 'z', 30, 35);
     solid(R(r.x1 - 1.4, r.x1 - 0.4, 26, 38), 0, 0.9, 0x1a1820, 'counter'); bx(GLOW, r.x1 - 1.45, r.x1 - 0.4, 0.9, 0.96, 26, 38, 0xffffff);
     for (let z = 27; z < 38; z += 2.5) { quad('gMirror', r.x1 - 0.42, 2.2, z + 0.5, -1, 0, 2.0, 2.4, null); bx(GLOW, r.x1 - 0.5, r.x1 - 0.42, 0.95, 3.5, z + 1.6, z + 1.7, 0xfff2d8); cyl(OUT, 0.25, 0.25, 0.6, r.x1 - 2.2, 0.3, z + 0.5, 0x3a3842, 8); }
-    sign(7, r.x0 + 8, 4.2, r.z1 - 0.43, 0, -1, 4); }
+    sign(7, r.x0 + 8, 5.9, r.z1 - 0.43, 0, -1, 4); }
   // サウナ(ガラス張り。奥の板壁の一部は通り抜けられる=隠し部屋への入口)
   { const r = ROOMS.sauna;
-    for (const [a, b] of [[r.x0, 27], [29.6, r.x1]]) bx(GL, a, b, 0, 3.2, r.z1 - 0.3, r.z1 - 0.1, 0xffc890); bx(IN, r.x0, r.x1, 3.2, GH, r.z1 - 0.4, r.z1, WALL);
+    for (const [a, b] of [[r.x0, 27], [29.6, r.x1]]) bx(GL, a, b, 0, 5.2, r.z1 - 0.3, r.z1 - 0.1, 0xffc890); bx(IN, r.x0, r.x1, 5.2, GH, r.z1 - 0.4, r.z1, WALL);
     // 入口(ガラスのドアの所だけ通れる)
-    V(r.x0, 27, r.z1 - 0.4, r.z1, GH, 0, 'glass'); V(29.6, r.x1, r.z1 - 0.4, r.z1, GH, 0, 'glass'); V(27, 29.6, r.z1 - 0.4, r.z1, GH, 3.2, 'bldg');
+    V(r.x0, 27, r.z1 - 0.4, r.z1, GH, 0, 'glass'); V(29.6, r.x1, r.z1 - 0.4, r.z1, GH, 0, 'glass'); V(27, 29.6, r.z1 - 0.4, r.z1, GH, 5.2, 'bldg');
     G_DOORS.push([28.3, r.z1 - 0.2, 'z']);
     wall(R(r.x0, r.x0 + 0.4, r.z0, r.z1)); wall(R(r.x1 - 0.4, r.x1, r.z0, r.z1));
     wall(R(r.x0, 26, r.z0 - 0.4, r.z0)); wall(R(28.8, r.x1, r.z0 - 0.4, r.z0));
@@ -193,7 +193,7 @@ beginStage('gym', GX);
     solid(R(r.x1 - 3.4, r.x1 - 0.4, 20, 23.4), 0, 1.0, 0x3a3a42, 'heater', OUT); for (let k = 0; k < 8; k++) bx(GLOW, r.x1 - 3.2 + (k % 4) * 0.7, r.x1 - 2.8 + (k % 4) * 0.7, 1.0, 1.25, 20.3 + Math.floor(k / 4) * 1.4, 20.8 + Math.floor(k / 4) * 1.4, 0xff6a3a);
     quad('gWood', 30, 3.5, r.z0 + 0.02, 0, 1, 16, 7, [0, 0, 8, 1]);
     bx(GLOW, r.x0 + 0.5, r.x1 - 0.5, 0.2, 0.3, r.z0 + 4.45, r.z0 + 4.55, 0xffa23a);
-    sign(5, 30, 4.0, r.z1 + 0.02, 0, 1, 3.4); }
+    sign(5, 30, 5.9, r.z1 + 0.02, 0, 1, 3.4); }
   // 隠し部屋(サウナの奥。銭湯側にも通り抜けられる板がある)
   { const r = ROOMS.hidden;
     wall(R(r.x0 - 0.6, r.x1 + 6, 0, r.z0)); wall(R(r.x1, r.x1 + 6, r.z0, r.z1 + 0.4)); wall(R(r.x0 - 0.4, r.x0, r.z0, 8));
@@ -211,27 +211,27 @@ beginStage('gym', GX);
     for (const q of [R(B.x0, B.x1, B.z0, B.z0 + 0.4), R(B.x0, B.x1, B.z1 - 0.4, B.z1), R(B.x0, B.x0 + 0.4, B.z0, B.z1), R(B.x1 - 0.4, B.x1, B.z0, B.z1)]) solid(q, 0, 0.5, 0x8a96a8, 'rim', OUT, false);
     floorQuad('gWater', B.x0 + 0.4, B.z0 + 0.4, B.x1 - 0.4, B.z1 - 0.4, 0.42, null, 0x4ab8e8);
     for (let z = 27; z < 39; z += 2.2) { solid(R(r.x0, r.x0 + 0.8, z - 0.8, z + 0.8), 0, 0.7, 0xc8ccd4, 'counter', OUT, false); quad('gMirror', r.x0 + 0.02, 1.8, z, 1, 0, 1.2, 1.3, null); cyl(OUT, 0.22, 0.22, 0.35, r.x0 + 1.6, 0.18, z, 0xffd23a, 8); cyl(OUT, 0.28, 0.2, 0.3, r.x0 + 1.6, 0.5, z + 0.5, 0xffa23a, 8); }
-    sign(6, 22.38, 4.2, 32.5, 1, 0, 3.4); quad('gTile', 0.02, 4.5, 24, 1, 0, 32, 6, [0, 0, 10, 2]); }
+    sign(6, 22.38, 5.9, 32.5, 1, 0, 3.4); quad('gTile', 0.02, 4.5, 24, 1, 0, 32, 6, [0, 0, 10, 2]); }
   // タンニングルーム(日焼けマシン)
   { const r = ROOMS.tanning;
     for (const x of [7, 14]) wall(R(x - 0.15, x + 0.15, r.z0 + 0.4, r.z0 + 7), WALL, 3.2);
     for (const x of [3.5, 10.5, 17.6]) { solid(R(x - 1.2, x + 1.2, 41.2, 46.6), 0, 0.95, 0x2a2a34, 'tanbed', OUT); bx(GLOW, x - 1.1, x + 1.1, 0.95, 1.05, 41.3, 46.5, 0x5aa8ff); bx(GL, x - 1.15, x + 1.15, 1.05, 1.6, 41.3, 46.5, 0x9ad8ff); }
-    sign(4, 22.38, 3.6, 46, 1, 0, 3); bx(GLOW, 0.5, 21.5, GH - 0.3, GH - 0.2, 44, 44.2, 0x5aa8ff); }
+    sign(4, 22.38, 5.9, 46, 1, 0, 3); bx(GLOW, 0.5, 21.5, GH - 0.3, GH - 0.2, 44, 44.2, 0x5aa8ff); }
   // シャワールーム
   { const r = ROOMS.shower;
     wall(R(r.x0, r.x1, r.z0, r.z0 + 0.4)); doorGap(R(r.x0, r.x0 + 0.4, r.z0 + 0.4, r.z1), 'z', 56, 59.5);
     for (let x = 12.4; x < 21.5; x += 2.4) { wall(R(x - 0.06, x + 0.06, 60.2, 64), 0xd8dce4, 2.4); bx(GL, x + 0.1, x + 2.2, 0.1, 2.2, 60.1, 60.2, 0xcfe8ff); bx(OUT, x + 1.0, x + 1.4, 2.2, 2.4, 62.8, 63.4, 0xb8bcc4); }
-    sign(2, 22.38, 3.4, 58, 1, 0, 3); }
+    sign(2, 22.38, 5.9, 58, 1, 0, 3); }
   // トイレ
   { const r = ROOMS.toilet;
     for (let z = 52.4; z < 63; z += 2.4) { wall(R(r.x0, 4, z - 0.06, z + 0.06), 0xd8d0e8, 2.2); solid(R(r.x0 + 0.2, r.x0 + 1.0, z + 0.8, z + 1.6), 0, 0.45, 0xf4f4f4, 'toilet', OUT, false); }
     for (const z of [55, 57, 59]) solid(R(r.x1 - 0.6, r.x1, z - 0.3, z + 0.3), 0, 1.3, 0xf4f4f4, 'toilet', OUT, false);
     solid(R(5.5, 9.5, 63, 63.8), 0, 0.9, 0x1a1820, 'counter', OUT, false); quad('gMirror', 7.5, 1.9, 63.98, 0, -1, 3.6, 1.4, null);
-    sign(3, 12.42, 3.4, 57.7, 1, 0, 2.6); }
+    sign(3, 12.42, 5.9, 57.7, 1, 0, 2.6); }
   // 倉庫(スタッフ専用)
   { const r = ROOMS.store;
     doorGap(R(r.x0, r.x1, r.z1, r.z1 + 0.4), 'x', 80, 82.6); wall(R(r.x0, r.x0 + 0.4, r.z0, r.z1));
-    sign(8, 81.3, 3.4, r.z1 + 0.42, 0, 1, 3.2);
+    sign(8, 81.3, 5.9, r.z1 + 0.42, 0, 1, 3.2);
     for (const [x0, x1, z0, z1] of [[84, 89.6, 0.4, 1.6], [84, 89.6, 4.0, 5.2], [79, 82.5, 0.4, 1.6]]) { solid(R(x0, x1, z0, z1), 0, 3.0, 0x5a5a62, 'shelf'); for (let y = 0.4; y < 3; y += 0.9) for (let x = x0 + 0.3; x < x1 - 0.5; x += 0.9) bx(OUT, x, x + 0.7, y, y + 0.6, z0 + 0.1, z1 - 0.1, spick([0xb88a5a, 0xa87a4a, 0x8a6a4a, 0x7a3fd8])); }
     for (const [x, z] of [[80.5, 7], [86.5, 8.5]]) { for (let k = 0; k < 6; k++) cyl(OUT, 0.9 - k * 0.05, 0.9 - k * 0.05, 0.12, x, 0.06 + k * 0.13, z, 0x1a1a20, 14); V(x - 0.9, x + 0.9, z - 0.9, z + 0.9, 0.8, 0, 'box'); }
     for (let k = 0; k < 5; k++) solid(R(85, 89.4, 10.6 - k * 0.0, 11.6), 0, 0.25 * (k + 1), 0x2a2a34, 'box', OUT, false);
@@ -244,50 +244,222 @@ beginStage('gym', GX);
 
   // ---------------- マシン ----------------
   const MACH = (r, h, tag = 'machine') => { V(r.x0, r.x1, r.z0, r.z1, h, 0, tag); G_RADAR.solid.push(gAbs(r)); };
+  const FR = 0x2c2b33, FR2 = 0x3e3c48, CHR = 0xc4c8d2, PAD = 0x19171f, PADP = 0x5a2ab8, PLT = 0x4a4a54, RUBB = 0x151518, IRON = 0x232328;
+  // 部品を置く(f=1 なら +z が使う人の側、f=-1 なら180度まわす)
+  const put = (g, col, x, y, z, f = 1, lx = 0, lz = 0, key = OUT) => { if (f < 0) g.rotateY(Math.PI); g.translate(x + f * lx, y, z + f * lz); bag(key, colorize(g, col)); };
+  const wHx = (r, len, x, y, z, col, seg = 10) => { const g = new THREE.CylinderGeometry(r, r, len, seg); g.rotateZ(Math.PI / 2); g.translate(x, y, z); bag(OUT, colorize(g, col)); };
+  const wHz = (r, len, x, y, z, col, seg = 10) => { const g = new THREE.CylinderGeometry(r, r, len, seg); g.rotateX(Math.PI / 2); g.translate(x, y, z); bag(OUT, colorize(g, col)); };
+  const loc = (x, z, f = 1) => {
+    const L = {
+      b: (lx0, lx1, y0, y1, lz0, lz1, col, key) => put(new THREE.BoxGeometry(lx1 - lx0, y1 - y0, lz1 - lz0), col, x, (y0 + y1) / 2, z, f, (lx0 + lx1) / 2, (lz0 + lz1) / 2, key),
+      t: (w, h, d, lx, y, lz, col, a) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateX(a); put(g, col, x, y, z, f, lx, lz); }, // a>0:縦の板は上が +lz へ、横の板は -lz の端が上がる
+      c: (r, h, lx, y, lz, col, seg = 10) => put(new THREE.CylinderGeometry(r, r, h, seg), col, x, y, z, f, lx, lz),
+      hx: (r, len, lx, y, lz, col, seg = 10) => { const g = new THREE.CylinderGeometry(r, r, len, seg); g.rotateZ(Math.PI / 2); put(g, col, x, y, z, f, lx, lz); },
+      hz: (r, len, lx, y, lz, col, seg = 10) => { const g = new THREE.CylinderGeometry(r, r, len, seg); g.rotateX(Math.PI / 2); put(g, col, x, y, z, f, lx, lz); },
+      bar: (lx, y1, lz1, y2, lz2, col, th = 0.06) => { const dy = y2 - y1, dz = lz2 - lz1; const g = new THREE.BoxGeometry(th, Math.hypot(dy, dz), th); g.rotateX(Math.atan2(dz, dy)); put(g, col, x, (y1 + y2) / 2, z, f, lx, (lz1 + lz2) / 2); },
+      // シート(柱つき)と背もたれ(lean>0 で上が後ろ(-lz)へ倒れる)
+      seat: (lz, y, col, w = 0.44, d = 0.42) => { L.b(-0.05, 0.05, 0.1, y, lz - 0.05, lz + 0.05, FR2); L.b(-w / 2 - 0.02, w / 2 + 0.02, y - 0.03, y, lz - d / 2 - 0.02, lz + d / 2 + 0.02, FR); L.b(-w / 2, w / 2, y, y + 0.11, lz - d / 2, lz + d / 2, col); },
+      back: (lz, y0, h, lean, col, w = 0.42) => { L.t(w, h, 0.1, 0, y0 + (h / 2) * Math.cos(lean), lz - (h / 2) * Math.sin(lean), col, -lean); L.bar(0, 0.1, lz - 0.12, y0 + h * 0.5 * Math.cos(lean), lz - 0.06 - h * 0.5 * Math.sin(lean), FR2, 0.07); },
+      grip: (lx, y, lz, len = 0.22, ax = 'z') => (ax === 'z' ? L.hz : ax === 'x' ? L.hx : L.c)(0.026, len, lx, y, lz, RUBB, 8),
+    };
+    return L;
+  };
+  // 重りの柱(紫のカバー、ガイドの棒、プレート、ピン、名前の札)
+  const MNAMES = ['CHEST PRESS', 'SHOULDER PRESS', 'LAT PULLDOWN', 'SEATED ROW', 'LEG EXTENSION', 'LEG CURL', 'PEC FLY', 'ABDOMINAL', 'HIP ADDUCTION', 'ASSIST DIP / CHIN', 'LEG PRESS', 'BICEPS CURL', 'CABLE CROSSOVER'];
+  const mlabUV = (k) => [0, 1 - (k + 1) / MNAMES.length + 0.004, 1, 1 - k / MNAMES.length - 0.004];
+  const stack = (x, z, f, L, k) => {
+    L.b(-0.44, 0.44, 0, 0.1, -1.18, -0.62, FR);
+    for (const s of [-1, 1]) { L.b(s * 0.44 - 0.04, s * 0.44 + 0.04, 0.1, 2.05, -1.18, -0.62, FR2); L.b(s * 0.4 - 0.012, s * 0.4 + 0.012, 0.3, 1.9, -0.64, -0.6, NEONP, GLOW); L.c(0.012, 1.85, s * 0.15, 1.02, -0.9, CHR, 6); }
+    L.b(-0.44, 0.44, 0.1, 2.05, -1.2, -1.16, FR2);
+    for (let y = 0.14; y < 1.1; y += 0.072) L.b(-0.22, 0.22, y, y + 0.064, -1.02, -0.78, PLT);
+    L.b(-0.22, 0.22, 1.1, 1.16, -1.02, -0.78, CHR); L.b(0.2, 0.3, 0.62, 0.66, -0.92, -0.88, 0xe83a3a); L.c(0.016, 0.95, 0, 1.6, -0.9, CHR, 6);
+    L.b(-0.48, 0.48, 2.0, 2.22, -1.2, -0.6, FR); L.hx(0.07, 0.06, 0, 1.95, -0.6, CHR, 12);
+    quad('gMlab', x + f * 0, 2.11, z + f * -0.595, 0, f, 0.84, 0.16, mlabUV(k));
+  };
+  const MBUILD = [
+    (L, P) => { // チェストプレス
+      L.seat(-0.02, 0.5, P); L.back(-0.36, 0.62, 0.85, 0.12, P);
+      for (const s of [-1, 1]) { L.b(s * 0.5 - 0.04, s * 0.5 + 0.04, 0.1, 1.8, -0.62, -0.52, FR); L.bar(s * 0.44, 1.75, -0.56, 1.08, 0.36, FR2, 0.07); L.grip(s * 0.44, 1.08, 0.42, 0.26, 'y'); L.hx(0.026, 0.14, s * 0.37, 1.08, 0.36, RUBB, 8); }
+      L.hx(0.06, 1.0, 0, 1.76, -0.56, FR, 12); L.b(-0.08, 0.08, 0, 0.1, -0.62, 0.7, FR); L.b(-0.3, 0.3, 0.1, 0.14, 0.52, 0.72, FR2);
+    },
+    (L, P) => { // ショルダープレス
+      L.seat(0, 0.52, P); L.back(-0.3, 0.64, 1.05, 0.04, P);
+      for (const s of [-1, 1]) { L.b(s * 0.5 - 0.04, s * 0.5 + 0.04, 0.1, 1.3, -0.62, -0.52, FR); L.bar(s * 0.42, 1.0, -0.58, 1.62, -0.08, FR2, 0.07); L.grip(s * 0.42, 1.64, 0.02, 0.24, 'z'); }
+      L.hx(0.06, 1.0, 0, 1.0, -0.58, FR, 12); L.b(-0.08, 0.08, 0, 0.1, -0.62, 0.6, FR); L.b(-0.28, 0.28, 0.1, 0.14, 0.42, 0.62, FR2);
+    },
+    (L, P) => { // ラットプルダウン
+      L.seat(0.15, 0.5, P, 0.46, 0.44); L.b(-0.05, 0.05, 0.1, 0.82, 0.48, 0.56, FR2); L.hx(0.075, 0.5, 0, 0.88, 0.46, P, 12);
+      L.b(-0.08, 0.08, 0, 0.1, -0.62, 0.7, FR); L.b(-0.07, 0.07, 2.04, 2.16, -0.62, 0.32, FR); L.hx(0.06, 0.06, 0, 2.0, 0.26, CHR, 12);
+      L.b(-0.008, 0.008, 1.62, 1.98, 0.25, 0.27, CHR); L.hx(0.016, 1.3, 0, 1.6, 0.26, CHR, 8); for (const s of [-1, 1]) { L.bar(s * 0.68, 1.6, 0.26, 1.5, 0.3, CHR, 0.03); L.grip(s * 0.5, 1.6, 0.26, 0.26, 'x'); }
+    },
+    (L, P) => { // シーテッドロー(スタックの方を向いて座る)
+      L.seat(0.42, 0.46, P, 0.44, 0.46); L.b(-0.05, 0.05, 0.1, 1.0, -0.2, -0.12, FR2); L.b(-0.2, 0.2, 0.82, 1.3, -0.1, 0.02, P);
+      for (const s of [-1, 1]) { L.b(s * 0.5 - 0.04, s * 0.5 + 0.04, 0.1, 1.85, -0.62, -0.52, FR); L.bar(s * 0.36, 1.8, -0.57, 1.12, -0.22, FR2, 0.07); L.grip(s * 0.36, 1.12, -0.16, 0.24, 'y'); }
+      L.hx(0.06, 1.0, 0, 1.8, -0.57, FR, 12); L.b(-0.08, 0.08, 0, 0.1, -0.62, 0.8, FR); L.b(-0.28, 0.28, 0.1, 0.16, 0.85, 1.05, FR2);
+    },
+    (L, P) => { // レッグエクステンション
+      L.seat(-0.02, 0.56, P, 0.46, 0.46); L.back(-0.34, 0.68, 0.72, 0.2, P);
+      L.hx(0.07, 0.5, 0, 0.82, 0.18, P, 12); L.b(-0.05, 0.05, 0.6, 0.82, 0.16, 0.2, FR2);
+      L.hx(0.05, 0.62, 0, 0.6, 0.22, FR, 12); for (const s of [-1, 1]) { L.bar(s * 0.3, 0.6, 0.22, 0.34, 0.46, FR2, 0.06); L.grip(s * 0.32, 0.62, -0.05, 0.28, 'z'); }
+      L.hx(0.075, 0.5, 0, 0.34, 0.46, P, 12); L.b(-0.08, 0.08, 0, 0.1, -0.62, 0.5, FR);
+    },
+    (L, P) => { // ライイングレッグカール
+      for (const lz of [-0.55, 0.45]) L.b(-0.06, 0.06, 0.1, 0.68, lz - 0.05, lz + 0.05, FR2);
+      L.b(-0.24, 0.24, 0.66, 0.7, -0.62, 0.7, FR); L.t(0.44, 0.1, 0.78, 0, 0.78, -0.22, P, 0.08); L.b(-0.22, 0.22, 0.72, 0.84, 0.22, 0.66, P);
+      L.hx(0.05, 0.6, 0, 0.74, 0.7, FR, 12); for (const s of [-1, 1]) { L.bar(s * 0.28, 0.74, 0.7, 1.0, 0.96, FR2, 0.06); L.grip(s * 0.3, 0.74, -0.5, 0.24, 'z'); }
+      L.hx(0.075, 0.5, 0, 1.0, 0.96, P, 12); L.b(-0.08, 0.08, 0, 0.1, -0.62, 1.0, FR);
+    },
+    (L, P) => { // ペックフライ
+      L.seat(0, 0.5, P); L.back(-0.3, 0.62, 1.05, 0.03, P);
+      L.b(-0.06, 0.06, 0.1, 1.85, -0.58, -0.5, FR); L.b(-0.36, 0.36, 1.78, 1.86, -0.58, -0.5, FR);
+      for (const s of [-1, 1]) { L.c(0.06, 0.16, s * 0.34, 1.82, -0.42, CHR, 12); L.b(Math.min(s * 0.34, s * 0.64), Math.max(s * 0.34, s * 0.64), 1.74, 1.82, -0.46, -0.38, FR2); L.b(s * 0.64 - 0.04, s * 0.64 + 0.04, 1.74, 1.82, -0.46, 0.14, FR2); L.b(s * 0.6 - 0.05, s * 0.6 + 0.05, 0.98, 1.62, 0.04, 0.2, P); L.grip(s * 0.66, 1.4, 0.2, 0.32, 'y'); }
+      L.b(-0.08, 0.08, 0, 0.1, -0.62, 0.55, FR);
+    },
+    (L, P) => { // アブドミナル
+      L.seat(0.05, 0.5, P); L.back(-0.24, 0.62, 0.72, 0.32, P);
+      L.b(-0.05, 0.05, 0.1, 1.7, -0.62, -0.54, FR); L.bar(0, 1.66, -0.58, 1.5, 0.12, FR2, 0.07);
+      for (const s of [-1, 1]) { L.b(s * 0.16 - 0.09, s * 0.16 + 0.09, 1.08, 1.42, 0.12, 0.2, P); L.grip(s * 0.24, 1.55, 0.12, 0.22, 'x'); }
+      L.hx(0.06, 0.42, 0, 0.28, 0.5, P, 12); L.b(-0.04, 0.04, 0.1, 0.28, 0.46, 0.54, FR2); L.b(-0.08, 0.08, 0, 0.1, -0.62, 0.6, FR);
+    },
+    (L, P) => { // ヒップアダクション
+      L.seat(0.1, 0.5, P, 0.48, 0.5); L.back(-0.2, 0.62, 0.8, 0.38, P);
+      for (const s of [-1, 1]) { L.c(0.05, 0.4, s * 0.24, 0.3, 0.15, FR, 10); L.b(s * 0.24 - 0.03, s * 0.24 + 0.03, 0.3, 0.36, 0.15, 0.52, FR2); L.b(s * 0.34 - 0.05, s * 0.34 + 0.05, 0.55, 0.98, 0.18, 0.56, P); L.hz(0.02, 0.2, s * 0.3, 0.32, 0.62, CHR, 8); L.grip(s * 0.32, 0.62, -0.12, 0.26, 'z'); }
+      L.b(-0.08, 0.08, 0, 0.1, -0.62, 0.65, FR);
+    },
+    (L, P) => { // アシストディップ/チンニング
+      for (const s of [-1, 1]) { L.b(s * 0.66 - 0.05, s * 0.66 + 0.05, 0, 2.18, -0.6, -0.5, FR); L.b(s * 0.66 - 0.05, s * 0.66 + 0.05, 0, 0.08, -0.6, 0.4, FR); L.b(s * 0.66 - 0.05, s * 0.66 + 0.05, 2.08, 2.16, -0.6, 0.2, FR2); L.grip(s * 0.66, 2.04, 0.12, 0.26, 'z'); L.b(s * 0.31 - 0.03, s * 0.31 + 0.03, 1.26, 1.32, -0.55, 0.06, CHR); L.grip(s * 0.31, 1.29, 0.04, 0.2, 'z'); L.b(Math.min(s * 0.31, s * 0.66), Math.max(s * 0.31, s * 0.66), 1.26, 1.32, -0.58, -0.52, FR2); L.b(s * 0.42 - 0.17, s * 0.42 + 0.17, 0.36, 0.42, -0.25, 0.2, FR2); }
+      L.b(-0.66, 0.66, 2.12, 2.18, -0.6, -0.5, FR); L.bar(0, 0.4, -0.55, 0.95, 0.0, FR2, 0.07); L.b(-0.22, 0.22, 0.95, 1.06, -0.18, 0.26, P);
+    },
+    (L, P) => { // シーテッドレッグプレス(足の板の方を向いて座る)
+      L.b(-0.1, 0.1, 0, 0.12, -0.62, 1.15, FR); L.seat(0.42, 0.52, P, 0.48, 0.46); L.back(0.86, 0.64, 0.9, -0.45, P, 0.48);
+      L.b(-0.06, 0.06, 0.1, 1.0, -0.5, -0.4, FR2); L.t(0.8, 0.7, 0.08, 0, 0.92, -0.3, FR2, -0.18); L.t(0.72, 0.62, 0.02, 0, 0.92, -0.255, 0x55555e, -0.18);
+      for (const s of [-1, 1]) { L.grip(s * 0.34, 0.6, 0.42, 0.3, 'z'); L.b(s * 0.3 - 0.03, s * 0.3 + 0.03, 0.12, 0.6, 0.38, 0.44, FR2); }
+    },
+    (L, P) => { // バイセップスカール(プリーチャー)
+      L.seat(0.32, 0.55, P, 0.44, 0.4); L.b(-0.06, 0.06, 0.1, 0.98, -0.08, 0.02, FR2); L.t(0.66, 0.08, 0.42, 0, 1.06, -0.08, P, -0.55);
+      L.hx(0.05, 0.74, 0, 0.95, -0.42, FR, 12); for (const s of [-1, 1]) { L.bar(s * 0.38, 0.95, -0.42, 0.98, -0.2, FR2, 0.06); L.b(s * 0.38 - 0.02, s * 0.38 + 0.02, 0.92, 1.0, -0.22, -0.18, FR2); }
+      L.hx(0.018, 0.7, 0, 0.98, -0.18, CHR, 8); for (const s of [-1, 1]) L.grip(s * 0.24, 0.98, -0.18, 0.14, 'x');
+      L.b(-0.08, 0.08, 0, 0.1, -0.62, 0.55, FR);
+    },
+  ];
+  const machine = (x, z, face, type, k) => {
+    MACH(R(x - 0.85, x + 0.85, z - 1.2, z + 1.2), 2.2);
+    const L = loc(x, z, face), P = k % 3 === 2 ? PAD : PADP;
+    stack(x, z, face, L, type); MBUILD[type](L, P);
+    L.b(-0.62, 0.62, 0, 0.012, -1.2, 1.12, 0x24222c);
+  };
   // ランニングマシン(窓の方を向く)
   const treadmill = (x, z) => {
     MACH(R(x - 0.45, x + 0.45, z - 1.0, z + 1.0), 1.4);
-    bx(OUT, x - 0.45, x + 0.45, 0, 0.22, z - 1.0, z + 1.0, 0x1a1a20); bx(IN, x - 0.36, x + 0.36, 0.22, 0.25, z - 0.9, z + 0.8, 0x2a2a30);
-    for (const s of [-1, 1]) bx(OUT, x + s * 0.4 - 0.04, x + s * 0.4 + 0.04, 0.2, 1.3, z + 0.8, z + 0.9, 0x2a2a30);
-    bx(OUT, x - 0.45, x + 0.45, 1.25, 1.55, z + 0.75, z + 0.95, 0x1a1a20); quad('gScreen', x, 1.42, z + 0.74, 0, -1, 0.6, 0.28, null);
+    const L = loc(x, z, -1);
+    L.b(-0.42, 0.42, 0, 0.2, -0.95, 1.0, 0x1a1a20); L.b(-0.32, 0.32, 0.2, 0.23, -0.9, 0.8, 0x2a2a30); for (const s of [-1, 1]) L.b(s * 0.37 - 0.05, s * 0.37 + 0.05, 0.2, 0.24, -0.9, 0.85, 0x4a4a54);
+    L.b(-0.42, 0.42, 0.04, 0.24, -1.0, -0.9, 0x1a1a20); for (const s of [-1, 1]) { L.bar(s * 0.38, 0.2, -0.82, 1.25, -0.9, FR, 0.07); L.hz(0.022, 0.5, s * 0.38, 1.05, -0.62, 0x8a8a94, 8); }
+    L.t(0.86, 0.36, 0.12, 0, 1.38, -0.92, 0x1a1a20, 0.3); quad('gScreen', x, 1.4, z + 0.86, 0, 1, 0.56, 0.26, null);
+    L.b(-0.3, 0.3, 1.18, 1.22, -0.98, -0.86, NEONP, GLOW);
   };
-  const bike = (x, z) => { MACH(R(x - 0.35, x + 0.35, z - 0.7, z + 0.7), 1.2); bx(OUT, x - 0.3, x + 0.3, 0, 0.15, z - 0.7, z + 0.7, 0x1a1a20); bx(OUT, x - 0.06, x + 0.06, 0.15, 0.85, z - 0.3, z - 0.2, 0x3a3842); bx(OUT, x - 0.2, x + 0.2, 0.85, 0.95, z - 0.45, z - 0.05, 0x7a3fd8); bx(OUT, x - 0.06, x + 0.06, 0.15, 1.1, z + 0.45, z + 0.55, 0x3a3842); bx(OUT, x - 0.3, x + 0.3, 1.1, 1.18, z + 0.4, z + 0.6, 0x1a1a20); };
+  // エアロバイクとクロストレーナー(交互)
+  const bike = (x, z) => {
+    MACH(R(x - 0.35, x + 0.35, z - 0.75, z + 0.75), 1.2); const L = loc(x, z, 1);
+    L.b(-0.3, 0.3, 0, 0.06, -0.7, -0.6, FR); L.b(-0.3, 0.3, 0, 0.06, 0.55, 0.65, FR); L.b(-0.05, 0.05, 0.04, 0.12, -0.65, 0.6, FR);
+    L.bar(0, 0.1, -0.35, 0.8, -0.42, FR2, 0.08); L.b(-0.13, 0.13, 0.8, 0.88, -0.58, -0.28, PAD); L.b(-0.12, 0.12, 0.79, 0.81, -0.58, -0.28, PADP);
+    L.hx(0.2, 0.12, 0, 0.36, 0.1, 0x3a3842, 16); L.hx(0.02, 0.36, 0, 0.36, 0.1, CHR, 8); for (const s of [-1, 1]) L.b(s * 0.2 - 0.05, s * 0.2 + 0.05, 0.3, 0.33, 0.08, 0.2, RUBB);
+    L.bar(0, 0.1, 0.45, 1.05, 0.38, FR2, 0.08); L.b(-0.26, 0.26, 1.05, 1.1, 0.3, 0.48, RUBB); L.t(0.3, 0.2, 0.05, 0, 1.18, 0.45, 0x1a1a20, -0.4); quad('gScreen', x, 1.19, z + 0.48, 0, 1, 0.24, 0.12, null);
+  };
+  const elliptical = (x, z) => {
+    MACH(R(x - 0.35, x + 0.35, z - 0.75, z + 0.75), 1.6); const L = loc(x, z, 1);
+    L.b(-0.08, 0.08, 0, 0.1, -0.75, 0.6, FR); L.hx(0.22, 0.2, 0, 0.32, -0.55, 0x3a3842, 16); L.b(-0.25, 0.25, 0, 0.05, -0.75, -0.65, FR);
+    for (const s of [-1, 1]) { L.b(s * 0.14 - 0.06, s * 0.14 + 0.06, 0.2, 0.24, -0.4, 0.15, RUBB); L.bar(s * 0.14, 0.22, -0.4, 0.32, -0.55, FR2, 0.04); L.bar(s * 0.24, 0.22, 0.15, 1.55, 0.35, FR2, 0.05); L.grip(s * 0.24, 1.5, 0.34, 0.24, 'y'); }
+    L.b(-0.05, 0.05, 0.1, 1.2, 0.48, 0.56, FR); L.t(0.34, 0.22, 0.05, 0, 1.25, 0.52, 0x1a1a20, -0.4); quad('gScreen', x, 1.26, z + 0.55, 0, 1, 0.26, 0.14, null);
+  };
   for (let x = 54.5; x < 89; x += 2.25) treadmill(x, 60.6);
-  for (let x = 54.5; x < 89; x += 2.0) bike(x, 55.4);
-  // マシンエリア:いろいろなマシンを列に並べる(重りの柱とシート)
-  const machine = (x, z, face, k) => {
-    const d = 1.2, w = 0.85;
-    MACH(R(x - w, x + w, z - d, z + d), 2.2);
-    bx(OUT, x - w, x + w, 0, 0.12, z - d, z + d, 0x1a1a20);
-    const sz = z - face * (d - 0.25); bx(OUT, x - 0.5, x + 0.5, 0.12, 2.2, sz - 0.12, sz + 0.12, 0x2a2a30); for (let y = 0.3; y < 1.4; y += 0.12) bx(OUT, x - 0.35, x + 0.35, y, y + 0.09, sz - 0.18, sz + 0.18, 0x6a6a74);
-    for (const s of [-1, 1]) bx(OUT, x + s * 0.65 - 0.06, x + s * 0.65 + 0.06, 0.12, 2.2, sz - 0.06, sz + 0.06, 0x3a3842);
-    bx(OUT, x - 0.75, x + 0.75, 2.1, 2.2, sz - 0.08, sz + 0.08, 0x3a3842);
-    const st = z + face * 0.3; bx(OUT, x - 0.35, x + 0.35, 0.12, 0.55, st - 0.3, st + 0.3, 0x3a3842); bx(OUT, x - 0.4, x + 0.4, 0.55, 0.68, st - 0.4, st + 0.4, [0x7a3fd8, 0x5a2ab8, 0x2a2a34][k % 3]);
-    if (k % 2) bx(OUT, x - 0.4, x + 0.4, 0.68, 1.5, st - face * 0.4 - 0.08, st - face * 0.4 + 0.08, 0x7a3fd8); else for (const s of [-1, 1]) bx(OUT, x + s * 0.55 - 0.05, x + s * 0.55 + 0.05, 0.6, 1.3, st + face * 0.3 - 0.05, st + face * 0.3 + 0.05, 0xb8bcc4);
-    bx(GLOW, x - 0.2, x + 0.2, 2.2, 2.24, sz - 0.1, sz + 0.1, NEONP);
-  };
+  { let k = 0; for (let x = 54.5; x < 89; x += 2.0) (k++ % 3 === 2 ? elliptical : bike)(x, 55.4); }
+  // マシンエリア:列ごとに部位をまとめて、全部ちがうマシンを並べる
+  const ROWT = [[0, 6, 1, 9], [2, 3, 11, 7], [10, 4, 5, 8], [0, 2, 10, 7, 4, 3, 1, 5, 6, 8, 11, 9]];
   let mk = 0;
-  for (const [z, face] of [[22, 1], [28.4, -1], [34.8, 1], [41.2, -1]]) for (let x = 41; x < 88; x += 3.0) { if (x > 61 && x < 66) continue; machine(x, z, face, mk++); }
-  // ケーブルマシン(大きい)
-  for (const z of [25.2, 38]) { MACH(R(86.4, 89.6, z - 1.2, z + 1.2), 2.6); for (const s of [-1, 1]) bx(OUT, 86.5, 89.5, 0, 2.6, z + s * 1.1 - 0.1, z + s * 1.1 + 0.1, 0x2a2a30); bx(OUT, 86.5, 89.5, 2.5, 2.6, z - 1.2, z + 1.2, 0x2a2a30); bx(GLOW, 86.5, 89.5, 2.6, 2.64, z - 0.2, z + 0.2, NEONP); }
-  // ストレッチエリア(マット)
-  floorQuad('gStripe', 66, 44.2, 86, 47.2, 0.04, null, 0x3a2a5a); for (let k = 0; k < 6; k++) cyl(OUT, 0.15, 0.15, 0.9, 68 + k * 3.2, 0.15, 45.7, 0x7a3fd8, 8);
-  // フリーウェイト:ダンベルラックとベンチ(西)、パワーラックとプレート(東)
-  const dbRack = (x0, x1, z) => { MACH(R(x0, x1, z - 0.5, z + 0.5), 1.1, 'rack'); bx(OUT, x0, x1, 0, 0.12, z - 0.5, z + 0.5, 0x1a1a20); for (const y of [0.5, 0.95]) { bx(OUT, x0, x1, y - 0.06, y, z - 0.45, z + 0.45, 0x2a2a30); for (let x = x0 + 0.3; x < x1 - 0.2; x += 0.45) { cyl(OUT, 0.11 + ((x * 7) % 3) * 0.02, 0.11 + ((x * 7) % 3) * 0.02, 0.55, x, y + 0.12, z, 0x1a1a20, 8); } } };
-  dbRack(40, 50, 1.2); dbRack(51, 61, 1.2); dbRack(40, 50, 13.2); dbRack(51, 61, 13.2);
-  const bench = (x, z) => { MACH(R(x - 0.3, x + 0.3, z - 0.7, z + 0.7), 0.55, 'bench'); bx(OUT, x - 0.08, x + 0.08, 0, 0.42, z - 0.5, z + 0.5, 0x3a3842); bx(OUT, x - 0.3, x + 0.3, 0.42, 0.55, z - 0.7, z + 0.7, 0x5a2ab8); };
-  for (let x = 42; x < 61; x += 3.6) { bench(x, 5.6); bench(x, 9.4); }
-  const pRack = (x, z) => {
-    for (const [dx, dz] of [[-1.0, -0.75], [1.0, -0.75], [-1.0, 0.75], [1.0, 0.75]]) { V(x + dx - 0.07, x + dx + 0.07, z + dz - 0.07, z + dz + 0.07, 2.5, 0, 'rack'); bx(OUT, x + dx - 0.07, x + dx + 0.07, 0, 2.5, z + dz - 0.07, z + dz + 0.07, 0x2a2a30); }
-    G_RADAR.solid.push(gAbs(R(x - 1.07, x + 1.07, z - 0.82, z + 0.82)));
-    for (const dz of [-0.75, 0.75]) bx(OUT, x - 1.07, x + 1.07, 2.42, 2.5, z + dz - 0.06, z + dz + 0.06, 0x2a2a30); for (const dx of [-1.0, 1.0]) bx(OUT, x + dx - 0.06, x + dx + 0.06, 2.42, 2.5, z - 0.8, z + 0.8, 0x2a2a30);
-    bx(OUT, x - 1.4, x + 1.4, 1.38, 1.42, z - 0.78, z - 0.72, 0xc8ccd4); for (const s of [-1, 1]) cyl(OUT, 0.45, 0.45, 0.12, x + s * 1.25, 1.4, z - 0.75, 0x1a1a20, 14);
-    floorQuad('gWood', x - 1.6, z - 1.4, x + 1.6, z + 1.6, 0.04, [0, 0, 2, 2]);
+  [[22, 1], [28.4, -1], [34.8, 1], [41.2, -1]].forEach(([z, face], row) => { let j = 0; for (let x = 41; x < 88; x += 3.0) { if (x > 61 && x < 66) continue; machine(x, z, face, ROWT[row][j++ % ROWT[row].length], mk++); } });
+  // ケーブルクロスオーバー(左右のタワーに重り、上に懸垂バー)
+  for (const z of [25.2, 38]) {
+    MACH(R(86.4, 89.6, z - 1.2, z + 1.2), 2.6);
+    for (const s of [-1, 1]) {
+      const zc = z + s * 0.9; bx(OUT, 87.4, 89.6, 0, 2.6, zc - 0.3, zc + 0.3, FR2); bx(OUT, 87.36, 89.6, 0.1, 2.5, zc - 0.2, zc + 0.2, 0x1a1a20);
+      for (let y = 0.2; y < 1.2; y += 0.072) bx(OUT, 87.5, 87.9, y, y + 0.064, zc - 0.16, zc + 0.16, PLT);
+      bx(GLOW, 87.38, 87.42, 0.3, 2.3, zc - s * 0.28 - 0.015, zc - s * 0.28 + 0.015, NEONP);
+      const rz = zc - s * 0.34; cyl(OUT, 0.02, 0.02, 2.3, 87.2, 1.25, rz, CHR, 6); bx(OUT, 87.1, 87.3, 1.6, 1.78, rz - 0.06, rz + 0.06, FR); wHx(0.05, 0.05, 87.08, 1.62, rz, CHR, 12);
+      bx(OUT, 86.9, 87.0, 1.2, 1.6, rz - 0.004, rz + 0.004, CHR); wHz(0.022, 0.18, 86.95, 1.18, rz, RUBB, 8);
+    }
+    bx(OUT, 87.4, 87.6, 2.48, 2.6, z - 1.2, z + 1.2, FR); wHz(0.025, 1.4, 87.0, 2.45, z, CHR, 8); for (const s of [-1, 1]) bx(OUT, 86.98, 87.4, 2.43, 2.47, z + s * 0.6 - 0.02, z + s * 0.6 + 0.02, FR);
+    bx(GLOW, 87.4, 89.5, 2.6, 2.64, z - 0.2, z + 0.2, NEONP); quad('gMlab', 87.34, 2.3, z, -1, 0, 0.9, 0.18, mlabUV(12));
+  }
+  // ストレッチエリア(マット・バランスボール・フォームローラー)
+  floorQuad('gStripe', 66, 44.2, 86, 47.2, 0.04, null, 0x3a2a5a); for (let k = 0; k < 6; k++) wHx(0.075, 0.9, 68 + k * 3.2, 0.08, 45.7, 0x7a3fd8, 10);
+  for (const [x, c] of [[84.6, 0x7a3fd8], [83.2, 0x3a8aff]]) { const g = new THREE.SphereGeometry(0.33, 14, 10); g.translate(x, 0.33, 46.4); bag(OUT, colorize(g, c)); }
+  // ---------------- フリーウェイト ----------------
+  // ダンベルラック:2段。手前(下段)が重い、奥(上段)が軽い。六角のラバーダンベル
+  const dumbbell = (x, y, z, s, along = 'z') => {
+    const hr = 0.055 + 0.085 * s, hl = 0.05 + 0.09 * s, off = 0.068 + hl / 2;
+    if (along === 'z') { wHz(0.016, 0.14, x, y, z, CHR, 8); for (const d of [-1, 1]) { wHz(hr, hl, x, y, z + d * off, RUBB, 6); wHz(hr * 0.35, 0.012, x, y, z + d * (off + hl / 2), CHR, 8); } }
+    else { wHx(0.016, 0.14, x, y, z, CHR, 8); for (const d of [-1, 1]) { wHx(hr, hl, x + d * off, y, z, RUBB, 6); wHx(hr * 0.35, 0.012, x + d * (off + hl / 2), y, z, CHR, 8); } }
+    return hr;
   };
-  for (const x of [65, 70, 75]) pRack(x, 6);
-  for (const [x, z] of [[64.5, 14.6], [70, 14.6]]) { V(x - 0.5, x + 0.5, z - 0.5, z + 0.5, 1.2, 0, 'rack'); G_RADAR.solid.push(gAbs(R(x - 0.5, x + 0.5, z - 0.5, z + 0.5))); bx(OUT, x - 0.05, x + 0.05, 0, 1.2, z - 0.05, z + 0.05, 0x2a2a30); for (let k = 0; k < 4; k++) cyl(OUT, 0.45 - k * 0.06, 0.45 - k * 0.06, 0.08, x + (k % 2 ? 0.2 : -0.2), 0.5 + k * 0.15, z, 0x1a1a20, 12); }
-  // スミスマシン
-  { const x = 75.5, z = 14.6; for (const dx of [-1.1, 1.1]) { V(x + dx - 0.1, x + dx + 0.1, z - 0.6, z + 0.6, 2.5, 0, 'rack'); bx(OUT, x + dx - 0.1, x + dx + 0.1, 0, 2.5, z - 0.6, z + 0.6, 0x2a2a30); } bx(OUT, x - 1.2, x + 1.2, 2.4, 2.5, z - 0.6, z + 0.6, 0x2a2a30); bx(OUT, x - 1.3, x + 1.3, 1.2, 1.25, z - 0.05, z + 0.05, 0xc8ccd4); }
+  const dbRack = (x0, x1, z, f) => {
+    MACH(R(x0, x1, z - 0.5, z + 0.5), 1.1, 'rack');
+    for (let xe = x0 + 0.08; xe <= x1 - 0.07; xe += (x1 - x0 - 0.16) / 4) { const L = loc(xe, z, f); L.bar(0, 0.0, 0.45, 0.6, 0.3, FR, 0.07); L.bar(0, 0.0, -0.45, 1.0, -0.1, FR, 0.07); L.b(-0.04, 0.04, 0, 0.05, -0.48, 0.48, FR); L.bar(0, 0.55, 0.3, 0.95, -0.15, FR, 0.06); }
+    const L = loc((x0 + x1) / 2, z, f);
+    for (const [y, lz] of [[0.55, 0.22], [0.95, -0.2]]) { for (const d of [-1, 1]) { L.b(x0 - (x0 + x1) / 2, x1 - (x0 + x1) / 2, y - 0.05, y, lz + d * 0.11 - 0.025, lz + d * 0.11 + 0.025, 0x3a3842); } }
+    for (const [y, lz, s0] of [[0.55, 0.22, 0.5], [0.95, -0.2, 0]]) {
+      let x = x0 + 0.2; const n = 26;
+      for (let i = 0; i < n && x < x1 - 0.2; i++) { const s = s0 + (0.5 * i) / n; const hr = 0.055 + 0.085 * s; x += hr; dumbbell(f > 0 ? x : x0 + x1 - x, y + hr, z + f * lz, s); x += hr + 0.06; }
+    }
+    bx(GLOW, x0, x1, 1.0, 1.03, z - f * 0.3 - 0.02, z - f * 0.3 + 0.02, NEONP);
+  };
+  dbRack(40, 50, 1.2, 1); dbRack(51, 61, 1.2, 1); dbRack(40, 50, 13.2, -1); dbRack(51, 61, 13.2, -1);
+  // アジャスタブルベンチ(フラットと角度つき)。脚・レール・後ろのタイヤ
+  const bench = (x, z, dir, inc) => {
+    MACH(R(x - 0.3, x + 0.3, z - 0.7, z + 0.7), 0.5, 'bench'); if (inc) V(x - 0.25, x + 0.25, dir > 0 ? z - 0.7 : z + 0.05, dir > 0 ? z - 0.05 : z + 0.7, 1.05, 0.5, 'bench');
+    const L = loc(x, z, dir);
+    L.b(-0.04, 0.04, 0.12, 0.2, -0.62, 0.6, FR); L.b(-0.28, 0.28, 0, 0.06, 0.55, 0.65, FR); L.b(-0.28, 0.28, 0, 0.06, -0.66, -0.56, FR);
+    for (const s of [-1, 1]) { L.b(s * 0.27 - 0.03, s * 0.27 + 0.03, 0, 0.05, 0.53, 0.67, RUBB); L.hx(0.055, 0.04, s * 0.22, 0.06, -0.7, RUBB, 12); }
+    L.bar(0, 0.03, 0.6, 0.18, 0.5, FR, 0.06); L.bar(0, 0.03, -0.6, 0.18, -0.5, FR, 0.06); L.b(-0.04, 0.04, 0.2, 0.38, 0.22, 0.3, FR2);
+    L.b(-0.15, 0.15, 0.38, 0.47, 0.14, 0.56, PAD); L.b(-0.155, 0.155, 0.37, 0.39, 0.14, 0.56, PADP);
+    if (!inc) { L.b(-0.15, 0.15, 0.38, 0.47, -0.62, 0.11, PAD); L.b(-0.155, 0.155, 0.37, 0.39, -0.62, 0.11, PADP); L.b(-0.04, 0.04, 0.2, 0.38, -0.3, -0.22, FR2); }
+    else { const a = 0.6, c = Math.cos(a), sn = Math.sin(a); L.t(0.3, 0.09, 0.78, 0, 0.44 + 0.39 * sn, 0.11 - 0.39 * c, PAD, a); L.bar(0, 0.2, -0.4, 0.4 + 0.3 * sn, 0.11 - 0.55 * c, FR2, 0.05); for (let k = 0; k < 4; k++) L.b(-0.06, 0.06, 0.2, 0.24, -0.45 + k * 0.09, -0.41 + k * 0.09, CHR); }
+  };
+  { let k = 0; for (let x = 42; x < 61; x += 3.6) { bench(x, 5.6, 1, k % 2 === 0); bench(x, 9.4, -1, k % 3 === 1); if (k % 2) { dumbbell(x + 0.55, 0.11, 5.4, 0.35, 'x'); dumbbell(x + 0.55, 0.11, 5.9, 0.35, 'x'); } k++; } }
+  // パワーラック(穴あきの柱、Jフック、セーフティ、懸垂バー、プレートを掛ける所、バンパープレートのバーベル)
+  const BUMP = [[0.225, 0.065, 0xc83a3a], [0.225, 0.055, 0x2a5ab8], [0.225, 0.045, 0xe8c83a], [0.225, 0.04, 0x3a9a5a]];
+  const barbell = (x, y, z, plates) => {
+    wHx(0.014, 1.34, x, y, z, CHR, 8); for (const s of [-1, 1]) { wHx(0.034, 0.05, x + s * 0.695, y, z, CHR, 10); wHx(0.025, 0.42, x + s * 0.93, y, z, CHR, 10); let p = 0.73; for (const [r, t, c] of plates) { wHx(r, t, x + s * (p + t / 2), y, z, c, 18); wHx(0.05, t + 0.004, x + s * (p + t / 2), y, z, CHR, 10); p += t + 0.004; } wHx(0.04, 0.03, x + s * (p + 0.02), y, z, 0x1a1a20, 10); }
+  };
+  const pRack = (x, z, kind) => {
+    const PX = 0.62, PZ = 0.6;
+    for (const dx of [-PX, PX]) for (const dz of [-PZ, PZ]) { V(x + dx - 0.05, x + dx + 0.05, z + dz - 0.05, z + dz + 0.05, 2.35, 0, 'rack'); bx(OUT, x + dx - 0.04, x + dx + 0.04, 0, 2.32, z + dz - 0.04, z + dz + 0.04, FR); quad('gHole', x + dx, 1.25, z + dz + 0.042, 0, 1, 0.05, 1.9, [0, 0, 1, 1]); quad('gHole', x + dx, 1.25, z + dz - 0.042, 0, -1, 0.05, 1.9, [0, 0, 1, 1]); }
+    G_RADAR.solid.push(gAbs(R(x - 0.7, x + 0.7, z - 0.68, z + 0.68)));
+    for (const dx of [-PX, PX]) { bx(OUT, x + dx - 0.05, x + dx + 0.05, 0, 0.06, z - 0.78, z + 0.78, FR); bx(OUT, x + dx - 0.04, x + dx + 0.04, 2.24, 2.32, z - PZ, z + PZ, FR); bx(OUT, x + dx - 0.02, x + dx + 0.02, 0.74, 0.8, z - PZ, z + PZ + 0.12, CHR); bx(OUT, x + dx - 0.035, x + dx + 0.035, 1.3, 1.42, z + PZ + 0.04, z + PZ + 0.12, 0x1a1a20); for (const y of [0.45, 0.95]) { wHx(0.025, 0.3, x + dx + Math.sign(dx) * 0.19, y, z - PZ, CHR, 8); } }
+    for (const dz of [-PZ, PZ]) bx(OUT, x - PX - 0.04, x + PX + 0.04, 2.24, 2.32, z + dz - 0.04, z + dz + 0.04, FR);
+    bx(OUT, x - PX, x + PX, 0, 0.05, z - PZ - 0.04, z - PZ + 0.04, FR); wHx(0.02, 1.4, x, 2.36, z + PZ + 0.06, CHR, 8); for (const dx of [-PX, PX]) bx(OUT, x + dx - 0.03, x + dx + 0.03, 2.3, 2.38, z + PZ, z + PZ + 0.1, FR);
+    for (const dx of [-PX, PX]) { const sx = Math.sign(dx); wHx(0.225, 0.06, x + dx + sx * 0.12, 0.45, z - PZ, 0x1e1e24, 18); wHx(0.17, 0.045, x + dx + sx * 0.18, 0.45, z - PZ, 0x2a5ab8, 16); wHx(0.17, 0.045, x + dx + sx * 0.12, 0.95, z - PZ, 0x3a9a5a, 16); }
+    bx(GLOW, x - PX, x + PX, 2.33, 2.36, z - PZ - 0.02, z - PZ + 0.02, NEONP);
+    floorQuad('gWood', x - 1.6, z - 1.4, x + 1.6, z + 1.6, 0.04, [0, 0, 2, 2]);
+    if (kind === 0) { barbell(x, 1.0, z + PZ + 0.08, [BUMP[1]]); bench(x, z + 0.25, -1, false); }
+    else if (kind === 1) barbell(x, 1.42, z + PZ + 0.08, [BUMP[0], BUMP[2]]);
+    else { barbell(x, 0.225, z + 1.1, [BUMP[0], BUMP[1], BUMP[3]]); bx(OUT, x - 1.3, x + 1.3, 0.04, 0.06, z + 0.75, z + 1.45, 0x2a2a30); }
+  };
+  pRack(65, 6, 0); pRack(70, 6, 1); pRack(75, 6, 2);
+  // プレートツリー(鉄のプレートを大きさの順に)
+  for (const [x, z] of [[64.5, 14.6], [70, 14.6]]) {
+    V(x - 0.5, x + 0.5, z - 0.5, z + 0.5, 1.2, 0, 'rack'); G_RADAR.solid.push(gAbs(R(x - 0.5, x + 0.5, z - 0.5, z + 0.5)));
+    bx(OUT, x - 0.45, x + 0.45, 0, 0.05, z - 0.08, z + 0.08, FR); bx(OUT, x - 0.08, x + 0.08, 0, 0.05, z - 0.45, z + 0.45, FR); cyl(OUT, 0.035, 0.035, 1.3, x, 0.65, z, FR, 10); cyl(OUT, 0.05, 0.05, 0.04, x, 1.32, z, CHR, 10);
+    for (const [y, r, n] of [[0.32, 0.225, 4], [0.68, 0.17, 3], [1.0, 0.11, 3]]) for (const s of [-1, 1]) { wHz(0.025, 0.28, x, y, z + s * 0.16, CHR, 8); for (let k = 0; k < n; k++) { wHz(r, 0.035, x, y, z + s * (0.07 + k * 0.042), IRON, 18); wHz(r * 0.82, 0.04, x, y, z + s * (0.07 + k * 0.042), 0x2e2e34, 18); } }
+  }
+  // スミスマシン(ガイドの棒にそって動くバー)
+  { const x = 75.5, z = 14.6;
+    for (const dx of [-1.1, 1.1]) { V(x + dx - 0.1, x + dx + 0.1, z - 0.6, z + 0.6, 2.5, 0, 'rack'); for (const dz of [-0.5, 0.5]) bx(OUT, x + dx - 0.05, x + dx + 0.05, 0, 2.5, z + dz - 0.05, z + dz + 0.05, FR); bx(OUT, x + dx - 0.08, x + dx + 0.08, 0, 0.06, z - 0.6, z + 0.6, FR); cyl(OUT, 0.022, 0.022, 2.3, x + dx * 0.88, 1.25, z, CHR, 8); bx(OUT, x + dx * 0.88 - 0.07, x + dx * 0.88 + 0.07, 1.16, 1.34, z - 0.06, z + 0.06, FR2); bx(GLOW, x + dx - 0.055, x + dx + 0.055, 0.3, 2.3, z + 0.545, z + 0.555, NEONP); for (let y = 0.5; y < 2.2; y += 0.2) bx(OUT, x + dx * 0.88 - 0.02, x + dx * 0.88 + 0.02, y, y + 0.03, z - 0.1, z - 0.04, 0x8a8a94); }
+    bx(OUT, x - 1.15, x + 1.15, 2.42, 2.5, z - 0.55, z + 0.55, FR); for (const dz of [-0.5, 0.5]) bx(OUT, x - 1.1, x + 1.1, 2.42, 2.5, z + dz - 0.04, z + dz + 0.04, FR);
+    wHx(0.016, 2.0, x, 1.25, z + 0.06, CHR, 8); for (const s of [-1, 1]) { wHx(0.026, 0.32, x + s * 1.22, 1.25, z + 0.06, CHR, 10); wHx(0.225, 0.045, x + s * 1.18, 1.25, z + 0.06, IRON, 18); wHx(0.17, 0.04, x + s * 1.24, 1.25, z + 0.06, IRON, 18); wHx(0.05, 0.09, x + s * 1.21, 1.25, z + 0.06, CHR, 10); }
+    floorQuad('gWood', x - 1.5, z - 1.0, x + 1.5, z + 1.2, 0.04, [0, 0, 2, 1]); }
+  // ケトルベルの棚(北の壁ぞい)
+  { MACH(R(63.4, 76.6, 0.25, 1.05), 0.55, 'rack'); bx(OUT, 63.4, 76.6, 0.4, 0.46, 0.25, 1.05, FR2); for (const x of [63.5, 70, 76.5]) bx(OUT, x - 0.05, x + 0.05, 0, 0.46, 0.25, 1.05, FR);
+    let k = 0; for (let x = 63.8; x < 76.3; x += 0.62, k++) { const r = 0.12 + (k / 20) * 0.08; const g = new THREE.SphereGeometry(r, 12, 9); g.translate(x, 0.46 + r, 0.65); bag(OUT, colorize(g, [0x1e1e24, 0x7a3fd8, 0x3a8aff, 0xe8c83a, 0xc83a3a][Math.floor(k / 4) % 5])); const h = new THREE.TorusGeometry(r * 0.62, 0.02, 6, 12, Math.PI); h.translate(x, 0.46 + r * 1.75, 0.65); bag(OUT, colorize(h, 0x1e1e24)); } }
   // フリーウェイトは暗め:天井に紫の光
   bx(GLOW, 40, 76, GH - 0.06, GH - 0.03, 0.4, 0.6, PUR);
   // 混雑タイムの利用者(イベントの時だけ現れて通路をふさぐ)
@@ -325,6 +497,8 @@ beginStage('gym', GX);
   flushQuads('gLogo', new THREE.MeshBasicMaterial({ map: LOGO_T, transparent: true, depthWrite: false }));
   flushQuads('gSign', new THREE.MeshBasicMaterial({ map: SIGN_T }));
   flushQuads('gMirror', new THREE.MeshBasicMaterial({ map: MIRROR_T }));
+  flushQuads('gMlab', new THREE.MeshBasicMaterial({ map: canvasTex(512, 64 * MNAMES.length, (g) => { MNAMES.forEach((t, k) => { const y = k * 64; g.fillStyle = '#0e0c14'; g.fillRect(0, y, 512, 64); g.fillStyle = '#7a3fd8'; g.fillRect(0, y + 4, 14, 56); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#f4f0ff'; fitText(g, t, 262, y + 34, 470, 40, FONT, '900'); }); }) }));
+  reg(flushQuads('gHole', new THREE.MeshBasicMaterial({ map: repT(canvasTex(16, 256, (g) => { g.fillStyle = '#2c2b33'; g.fillRect(0, 0, 16, 256); g.fillStyle = '#08080a'; for (let y = 4; y < 256; y += 13) g.fillRect(5, y, 6, 7); })) })));
   flushQuads('gScreen', new THREE.MeshBasicMaterial({ map: SCREEN_T }));
   flushQuads('gFuji', new THREE.MeshBasicMaterial({ map: FUJI_T }));
   flushQuads('gProt', new THREE.MeshBasicMaterial({ map: PROT_T }));
