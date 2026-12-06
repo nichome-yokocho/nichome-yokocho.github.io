@@ -139,6 +139,22 @@ beginStage('station', OX);
     });
   });
   const otherUV = (k) => [0, 1 - (k + 1) / 4, 1, 1 - k / 4];
+  // 架空のブランド(もじり)の看板
+  const BRANDS = [['LUMIRE EST', '#ffffff', '#20306a', 'ルミレ エスト'], ['BIG CAMERA', '#ffffff', '#d81e2a', 'ビッグカメラ'], ['YODOBASHO CAMERA', '#ffffff', '#1a1a1a', 'ヨドバショカメラ'], ['UNIKURO', '#ffffff', '#c8102e', 'ユニクロー'], ['ISETEN', '#1a1a1a', '#f4f0e8', '伊勢天'], ['0I0I', '#e8102e', '#ffffff', 'マルイイ'],
+    ['DON QUIHOTE', '#ffe600', '#1a1a1a', 'ドン・キホーデ'], ['KINOKUNIKA', '#ffffff', '#1e4a8a', '紀伊国家書店'], ['TAKASHIMAYO', '#ffffff', '#3a2a5a', '高島弥'], ['ABC-MERT', '#ffffff', '#e8432a', 'エービーシーマート'], ['ASAHA SUPER DRAI', '#1a1a1a', '#d8dce4', 'アサハ スーパードライ'], ['KIRAN LAGER', '#ffd23a', '#1a1a1a', 'キラン ラガー']];
+  const BRAND_T = canvasTex(512, 128 * BRANDS.length, (g) => {
+    BRANDS.forEach(([t, fg, bg, jp], k) => {
+      const y = k * 128; g.fillStyle = bg; g.fillRect(0, y, 512, 128); g.strokeStyle = fg; g.lineWidth = 4; g.strokeRect(8, y + 8, 496, 112);
+      g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; fitText(g, t, 256, y + 54, 470, 64, FONT, '900'); g.font = `700 20px ${FONT}`; g.fillText(jp, 256, y + 102);
+    });
+  });
+  const brandUV = (k) => [0, 1 - (k + 1) / BRANDS.length + 0.002, 1, 1 - k / BRANDS.length - 0.002];
+  const STOP_T = canvasTex(256, 176, (g) => {
+    for (let k = 0; k < 2; k++) { const x = k * 128; g.fillStyle = '#ffffff'; g.fillRect(x + 4, 4, 120, 168); g.strokeStyle = '#1a1a1a'; g.lineWidth = 3; g.strokeRect(x + 4, 4, 120, 168);
+      if (k === 0) { g.strokeStyle = '#e8102e'; g.lineWidth = 9; g.beginPath(); g.arc(x + 64, 52, 32, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.moveTo(x + 42, 30); g.lineTo(x + 86, 74); g.stroke(); g.fillStyle = '#1a1a1a'; g.textAlign = 'center'; g.font = `900 19px ${FONT}`; g.fillText('係員以外', x + 64, 116); g.fillText('立入禁止', x + 64, 144); }
+      else { g.fillStyle = '#ffe600'; g.fillRect(x + 10, 10, 108, 156); g.fillStyle = '#1a1a1a'; g.textAlign = 'center'; g.font = `900 17px ${FONT}`; ['この先は', '線路です', '危険ですので', '入らないで', 'ください'].forEach((l, i) => g.fillText(l, x + 64, 40 + i * 28)); } }
+  });
+  const stopUV = (k) => [(k % 2) / 2, 0, (k % 2 + 1) / 2, 1];
   const LINE_T = canvasTex(512, 96 * 8, (g) => {
     S_LINES.forEach(([no, name, dest, col], k) => {
       const y = k * 96; g.fillStyle = '#18181c'; g.fillRect(0, y, 512, 96); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.textAlign = 'center';
@@ -710,7 +726,20 @@ beginStage('station', OX);
     for (const [a, b] of [[P.x0, P.x0 + 0.4], [P.x1 - 0.4, P.x1]]) floorQuad('sPlat', a, P.z0, b, P.z1, SF2 + 0.02, null, 0xf0f0ec);
     for (const [a, b] of [[P.x0 + 1.0, P.x0 + 1.6], [P.x1 - 1.6, P.x1 - 1.0]]) floorQuad('sTact', a, P.z0, b, P.z1, SF2 + 0.025, [0, 0, 1, 280]);
     S_RADAR.floor2.push(sAbs(P));
-    for (const z of [-S_PZ - 0.3, S_PZ]) { V(P.x0, P.x1, z, z + 0.3, SF2 + 1.2, SF2, 'rail'); bx(OUT, P.x0, P.x1, SF2, SF2 + 1.1, z + 0.08, z + 0.22, 0xd8d8de); }
+    // ホームの端:人が通れない金網の柵と「係員以外立入禁止」の札。柵の向こうは線路へ下りる階段
+    for (const e of [-1, 1]) {
+      const zf = e * S_PZ, zo = zf + e * 0.15, FH = 1.5, MET = 0xc8ccd4;
+      V(P.x0, P.x1, Math.min(zf, zf + e * 0.3), Math.max(zf, zf + e * 0.3), SF2 + 2.4, SF2, 'rail');
+      bx(OUT, P.x0, P.x1, SF2 + FH - 0.06, SF2 + FH, zo - 0.04, zo + 0.04, MET); bx(OUT, P.x0, P.x1, SF2 + 0.12, SF2 + 0.18, zo - 0.03, zo + 0.03, MET); bx(OUT, P.x0, P.x1, SF2 + 0.75, SF2 + 0.8, zo - 0.03, zo + 0.03, MET);
+      for (let x = P.x0 + 0.05; x <= P.x1; x += 1.25) bx(OUT, x - 0.04, x + 0.04, SF2, SF2 + FH, zo - 0.04, zo + 0.04, MET);
+      for (let x = P.x0 + 0.2; x < P.x1; x += 0.16) bx(OUT, x - 0.012, x + 0.012, SF2 + 0.18, SF2 + FH - 0.06, zo - 0.012, zo + 0.012, 0xb0b4bc);
+      for (const dx of [-4.2, -1.4, 1.4, 4.2]) quad('sStop', X + dx, SF2 + 1.05, zo - e * 0.06, 0, -e, 0.62, 0.86, stopUV((dx > 0 ? 1 : 0) + (k % 2)));
+      // 柵の向こう:少し平らな所と、線路の高さへ下りる階段(手すりつき)
+      const z1 = zf + e * 1.6; bx(OUT, X - 2.2, X + 2.2, 7.0, SF2, Math.min(zf, z1), Math.max(zf, z1), 0x8e8c88); floorQuad('sPlat', X - 2.2, Math.min(zf, z1), X + 2.2, Math.max(zf, z1), SF2 + 0.01, null, 0x9c9a96);
+      const n = 5; for (let q = 0; q < n; q++) { const za = z1 + e * q * 0.5, zb2 = za + e * 0.5, yy = SF2 - (q + 1) * (SF2 - 8.1) / (n + 1); bx(OUT, X - 1.2, X + 1.2, 7.4, yy, Math.min(za, zb2), Math.max(za, zb2), q % 2 ? 0x9a9890 : 0xa8a69e); bx(OUT, X - 1.2, X + 1.2, yy - 0.02, yy + 0.01, Math.min(za, zb2) + (e > 0 ? 0 : 0.42), Math.min(za, zb2) + (e > 0 ? 0.08 : 0.5), 0xe8c83a); }
+      for (const sx of [-1.25, 1.25]) { bx(OUT, X + sx - 0.03, X + sx + 0.03, 8.1, SF2 + 1.0, z1 + e * 2.6 - 0.03, z1 + e * 2.6 + 0.03, MET); const L = Math.hypot(2.6, SF2 - 8.1); const g = new THREE.BoxGeometry(0.05, 0.05, L); g.rotateX(e * Math.atan2(SF2 - 8.1, 2.6)); g.translate(X + sx, (SF2 + 8.1) / 2 + 0.95, z1 + e * 1.3); bag(OUT, colorize(g, MET)); }
+      for (const dx of [-2.2, 2.2]) bx(OUT, X + dx - 0.03, X + dx + 0.03, SF2, SF2 + 1.1, Math.min(zf, z1), Math.max(zf, z1), 0x8a8e96);
+    }
     for (const z of [-62, -46, -22, 22, 46, 62]) solid(R(X - 0.45, X + 0.45, z - 0.45, z + 0.45), SF2, SROOF, 0xe8e8ec, 'pillar', OUT, false);
     // 真ん中:ベンチ(背中合わせ)・自動販売機・エレベーター
     const bench = (z0, z1) => { solid(R(X - 1.0, X + 1.0, z0, z1), SF2, SF2 + 0.5, 0x3a6ad8, 'bench', OUT, false); bx(OUT, X - 0.08, X + 0.08, SF2 + 0.5, SF2 + 1.25, z0, z1, 0x2a4ab8); };
@@ -751,6 +780,25 @@ beginStage('station', OX);
     bx(OUT, X - 3.1, X + 3.1, SF2 + 3.2, SF2 + 3.4, z0 - 0.1, z1 + 0.1, 0x6a6e78); bx(GLOW, X - 2.7, X + 2.7, SF2 + 3.1, SF2 + 3.18, z0 + 0.5, z1 - 0.5, 0xfff4e0);
     for (const [a, b] of [[29, 32], [36, 39]]) solid(R(X - 2.6, X - 1.6, a, b), SF2, SF2 + 0.5, 0x8a5a3a, 'bench', OUT, false);
     quad('sSign', X + 3.08, SF2 + 3.7, 34, 1, 0, 3.0, 0.56, signUV(1));
+  }
+
+  // ---------------- 高架の上の地面(砂利・ケーブルの溝・保守用の通路)と、まわりのビルの壁面と看板 ----------------
+  {
+    const DK = 8.05;
+    for (const [z0, z1] of [[-460, -S_PZ], [S_PZ, 460]]) {
+      floorQuad('sBal', S_PX0 + 0.35, z0, S_PX1 - 0.35, z1, DK + 0.02, [S_PX0 / 3, z0 / 3, S_PX1 / 3, z1 / 3]);
+      for (const { X } of S_ISL) { floorQuad('sGrate', X - 0.7, z0, X + 0.7, z1, DK + 0.06, [0, z0 / 1.4, 1, z1 / 1.4]); for (const dx of [-3.4, 3.4]) { bx(OUT, X + dx - 0.35, X + dx + 0.35, DK, DK + 0.3, z0, z1, 0x9a968e); bx(OUT, X + dx - 0.25, X + dx + 0.25, DK + 0.28, DK + 0.31, z0, z1, 0x6a665e); } }
+      for (let z = z0 + 20; z < z1; z += 60) for (const T of S_TRACKS) { const sx = T.x + (T.plat > 0 ? 1.9 : -1.9); bx(OUT, sx - 0.06, sx + 0.06, DK, DK + 4.2, z - 0.06, z + 0.06, 0x3a3a40); bx(IN, sx - 0.25, sx + 0.25, DK + 3.4, DK + 4.6, z - 0.12, z + 0.12, 0x1a1a1e); for (const [dy, c] of [[4.3, 0x3aff6a], [3.9, 0xff3a3a]]) bx(GLOW, sx - 0.1, sx + 0.1, DK + dy - 0.1, DK + dy + 0.1, z + (z < 0 ? 0.13 : -0.15), z + (z < 0 ? 0.15 : -0.13), c); }
+    }
+    // 東のとなり:駅ビル LUMIRE EST の西の壁面(窓の並び)と大きな看板
+    quad('sFacW', S_EC.x0 - 0.03, (SCEIL + TOPY) / 2, 8, -1, 0, 156, TOPY - SCEIL, [-70 / 8, 0, 86 / 8, 1]);
+    for (const [z, y, w, k] of [[8, 24.6, 26, 0], [-44, 14.5, 18, 1], [44, 14.5, 16, 3], [-12, 14.5, 14, 10], [70, 23.5, 16, 5]]) { quad('sBrand', S_EC.x0 - 0.06, y, z, -1, 0, w, w / 4, brandUV(k)); bx(GLOW, S_EC.x0 - 0.12, S_EC.x0 - 0.05, y - w / 8 - 0.15, y - w / 8 - 0.05, z - w / 2, z + w / 2, 0xffffff); }
+    // 西のとなり:小田急の駅ビルとその奥のビルに看板
+    for (const [z, y, w, k] of [[-40, 30, 26, 2], [26, 22, 22, 6], [66, 34, 18, 11], [-8, 38, 18, 4]]) quad('sBrand', -26.95, y, z, 1, 0, w, w / 4, brandUV(k));
+    for (const [z, y, w, k] of [[-30, 54, 30, 8], [20, 50, 26, 7]]) quad('sBrand', -97.95, y, z, 1, 0, w, w / 4, brandUV(k));
+    // 高架のすぐ向こうのビルの低い所(線路から見える高さ)にも看板
+    let bk = 0; for (const z of [-118, -152, -186, -205, -262, -296]) { quad('sBrand', -3.92, 10.4, z, 1, 0, 8, 2, brandUV(bk++ % 12)); quad('sBrand', 107.92, 10.4, z - 6, -1, 0, 8, 2, brandUV(bk++ % 12)); }
+    for (const z of [176, 210, 240, 285, 320]) { quad('sBrand', -3.92, 10.4, z, 1, 0, 8, 2, brandUV(bk++ % 12)); quad('sBrand', 107.92, 10.4, z + 6, -1, 0, 8, 2, brandUV(bk++ % 12)); }
   }
 
   // ---------------- 屋上の展望台(LUMIRE EST の屋上。広場とホームが見渡せる) ----------------
@@ -839,6 +887,11 @@ beginStage('station', OX);
   flushQuads('sCeil', new THREE.MeshBasicMaterial({ map: CEIL_T, side: THREE.DoubleSide }));
   flushQuads('sWood', new THREE.MeshBasicMaterial({ map: WOOD_T, polygonOffset: true, polygonOffsetFactor: -1 }));
   flushQuads('sLane', new THREE.MeshBasicMaterial({ map: LANE_T, polygonOffset: true, polygonOffsetFactor: -1 }));
+  flushQuads('sBrand', new THREE.MeshBasicMaterial({ map: BRAND_T }));
+  flushQuads('sStop', new THREE.MeshBasicMaterial({ map: STOP_T }));
+  flushQuads('sFacW', new THREE.MeshLambertMaterial({ map: repT(canvasTex(256, 512, (g) => { g.fillStyle = '#cfc8bc'; g.fillRect(0, 0, 256, 512); for (let r = 0; r < 6; r++) { const y = 20 + r * 82; g.fillStyle = '#3a4a5a'; g.fillRect(8, y, 240, 52); g.fillStyle = 'rgba(160,200,230,.55)'; for (let c = 0; c < 6; c++) g.fillRect(14 + c * 40, y + 6, 32, 40); g.fillStyle = '#a8a094'; g.fillRect(0, y + 58, 256, 6); } })) }));
+  flushQuads('sBal', new THREE.MeshLambertMaterial({ map: repT(canvasTex(128, 128, (g) => { g.fillStyle = '#6a6258'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 900; i++) { const v = 70 + ((i * 37) % 80); g.fillStyle = `rgb(${v},${v - 6},${v - 14})`; g.fillRect((i * 53) % 128, (i * 97) % 128, 3 + (i % 3), 2 + (i % 2)); } })), polygonOffset: true, polygonOffsetFactor: -1 }));
+  flushQuads('sGrate', new THREE.MeshLambertMaterial({ map: repT(canvasTex(64, 64, (g) => { g.fillStyle = '#5a5e66'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#2a2c30'; for (let y = 4; y < 64; y += 8) g.fillRect(4, y, 56, 3); })), polygonOffset: true, polygonOffsetFactor: -2 }));
   flushQuads('sTie', new THREE.MeshLambertMaterial({ map: repT(canvasTex(64, 64, (g) => { g.fillStyle = '#4a4238'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#8a8478'; g.fillRect(0, 18, 64, 28); g.fillStyle = '#6a645a'; g.fillRect(0, 44, 64, 2); })), transparent: false, polygonOffset: true, polygonOffsetFactor: -1 }));
   flushQuads('sTact', new THREE.MeshBasicMaterial({ map: TACT_T, color: 0xe8e8e8, polygonOffset: true, polygonOffsetFactor: -2 }));
   flushQuads('sPlat', new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1 }));
